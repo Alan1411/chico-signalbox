@@ -234,10 +234,10 @@ if (!behalten || zwei !== z.totp) {
   });
   sag('✓ Login gespeichert', '✓ Login saved');
 }
-if (domainModus && (await jaNein(T('\nNeuen Schlüssel für die PC-Brücke erzeugen? (damit dein Windows-PC mit dem Server spricht)', '\nCreate a new key for the PC bridge? (lets your Windows PC talk to the server)'), false))) {
+if (await jaNein(T('\nNeuen Schlüssel für die PC-Brücke erzeugen? (damit dein Windows-PC mit dem Server spricht)', '\nCreate a new key for the PC bridge? (lets your Windows PC talk to the server)'), false)) {
   const schluessel = zugangAendern((x) => sitzungAnlegen(x, { name: 'PC-Brücke', art: 'schluessel' }));
-  sag(`\nNur jetzt sichtbar. Am PC im Projektordner in die Datei .env eintragen:\n\n  KZ_SERVER=https://${k.domain}\n  KZ_SCHLUESSEL=${schluessel}\n`,
-    `\nShown only once. On your PC, put this into the .env file in the project folder:\n\n  KZ_SERVER=https://${k.domain}\n  KZ_SCHLUESSEL=${schluessel}\n`);
+  sag(`\nNur jetzt sichtbar. Am PC im Projektordner in die Datei .env eintragen:\n\n  KZ_SERVER=${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}\n  KZ_SCHLUESSEL=${schluessel}\n`,
+    `\nShown only once. On your PC, put this into the .env file in the project folder:\n\n  KZ_SERVER=${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}\n  KZ_SCHLUESSEL=${schluessel}\n`);
 }
 
 // ---------- Starten ----------
