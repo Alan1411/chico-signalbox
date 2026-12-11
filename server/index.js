@@ -22,6 +22,7 @@ import './dateien.js';
 import { teilenAnfrage } from './teilen.js';
 import './anmeldedaten.js';
 import './entsperren.js';
+import { einrichtungsHinweis } from './einrichtung.js';
 import './app-update.js';
 import { terminalWs } from './terminal.js';
 import { monitorStarten } from './laeufe.js';
@@ -150,7 +151,7 @@ const server = http.createServer(async (req, res) => {
     // Der Zwischenablage-Wächter am eigenen PC hat keine Anmeldung: lokal darf er ohne (ein Browser schickt immer einen Origin mit)
     const waechterAmPc = !OEFFENTLICH && p === '/api/zwischenablage' && !req.headers.origin;
     // Mit Anmeldung (Internet oder config.json modus lokal) braucht alles mit Daten eine Sitzung (Cookie oder Bearer-Token)
-    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !['/api/login', '/api/login/art', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'].includes(p) && !p.startsWith('/api/app/')) {
+    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'].includes(p) && !p.startsWith('/api/app/')) {
       req.sitzung = anmeldung(req);
       if (!req.sitzung) return json(res, 401, { fehler: 'Nicht angemeldet', login: true });
     }
@@ -233,4 +234,6 @@ server.on('error', (e) => {
 server.listen(PORT, '127.0.0.1', () => {
   beobachten();
   console.log(`Kommandozentrale läuft auf http://localhost:${server.address().port}${HOST ? ` für https://${HOST} (mit Login)` : LOGIN ? ' (mit Login)' : ''}  (Daten: ${DATA})`);
+  const hinweis = einrichtungsHinweis(server.address().port);
+  if (hinweis) console.log(hinweis);
 });

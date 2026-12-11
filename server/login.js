@@ -157,6 +157,8 @@ export function anmeldung(req) {
 const cookie = (token, maxAge) => `kz=${token}; Path=/; HttpOnly; ${OEFFENTLICH ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${maxAge}`;
 const oeffentlich = (s) => ({ id: s.id, name: s.name, art: s.art, erstellt: s.erstellt, zuletzt: s.zuletzt, ablauf: s.ablauf, dauerhaft: istDauerhaft(s.id) });
 
+export const cookieFuer = (token) => cookie(token, LAUFZEIT.browser / 1000);
+
 route('POST', '/api/login', async ({ req, res, body, json }) => {
   const ip = clientIp(req);
   const gesperrt = () => json(429, { fehler: 'Zu viele Fehlversuche. Bitte 15 Minuten warten.' });
@@ -180,7 +182,7 @@ route('POST', '/api/login', async ({ req, res, body, json }) => {
     z.totp.letzterSchritt = schritt;
     return neueSitzung();
   });
-  if (token === 'fehlt') return json(503, { fehler: 'Login ist noch nicht eingerichtet (node setup.js)' });
+  if (token === 'fehlt') return json(503, { fehler: 'Noch nicht eingerichtet: öffne die Server-Adresse im Browser (Ersteinrichtung), dann hier anmelden.' });
   if (!token) { falscheAnmeldung(ip, pwOk, 'Login', ua); return json(401, { fehler: 'Passwort oder Code falsch' }); }
   if (a === 'app') {
     if (dauerhaft === true) {

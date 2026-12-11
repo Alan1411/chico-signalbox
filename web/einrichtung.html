@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de" data-theme="dunkel">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einrichtung · Kommandozentrale</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); }
+    form { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
+    h1 { margin: 0; font: 700 15px/1.2 var(--display); letter-spacing: .01em; display: flex; gap: 10px; align-items: center; }
+    h1 img { width: 24px; height: 24px; }
+    button:hover:not(:disabled) { background: var(--accent-2); }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; }
+    label[hidden] { display: none; }
+    label { display: grid; gap: 6px; color: var(--text-2); font-size: 13px; }
+    input { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 10px 12px; }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    #code { font-family: var(--mono); letter-spacing: .3em; font-size: 18px; }
+    button { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-sm); padding: 11px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #fehler { color: var(--danger); min-height: 1.5em; margin: 0; font-size: 14px; }
+    .reihe { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: stretch; width: 100%; max-width: 720px; }
+    .reihe > * { flex: 1 1 300px; max-width: 360px; }
+      fieldset { border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 10px 12px; display: grid; gap: 6px; margin: 0; }
+    legend { color: var(--text-2); font-size: 13px; padding: 0 6px; }
+    .modul { display: flex; gap: 8px; align-items: center; color: var(--text); }
+    .modul input { width: auto; }
+    canvas { background: #fff; padding: 8px; border-radius: 6px; width: 200px; height: 200px; image-rendering: pixelated; }
+    .klein { font-size: 12px; color: var(--text-2); margin: 0; word-break: break-all; }
+    .fertig { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="reihe">
+  <form id="form">
+    <h1><img src="/favicon.svg" alt="">Kommandozentrale · <span id="titel"></span></h1>
+    <p class="klein" id="intro"></p>
+    <label id="l-code" hidden><span data-t="code"></span><input id="code" autocomplete="off" spellcheck="false"></label>
+    <label><span data-t="name"></span><input id="name" autocomplete="name" required></label>
+    <label><span data-t="pw"></span><input id="pw" type="password" autocomplete="new-password" minlength="12" required></label>
+    <label><span data-t="pw2"></span><input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
+    <label><span data-t="pfad"></span><input id="pfad" placeholder="~/Documents/GitHub"></label>
+    <label><span data-t="vault"></span><input id="vault"></label>
+    <fieldset id="module"><legend data-t="module"></legend></fieldset>
+    <fieldset id="zf"><legend>2FA</legend>
+      <label class="modul" id="zf-wahl"><input type="checkbox" id="zf-an"><span data-t="zfan"></span></label>
+      <div id="zf-feld" hidden style="display:grid;gap:8px;justify-items:start">
+        <canvas id="qr" width="1" height="1"></canvas>
+        <p class="klein" id="schluessel"></p>
+        <label style="width:100%"><span data-t="zfcode"></span><input id="zfcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+      </div>
+    </fieldset>
+    <button id="knopf" data-t="los"></button>
+    <p id="fehler" role="alert"></p>
+    <p id="ok" class="fertig" hidden></p>
+  </form>
+  </div>
+  <script type="module" src="/design.js"></script>
+  <script src="/vendor/qr.js"></script>
+  <script type="module" src="/einrichtung.js"></script>
+</body>
+</html>

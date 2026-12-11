@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Einrichtung der Kommandozentrale / Setup.
 //   node setup.js [--modus lokal|domain] [--sprache de|en]
-// Mehrfach ausführbar: vorhandene Antworten sind die Vorgabe, Daten und Login werden nie ungefragt ersetzt.
-// Installiert und ändert außerhalb dieses Ordners nichts, ohne vorher zu fragen.
+// Im Terminal passiert nur das Technische (Port, Domain, Dienst, HTTPS, Firewall). Name, Passwort, 2FA und Module
+// richtest du danach im Browser ein (Seite „Ersteinrichtung“, die dieses Skript dir anzeigt).
+// Mehrfach ausführbar: vorhandene Daten und Login werden nie angerührt. Nichts außerhalb dieses Ordners ohne vorherige Frage.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import readline from 'node:readline';
 import dns from 'node:dns/promises';
+import net from 'node:net';
+import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -23,10 +25,7 @@ const { MODULE, KONFIG, KONFIG_DATEI, modulAn, pfad } = await import('./server/k
 
 // ---------- Fragen ----------
 const TTY = !!process.stdin.isTTY;
-let stumm = false;
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: TTY });
-const schreibe = rl._writeToOutput?.bind(rl);
-if (schreibe) rl._writeToOutput = (s) => { if (!stumm) schreibe(s); }; // Passwort nicht anzeigen
 // Zeilen puffern, damit auch Antworten aus einer Pipe ankommen
 const zeilen = [], wartende = [];
 let ende = false;
@@ -48,17 +47,7 @@ async function jaNein(text, vorgabe = false) {
   const a = (await frage(`${text} (${vorgabe ? T('J/n', 'Y/n') : T('j/N', 'y/N')})`)).toLowerCase();
   return a ? /^(j|y)/.test(a) : vorgabe;
 }
-async function geheim(text) {
-  process.stdout.write(`${text}: `);
-  stumm = true;
-  const z = await zeile();
-  stumm = false;
-  process.stdout.write('\n');
-  if (z === null) abbruch(T('Eingabe beendet, nichts gespeichert.', 'Input ended, nothing saved.'));
-  return z;
-}
 function abbruch(text) { console.error(`\n${text}`); process.exit(1); }
-
 // ---------- Voraussetzungen ----------
 const vorhanden = (befehl, args = ['--version']) => !spawnSync(befehl, args, { stdio: 'ignore' }).error;
 function pruefe(liste) {
@@ -103,41 +92,16 @@ if (domainModus) {
 }
 
 const DATA = process.env.KZ_DATA ? path.resolve(process.env.KZ_DATA) : path.join(ROOT, 'data');
-const bestehend = fs.existsSync(path.join(DATA, 'projekte.json')) || fs.existsSync(path.join(DATA, 'zugang.json'));
 const k = { ...alt, modus, sprache: EN ? 'en' : 'de' };
 
-console.log('');
-k.name = await frage(T('Dein Name', 'Your name'), alt.name || T('Ich', 'Me'));
-const vorschlag = (...teile) => (fs.existsSync(path.join(os.homedir(), ...teile)) ? `~/${teile.join('/')}` : '');
-const projektordner = await frage(T('Ordner mit deinen Projekten (mehrere mit ; trennen, leer = keiner)', 'Folders with your projects (separate with ;, empty = none)'),
-  alt.pfade?.projektordner?.join(';') || vorschlag('Documents', 'GitHub'));
-const vault = await frage(T('Obsidian-Vault (leer = keiner)', 'Obsidian vault (empty = none)'), alt.pfade?.obsidianVault || vorschlag('Documents', 'Obsidian Vault'));
-k.pfade = { projektordner: projektordner.split(';').map((s) => s.trim()).filter(Boolean), obsidianVault: vault };
-k.port = Number(await frage(T('Port', 'Port'), String(alt.port || 4321)));
+// ---------- Port (nur ein freier) ----------
+const frei = (port) => new Promise((ok) => { const s = net.createServer().once('error', () => ok(false)).listen(port, '127.0.0.1', () => s.close(() => ok(true))); });
+let vorgabePort = alt.port || 4321;
+// Eine schon laufende Kommandozentrale mit diesem Port ist kein Problem (Wiederholung), etwas anderes schon.
+if (!alt.port && !(await frei(vorgabePort))) { while (!(await frei(vorgabePort))) vorgabePort++; sag(`  ! Port 4321 ist belegt, Vorschlag: ${vorgabePort}`, `  ! Port 4321 is in use, suggestion: ${vorgabePort}`); }
+k.port = Number(await frage(T('Port', 'Port'), String(vorgabePort)));
 if (!(k.port >= 1024 && k.port <= 65535)) abbruch(T('Der Port muss zwischen 1024 und 65535 liegen.', 'The port must be between 1024 and 65535.'));
-
-// ---------- Module ----------
-sag('\nModule (Kern ist immer dabei: Übersicht, Projekte, Eingang, Einstellungen)', '\nModules (core is always on: overview, projects, inbox, settings)');
-const NEU_AN = ['laeufe', 'tokens', 'statistik', 'fristen'];
-k.module = { ...alt.module };
-for (const [id, m] of Object.entries(MODULE)) {
-  if (m.server && !domainModus) continue; // im lokalen Modus ausgeblendet, eine frühere Wahl bleibt gespeichert
-  const vorgabe = alt.module?.[id] ?? (bestehend ? modulAn(id, { module: {} }) : NEU_AN.includes(id));
-  k.module[id] = await jaNein(`  ${m.name[EN ? 1 : 0]}?`, vorgabe);
-}
-if (k.module.chats && !alt.module?.chats) sag('  Achtung: Chats lassen Claude auf diesem PC ohne Rückfragen arbeiten.', '  Warning: chats let Claude work on this PC without asking.');
-if (['chats', 'terminal', 'rdp'].some((id) => k.module[id] && (domainModus || id === 'chats'))) {
-  sag('  Chats, Terminal und Remote-Desktop sind zusätzlich gesperrt, bis du sie unter Einstellungen → Sicherheit einschaltest.',
-    '  Chats, terminal and remote desktop stay locked until you switch them on under Settings → Security.');
-}
-if (k.module.driveSicherung) {
-  k.sicherung = {
-    ziel: await frage(T('  Sicherungsziel (Ordner auf anderem Laufwerk)', '  Backup target (folder on another drive)'), alt.sicherung?.ziel || ''),
-    ordner: (await frage(T('  Welche Ordner sichern? (; getrennt)', '  Which folders? (; separated)'), (alt.sicherung?.ordner || k.pfade.projektordner).join(';'))).split(';').filter(Boolean),
-    vault: k.pfade.obsidianVault,
-  };
-  sag('  Die Sicherung läuft in der PC-Brücke unter Windows (scripts/bruecke.js).', '  The backup runs in the PC bridge on Windows (scripts/bruecke.js).');
-}
+if (k.port !== alt.port && !(await frei(k.port))) abbruch(T(`Port ${k.port} ist schon belegt. Bitte einen anderen wählen.`, `Port ${k.port} is already in use. Please pick another one.`));
 
 // ---------- Domain ----------
 let email = '';
@@ -159,86 +123,26 @@ if (domainModus) {
   }
 }
 
+fs.mkdirSync(path.dirname(KONFIG_DATEI), { recursive: true });
 fs.writeFileSync(KONFIG_DATEI, JSON.stringify(k, null, 2) + '\n', { mode: 0o600 });
 sag(`\n✓ Gespeichert: ${KONFIG_DATEI}`, `\n✓ Saved: ${KONFIG_DATEI}`);
 
-// ---------- Leere Daten (nur was fehlt) ----------
-const { STANDARD, DATEIEN } = await import('./server/store.js');
-fs.mkdirSync(DATA, { recursive: true });
-let angelegt = 0;
-for (const name of DATEIEN) {
-  const datei = path.join(DATA, `${name}.json`);
-  if (fs.existsSync(datei)) continue;
-  const inhalt = structuredClone(STANDARD[name]);
-  if (name === 'einstellungen') {
-    inhalt.pfade.projektordner = k.pfade.projektordner.map(pfad);
-    inhalt.pfade.obsidianVault = k.pfade.obsidianVault ? pfad(k.pfade.obsidianVault) : '';
-    inhalt.zwischenablage.aktiv = !!k.module.zwischenablage;
-    inhalt.sprache = k.sprache;
-  }
-  fs.writeFileSync(datei, JSON.stringify(inhalt, null, 2) + '\n', { flag: 'wx' });
-  angelegt++;
+// Einmal-Code für die Ersteinrichtung mit Domain (damit nicht der Erste, der die Adresse öffnet, den Server übernimmt)
+let setupCode = '';
+let eingerichtet = false;
+try { eingerichtet = !!JSON.parse(fs.readFileSync(path.join(DATA, 'zugang.json'), 'utf8')).passwort; } catch {}
+if (domainModus && !eingerichtet) {
+  const datei = path.join(DATA, 'einrichtung.token');
+  try { setupCode = fs.readFileSync(datei, 'utf8').trim(); } catch {}
+  if (!setupCode) { setupCode = crypto.randomBytes(18).toString('base64url'); fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(datei, setupCode + '\n', { mode: 0o600 }); }
 }
-sag(`✓ Daten in ${DATA} (${angelegt} neue Dateien, vorhandene unverändert)`, `✓ Data in ${DATA} (${angelegt} new files, existing ones untouched)`);
-
-// ---------- Benutzer ----------
-const { zugangLesen, zugangAendern, sitzungAnlegen, passwortHash, base32, totp, totpPruefen } = await import('./server/login.js');
-await import('./vendor/qr.js'); // legt globalThis.KzQR an
-
-function qrZeigen(text) {
-  const q = globalThis.KzQR.encode(text);
-  const dunkel = (x, y) => x >= 0 && y >= 0 && x < q.size && y < q.size && q.get(x, y);
-  // helle Felder als Blockzeichen: lesbar auf dunklem Terminal-Hintergrund, zwei Zeilen je Textzeile
-  for (let y = -2; y < q.size + 2; y += 2) {
-    let z = '  ';
-    for (let x = -2; x < q.size + 2; x++) z += [' ', '▄', '▀', '█'][(dunkel(x, y) ? 0 : 2) + (dunkel(x, y + 1) ? 0 : 1)];
-    console.log(z);
-  }
-}
-async function zweiFaktor() {
-  const geheimnis = base32(crypto.randomBytes(20));
-  const link = `otpauth://totp/Kommandozentrale:${encodeURIComponent(k.name)}?secret=${geheimnis}&issuer=Kommandozentrale`;
-  sag('\nMit der Authenticator-App scannen:', '\nScan with your authenticator app:');
-  qrZeigen(link);
-  console.log(`  ${T('oder Schlüssel eintippen', 'or type the key')}: ${geheimnis.match(/.{1,4}/g).join(' ')}`);
-  for (;;) {
-    const code = await geheim(T('6-stelliger Code aus der App', '6-digit code from the app'));
-    // KZ_SETUP_TEST: nur für den Installationstest, der keinen Authenticator hat
-    if (totpPruefen(geheimnis, code) !== null || (process.env.KZ_SETUP_TEST && code === 'test')) return { geheimnis, letzterSchritt: -1 };
-    sag('Code passt nicht (Uhrzeit am Handy prüfen).', 'Code does not match (check the phone clock).');
-  }
-}
-
-console.log('');
-const z = zugangLesen();
-const behalten = z.passwort && (await jaNein(T('Es gibt schon einen Login. Behalten?', 'A login exists already. Keep it?'), true));
-let passwort = z.passwort, zwei = z.totp;
-if (!behalten) {
-  for (;;) {
-    const a = await geheim(T('Neues Passwort (mind. 12 Zeichen)', 'New password (at least 12 characters)'));
-    if (a.length < 12) { sag('Zu kurz.', 'Too short.'); continue; }
-    if ((await geheim(T('Passwort wiederholen', 'Repeat password'))) !== a) { sag('Stimmt nicht überein.', 'Does not match.'); continue; }
-    passwort = passwortHash(a);
-    break;
-  }
-  zwei = null;
-}
-if (!zwei) {
-  if (domainModus) { sag('2FA ist mit eigener Domain Pflicht.', '2FA is required with your own domain.'); zwei = await zweiFaktor(); }
-  else if (await jaNein(T('2FA einrichten? (lokal freiwillig)', 'Set up 2FA? (optional locally)'), false)) zwei = await zweiFaktor();
-}
-if (!behalten || zwei !== z.totp) {
-  zugangAendern((x) => {
-    x.version = 1; x.passwort = passwort; x.totp = zwei;
-    x.sitzungen = (x.sitzungen || []).filter((s) => s.art === 'schluessel'); // Browser und Apps neu anmelden
-  });
-  sag('✓ Login gespeichert', '✓ Login saved');
-}
-if (await jaNein(T('\nNeuen Schlüssel für die PC-Brücke erzeugen? (damit dein Windows-PC mit dem Server spricht)', '\nCreate a new key for the PC bridge? (lets your Windows PC talk to the server)'), false)) {
-  const schluessel = zugangAendern((x) => sitzungAnlegen(x, { name: 'PC-Brücke', art: 'schluessel' }));
-  sag(`\nNur jetzt sichtbar. Am PC im Projektordner in die Datei .env eintragen:\n\n  KZ_SERVER=${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}\n  KZ_SCHLUESSEL=${schluessel}\n`,
-    `\nShown only once. On your PC, put this into the .env file in the project folder:\n\n  KZ_SERVER=${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}\n  KZ_SCHLUESSEL=${schluessel}\n`);
-}
+const einrichtungsLink = `${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}/einrichtung.html${setupCode ? '?code=' + setupCode : ''}`;
+const zumSchluss = () => sag(eingerichtet
+  ? `\nBereits eingerichtet. Öffnen: ${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}`
+  : `\nNächster Schritt: Name, Passwort, 2FA und Module richtest du im Browser ein:\n\n  ${einrichtungsLink}\n${domainModus ? '\n(Der Code in der Adresse gilt einmal und ist nur für dich.)' : ''}`,
+  eingerichtet
+  ? `\nAlready set up. Open: ${domainModus ? 'https://' + k.domain : 'http://localhost:' + k.port}`
+  : `\nNext step: set your name, password, 2FA and modules in the browser:\n\n  ${einrichtungsLink}\n${domainModus ? '\n(The code in the address is single-use and just for you.)' : ''}`);
 
 // ---------- Starten ----------
 const node = process.execPath;
@@ -288,14 +192,14 @@ if (!domainModus) {
     if (process.platform === 'win32') {
       const q = (s) => `""${s}""`;
       const zeilenVbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`, `s.Run "${q(node)} server\\index.js", 0`];
-      if (k.module.zwischenablage) zeilenVbs.push(`s.Run "powershell -NoProfile -STA -ExecutionPolicy Bypass -File ${q(path.join(ROOT, 'scripts', 'zwischenablage.ps1'))} -Port ${k.port}", 0`);
       const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Kommandozentrale.vbs');
       fs.writeFileSync(datei, '﻿' + zeilenVbs.join('\r\n') + '\r\n', 'utf16le');
       sag(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`);
     } else if (process.platform === 'linux') await dienst();
     else sag('Autostart gibt es nur für Windows und Linux.', 'Autostart is only available on Windows and Linux.');
   }
-  sag(`\nFertig. Starten mit:  npm start\nDann öffnen:          http://localhost:${k.port}`, `\nDone. Start with:  npm start\nThen open:         http://localhost:${k.port}`);
+  sag('\nServer starten:  npm start', '\nStart the server:  npm start');
+  zumSchluss();
 } else {
   if (process.platform === 'linux') {
     if (!vorhanden('caddy')) await ausfuehrenWennJa(T('Caddy jetzt installieren?', 'Install Caddy now?'), ['sudo', 'apt-get', 'install', '-y', 'caddy']);
@@ -311,9 +215,9 @@ if (!domainModus) {
     }
   } else sag('\nDiesen Ordner auf den Linux-Server kopieren und dort `node setup.js --modus domain` starten.', '\nCopy this folder to your Linux server and run `node setup.js --modus domain` there.');
   await firewall();
-  if (k.module.dateien) sag('Dateien: Google Drive mit rclone verbinden (Remote „gdrive:“), siehe scripts/drive-einrichten.ps1.', 'Files: connect Google Drive with rclone (remote "gdrive:"), see scripts/drive-einrichten.ps1.');
-  if (k.module.praktikumCheck) sag('Praktikum-Check: GMAIL_BENUTZER und GMAIL_APP_PASSWORT in ~/.config/kommandozentrale/gmail.env, dann scripts/praktikum-check.timer aktivieren.',
-    'Internship check: put GMAIL_BENUTZER and GMAIL_APP_PASSWORT into ~/.config/kommandozentrale/gmail.env, then enable scripts/praktikum-check.timer.');
+  sag('Module wie Dateien (Google Drive), Praktikum-Check und Sicherung: siehe README.', 'Modules like files (Google Drive), internship check and backup: see the README.');
+  zumSchluss();
 }
 rl.close();
 process.exit(0);
+

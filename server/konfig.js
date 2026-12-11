@@ -10,7 +10,7 @@ export const KONFIG_DATEI = process.env.KZ_CONFIG || path.join(ROOT, 'config.jso
 function lesen() {
   // Tests dürfen nie von der Konfiguration des Rechners abhängen
   if (process.env.NODE_TEST_CONTEXT && !process.env.KZ_CONFIG) return {};
-  if (!fs.existsSync(KONFIG_DATEI)) return {};
+  if (!fs.existsSync(KONFIG_DATEI)) return { modus: 'lokal' }; // ohne config.json: lokal, mit Login (Ersteinrichtung im Browser)
   try { return JSON.parse(fs.readFileSync(KONFIG_DATEI, 'utf8').replace(/^﻿/, '')); } catch (e) {
     throw new Error(`${KONFIG_DATEI} ist kaputt: ${e.message}`);
   }
@@ -57,6 +57,6 @@ export const BEWERBUNGS_REITER = KONFIG.bewerbungsReiter || REITER;
 
 // Was die Oberflächen wissen dürfen (kommt nach der Anmeldung mit /api/alles)
 export const fuerOberflaeche = () => ({
-  name: NAME,
+  name: KONFIG.name || 'Ich',
   module: Object.fromEntries(Object.keys(MODULE).map((id) => [id, modulAn(id)])),
 });

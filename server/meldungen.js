@@ -1,7 +1,7 @@
 // Meldungen fürs Handy: der Server sammelt sie in data/meldungen.json, die App zeigt sie als Mitteilung
 // (sofort, wenn sie offen ist, sonst bei der nächsten Hintergrundaktualisierung von iOS).
 // Auslöser: Eingang erledigt (aktionen.js), kz melden, Token-Limit 80/100 %, PC-Brücke länger weg (pc.js).
-import { NAME as BENUTZER } from './konfig.js';
+import { KONFIG } from './konfig.js';
 import { aendern, lesen, id, jetzt } from './store.js';
 
 const MAX = 200;
@@ -18,7 +18,7 @@ function pushen(m) {
       .catch((e) => console.error('ntfy:', e.message));
   } catch (e) { console.error('ntfy:', e.message); }
 }
-const NAME = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity', ich: BENUTZER };
+const NAME = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity', get ich() { return KONFIG.name || 'Ich'; } };
 export const werName = (w) => NAME[w] || w || 'Jemand';
 
 // schluessel: dieselbe Meldung (z. B. „Codex Tageslimit 80 % am 23.10.“) kommt nur einmal

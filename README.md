@@ -2,7 +2,7 @@
 
 Eine Web-App für Projekte, Aufgaben und einen Eingang, in den du schreibst, was deine KI (Claude Code, Codex, Antigravity) machen soll. Dazu Token-Verbrauch, Statistiken, Fristen, Zwischenablage und auf Wunsch mehr. Alle Daten liegen als lesbares JSON auf deinem eigenen Rechner oder Server. Kein Tracking.
 
-*English: a self-hosted dashboard for projects, tasks and an inbox for your AI agents. Run `node setup.js --sprache en` and follow the questions. The web and Windows apps are available in German, English and Polish.*
+*English: a self-hosted dashboard for projects, tasks and an inbox for your AI agents. Run `node setup.js --sprache en`, then finish the setup (name, password, 2FA, modules) in your browser. The web and Windows apps are available in German, English and Polish.*
 
 ## Installieren
 
@@ -19,7 +19,7 @@ cd kommandozentrale
 node setup.js
 ```
 
-Das Skript prüft, was fehlt, fragt nach Name, Ordnern und Modulen, legt leere Daten an und richtet deinen Login ein. Installiert wird nichts, ohne zu fragen. Du kannst es jederzeit noch einmal ausführen, deine Daten bleiben.
+Das Skript kümmert sich nur um das Technische (Port, bei einer Domain auch Dienst, HTTPS und Firewall) und fragt vor jeder Installation. Es zeigt dir am Ende einen Link zur **Ersteinrichtung**. Dort legst du im Browser Name, Passwort, 2FA (QR-Code) und Module fest. Das kannst du jederzeit noch einmal ausführen, deine Daten bleiben.
 
 ### Lokal (nur dein Rechner)
 
@@ -28,7 +28,7 @@ node setup.js --modus lokal
 npm start
 ```
 
-Dann `http://localhost:4321` öffnen. 2FA ist freiwillig, Server-Module sind ausgeblendet.
+Dann den Link aus dem Terminal öffnen (`http://localhost:4321/einrichtung.html`). 2FA ist freiwillig, Server-Module sind ausgeblendet.
 
 ### Mit eigener Domain (Linux-Server)
 
@@ -38,11 +38,15 @@ Vorher beim Domain-Anbieter einen A-Eintrag auf den Server setzen. Dann auf dem 
 node setup.js --modus domain
 ```
 
-Das richtet auf Wunsch Caddy (HTTPS), die Firewall (ufw, SSH-Port bleibt offen), einen systemd-Dienst und den Login mit 2FA (Pflicht) ein. Der Server selbst hört nur auf `127.0.0.1`. Von außen brauchst du nur die Ports 22, 80 und 443.
+Das Skript fragt nach Domain und E-Mail, prüft das DNS und richtet auf Wunsch Caddy (HTTPS), die Firewall (ufw, SSH-Port bleibt offen) und einen systemd-Dienst ein. Am Ende zeigt es `https://deine-domain/einrichtung.html?code=…`. Der Code gilt einmal und schützt davor, dass jemand anderes den Server als Erster einrichtet. Mit Domain ist 2FA Pflicht. Der Server selbst hört nur auf `127.0.0.1`, von außen brauchst du die Ports 22, 80 und 443.
+
+### Windows-App
+
+Starte die App und gib die Server-Adresse ein. Ist der Server noch nicht eingerichtet, öffne die Adresse zuerst im Browser und schließe die Ersteinrichtung ab. Danach meldest du dich in der App mit dem Passwort an.
 
 ## Module
 
-Immer dabei: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest du über `node setup.js` oder in `config.json` unter `module` ein oder aus. Danach den Server neu starten.
+Immer dabei: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest du in der Ersteinrichtung oder in `config.json` unter `module` ein oder aus. Danach den Server neu starten.
 
 | Modul | Was es macht | Braucht |
 |---|---|---|

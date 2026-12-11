@@ -5,6 +5,8 @@ const weiter = new URLSearchParams(location.search).get('weiter') || '';
 const nach = sessionStorage.getItem('kz-nach') || '';
 const ziel = /^\/[a-z]+$/.test(weiter) ? weiter : nach.startsWith('#/') ? '/' + nach : '/';
 const $ = (id) => document.getElementById(id);
+// Noch nicht eingerichtet? Dann zur Ersteinrichtung (mit dem Einmal-Code aus der Adresse)
+fetch('/api/einrichtung/status').then((r) => r.json()).then((j) => { if (j.noetig) location.replace('/einrichtung.html' + location.search); }).catch(() => {});
 // Lokal ohne 2FA gibt es kein Code-Feld
 fetch('/api/login/art').then((r) => r.json()).then((j) => { if (j.code === false) { $('code').required = false; $('code').parentElement.hidden = true; } }).catch(() => {});
 
