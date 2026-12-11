@@ -5,6 +5,7 @@
 mod api;
 mod app;
 mod bewerbungen_modell;
+mod bruecke;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
@@ -120,6 +121,7 @@ struct App {
     update_wecker: std::sync::mpsc::Sender<()>,
     /// Version, bei der „Später“ gedrückt wurde: dafür kommt das Popup in diesem Lauf nicht wieder (der Knopf unten bleibt)
     update_spaeter: Option<String>,
+    bruecke: bruecke::Dialog,
     neues_projekt: Option<seiten::projekte::Neu>,
     kuerzel: bool,
     palette: Option<Palette>,
@@ -153,6 +155,7 @@ impl App {
         #[cfg(debug_assertions)]
         let (server, token) = (std::env::var("KZ_APP_SERVER").unwrap_or(server), std::env::var("KZ_APP_TOKEN").ok().or(token));
         let (wecker, geweckt) = std::sync::mpsc::channel::<()>();
+        let bruecke = bruecke::Dialog::neu(&server);
         let app = App {
             update_wecker: wecker,
             api: Api::neu(&server, token.clone()),
@@ -176,6 +179,7 @@ impl App {
             anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
             update: Arc::new(Mutex::new(UpdateInfo::Nichts)),
             update_spaeter: None,
+            bruecke,
             neues_projekt: None,
             kuerzel: false,
             #[cfg(debug_assertions)]
@@ -592,6 +596,7 @@ impl eframe::App for App {
         }
         self.palette_ui(&ctx);
         self.update_popup(&ctx);
+        self.bruecke.zeige(&ctx, &self.api, &self.toasts, &self.tresor, &self.abgemeldet);
         self.toasts_zeigen(&ctx);
     }
 }

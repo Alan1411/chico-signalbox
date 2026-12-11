@@ -62,6 +62,14 @@ pub fn absender_speichern(name: &str) {
     let _ = std::fs::write(ordner().join("absender.txt"), name.trim());
 }
 
+/// Das Brücken-Fenster (bruecke.rs) kommt nur einmal; „Nicht mehr fragen“ und „Fertig“ merken sich das hier
+pub fn bruecke_gefragt() -> bool {
+    ordner().join("bruecke.txt").exists()
+}
+pub fn bruecke_gefragt_merken() {
+    let _ = std::fs::write(ordner().join("bruecke.txt"), "1");
+}
+
 /// Gemerkte Darstellungseinstellungen (für den Anmeldebildschirm, bevor Server-Daten geladen sind)
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
 #[serde(default)]
