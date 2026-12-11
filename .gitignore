@@ -1,0 +1,39 @@
+data/
+cache/
+sicherungen/
+.agent/
+node_modules/
+*.tmp
+.env
+
+# Impeccable: Prüf-Screenshots sind nur Arbeitsmaterial
+.impeccable/review/
+.impeccable/build/
+.impeccable/mocks/
+
+# Windows-App: Build-Ausgabe und veröffentlichte Updates (liegen nur auf dem VPS)
+windows-app/target/
+app-updates/
+
+# Persönliche Dokumente
+*.docx
+*.pdf
+*.xlsx
+# Logs und Build-Reste
+target/
+*.log
+windows-entsperren/bin/
+*.exp
+*.lib
+*.exe
+*.dll
+.impeccable/hook.cache.json
+# Geheimnisse
+.env*
+!.env.example
+*.pem
+*.key
+
+# Persönliche Werte und Betriebsart (angelegt von setup.js)
+/config.json
+windows-app/update-schluessel.lokal.txt

@@ -1,0 +1,149 @@
+// Selbst-Update der App. Der Server (server/app-update.js) liefert eine Beschreibung (latest.json) und die neue exe.
+// Vertrauen braucht er nicht: die App prüft jede Datei gegen den eingebauten öffentlichen Schlüssel (update-schluessel.txt).
+// Signiert ist "kommandozentrale-app <version> <sha256>", also kann niemand eine alte, gültig signierte Version als neue ausgeben.
+use base64::{engine::general_purpose::STANDARD, Engine};
+use ed25519_dalek::{Signature, VerifyingKey};
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+use std::io::Read;
+use std::path::PathBuf;
+use std::time::Duration;
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+const SCHLUESSEL: &str = include_str!(concat!(env!("OUT_DIR"), "/update-schluessel.txt")); // leer = keine Updates (siehe build.rs)
+const MAX_BYTES: u64 = 200 * 1024 * 1024;
+
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Manifest {
+    pub version: String,
+    pub datei: String,
+    pub sha256: String,
+    pub signatur: String,
+    pub groesse: u64,
+    pub hinweis: String,
+}
+
+fn teile(v: &str) -> Vec<u64> {
+    v.split('.').map(|t| t.trim().parse().unwrap_or(0)).collect()
+}
+pub fn ist_neuer(neu: &str, alt: &str) -> bool {
+    teile(neu) > teile(alt)
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Passt die Datei zur Beschreibung, und stammt die Beschreibung vom eingebauten Schlüssel?
+pub fn pruefen_signatur(schluessel_b64: &str, m: &Manifest, bytes: &[u8]) -> Result<(), String> {
+    let schluessel: [u8; 32] = STANDARD.decode(schluessel_b64.trim()).map_err(|_| "Eingebauter Schlüssel ist kaputt")?
+        .try_into().map_err(|_| "Eingebauter Schlüssel hat die falsche Länge")?;
+    let schluessel = VerifyingKey::from_bytes(&schluessel).map_err(|_| "Eingebauter Schlüssel ist ungültig")?;
+    let signatur = Signature::from_slice(&STANDARD.decode(m.signatur.trim()).map_err(|_| "Signatur nicht lesbar")?).map_err(|_| "Signatur hat die falsche Länge")?;
+    let nachricht = format!("kommandozentrale-app {} {}", m.version, m.sha256);
+    schluessel.verify_strict(nachricht.as_bytes(), &signatur).map_err(|_| "Die Signatur stimmt nicht: Update abgelehnt")?;
+    if hex(&Sha256::digest(bytes)) != m.sha256.to_lowercase() {
+        return Err("Die heruntergeladene Datei passt nicht zur Beschreibung: Update abgelehnt".into());
+    }
+    Ok(())
+}
+
+fn agent() -> ureq::Agent {
+    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10)).timeout_read(Duration::from_secs(60)).build()
+}
+
+/// Gibt es eine neuere Version? (ohne Anmeldung, der Server verlangt dafür keine)
+pub fn pruefen(basis: &str) -> Result<Option<Manifest>, String> {
+    if SCHLUESSEL.trim().is_empty() || basis.is_empty() { return Ok(None); }
+    let url = format!("{}/api/app/neueste", basis.trim_end_matches('/'));
+    match agent().get(&url).call() {
+        Ok(a) => {
+            let m: Manifest = a.into_json().map_err(|e| format!("Antwort nicht lesbar: {e}"))?;
+            Ok(ist_neuer(&m.version, VERSION).then_some(m))
+        }
+        Err(ureq::Error::Status(404, _)) => Ok(None), // noch nichts veröffentlicht
+        Err(e) => Err(format!("Update-Server nicht erreichbar: {e}")),
+    }
+}
+
+fn exe_pfad() -> Result<PathBuf, String> {
+    std::env::current_exe().map_err(|e| format!("Pfad der App unbekannt: {e}"))
+}
+
+/// Beim Start: die alte exe vom letzten Update löschen (sie konnte sich selbst nicht löschen, solange sie lief).
+pub fn aufraeumen() {
+    if let Ok(p) = exe_pfad() {
+        let _ = std::fs::remove_file(p.with_extension("alt"));
+    }
+}
+
+/// Neue Version laden, prüfen, an die Stelle der laufenden exe setzen und starten. Kehrt nur bei einem Fehler zurück.
+/// Windows erlaubt es, eine laufende exe umzubenennen, aber nicht, sie zu überschreiben: daher alt/neu tauschen.
+pub fn installieren(basis: &str, m: &Manifest) -> Result<(), String> {
+    if !ist_neuer(&m.version, VERSION) {
+        return Err("Das ist nicht neuer als die laufende Version".into());
+    }
+    let url = format!("{}/api/app/datei/{}", basis.trim_end_matches('/'), m.datei);
+    let mut bytes = Vec::new();
+    agent().get(&url).call().map_err(|e| format!("Download fehlgeschlagen: {e}"))?.into_reader().take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Download abgebrochen: {e}"))?;
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err("Die Datei ist größer als erlaubt".into());
+    }
+    pruefen_signatur(SCHLUESSEL, m, &bytes)?;
+
+    let exe = exe_pfad()?;
+    let (neu, alt) = (exe.with_extension("neu"), exe.with_extension("alt"));
+    std::fs::write(&neu, &bytes).map_err(|e| format!("Konnte die neue Version nicht speichern: {e}"))?;
+    let _ = std::fs::remove_file(&alt);
+    std::fs::rename(&exe, &alt).map_err(|e| format!("Konnte die laufende App nicht beiseite legen: {e}"))?;
+    if let Err(e) = std::fs::rename(&neu, &exe) {
+        let _ = std::fs::rename(&alt, &exe); // zurück, damit die App nicht fehlt
+        return Err(format!("Konnte die neue Version nicht einsetzen: {e}"));
+    }
+    std::process::Command::new(&exe).spawn().map_err(|e| format!("Neue Version startet nicht: {e}"))?;
+    std::process::exit(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    // Mit Node erzeugt: Schlüsselpaar, Inhalt "Testprogramm", signiert "kommandozentrale-app 1.2.3 <sha256>"
+    const PUB: &str = "jG1L5jdvJXuN32djZNPb42LM0pzdMo9czdATXudK5LQ=";
+    fn manifest() -> Manifest {
+        Manifest {
+            version: "1.2.3".into(),
+            sha256: "91141e0faab584837feda6fe201e9b003bcd8d6d360a725cf266c0bf2c58ab57".into(),
+            signatur: "wbWb6iBycAiVDXxnNnaZvj4pfWDez5NduSH4WHGv7H3gdHx8lW/K/u3uTLT42u5pdhrJHF2O28ij9cCTxxUqDg==".into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn echte_signatur_und_datei_werden_angenommen() {
+        assert_eq!(pruefen_signatur(PUB, &manifest(), b"Testprogramm"), Ok(()));
+    }
+    #[test]
+    fn veraenderte_datei_wird_abgelehnt() {
+        assert!(pruefen_signatur(PUB, &manifest(), b"Testprogramm!").unwrap_err().contains("passt nicht"));
+    }
+    #[test]
+    fn andere_version_oder_hash_in_der_beschreibung_wird_abgelehnt() {
+        let mut m = manifest();
+        m.version = "9.9.9".into(); // gültige Signatur einer anderen Version zurückspielen
+        assert!(pruefen_signatur(PUB, &m, b"Testprogramm").unwrap_err().contains("Signatur"));
+        let mut m = manifest();
+        m.sha256 = "00".repeat(32);
+        assert!(pruefen_signatur(PUB, &m, b"Testprogramm").unwrap_err().contains("Signatur"));
+    }
+    #[test]
+    fn fremder_schluessel_wird_abgelehnt() {
+        let fremd = STANDARD.encode([7u8; 32]);
+        assert!(pruefen_signatur(&fremd, &manifest(), b"Testprogramm").is_err());
+    }
+    #[test]
+    fn versionen_vergleichen() {
+        assert!(ist_neuer("0.2.0", "0.1.9") && ist_neuer("1.0.0", "0.99.99") && ist_neuer("0.10.0", "0.9.0"));
+        assert!(!ist_neuer("0.1.0", "0.1.0") && !ist_neuer("0.1.0", "0.2.0"));
+    }
+}

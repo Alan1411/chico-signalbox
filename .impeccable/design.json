@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T12:00:00Z",
+  "title": "Design System: Kommandozentrale",
+  "extensions": {
+    "colorMeta": {
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signal-Orange",
+        "canonical": "#ff4a1c",
+        "tonalRamp": [
+          "#3a1105",
+          "#5c1a08",
+          "#802409",
+          "#a62e0e",
+          "#d03a14",
+          "#ff4a1c",
+          "#ff8a62",
+          "#ffcdb9"
+        ]
+      },
+      "amber-display": {
+        "role": "secondary",
+        "displayName": "Tafel-Bernstein",
+        "canonical": "#ffb224",
+        "tonalRamp": [
+          "#3a2905",
+          "#5c4108",
+          "#805a0b",
+          "#a6760f",
+          "#d09314",
+          "#ffb224",
+          "#ffd07a",
+          "#ffeccb"
+        ]
+      },
+      "board-anthracite": {
+        "role": "neutral",
+        "displayName": "Anthrazit",
+        "canonical": "#131517",
+        "tonalRamp": [
+          "#0d0f10",
+          "#131517",
+          "#181b1e",
+          "#1f2327",
+          "#272c31",
+          "#3b4248",
+          "#868d94",
+          "#e7e9eb"
+        ]
+      },
+      "paper-grey": {
+        "role": "neutral",
+        "displayName": "Kühles Hellgrau (Hellmodus)",
+        "canonical": "#e9ebee",
+        "tonalRamp": [
+          "#15181b",
+          "#444b53",
+          "#5d656e",
+          "#b4bac1",
+          "#cfd3d8",
+          "#dcdfe3",
+          "#e9ebee",
+          "#f6f7f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Seitentitel in der Titelzeile (20px), Unbounded."
+      },
+      "matrix": {
+        "displayName": "Punktmatrix",
+        "purpose": "Große Zahlen im Messstreifen und die Uhr, Doto nur für Ziffern."
+      },
+      "label": {
+        "displayName": "Anzeigezelle",
+        "purpose": "Abzeichen, Zeiten, Zahlenspalten in Geist Mono."
+      },
+      "wordmark": {
+        "displayName": "Wortmarke",
+        "purpose": "Wortmarke im Kopfband, Unbounded 12px."
+      },
+      "plate": {
+        "displayName": "Gleisnummern-Schild",
+        "purpose": "Doto 24px in der Titelzeile, nur Ziffern."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 10px 28px rgba(0, 0, 0, .5)",
+        "purpose": "Nur Toast, Dialog und Palette; hell: rgba(15,20,25,.18)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-board",
+        "value": "150ms cubic-bezier(.2, .7, .2, 1)",
+        "purpose": "Farb- und Randwechsel bei Hover und Fokus."
+      },
+      {
+        "name": "toast-in",
+        "value": "180ms cubic-bezier(.2, .7, .2, 1)",
+        "purpose": "Toast gleitet 8px ein."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "gleis-icons",
+        "value": "1900px"
+      },
+      {
+        "name": "gleis-labels",
+        "value": "1560px"
+      },
+      {
+        "name": "board-stack",
+        "value": "1180px"
+      },
+      {
+        "name": "gleis-numbers-off",
+        "value": "1100px"
+      },
+      {
+        "name": "phone-shell",
+        "value": "900px"
+      },
+      {
+        "name": "single-column",
+        "value": "600px"
+      }
+    ],
+    "fontScale": [
+      10,
+      11,
+      11.5,
+      12,
+      12.5,
+      13,
+      14,
+      14.5,
+      15,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26
+    ],
+    "radiusScale": [
+      2,
+      3,
+      4,
+      6
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hauptaktion in Signal-Orange.",
+      "html": "<button class=\"ds-btn-primary\">Speichern</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:5px 12px; border-radius:3px; border:1px solid #ff4a1c; background:#ff4a1c; color:#170a05; font-weight:600; cursor:pointer; transition:background 150ms, border-color 150ms; } .ds-btn-primary:hover { background:#ff6a3d; border-color:#ff6a3d; } .ds-btn-primary:focus-visible { outline:2px solid #ff8a62; outline-offset:2px; }"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Normale Aktion auf erhöhter Fläche.",
+      "html": "<button class=\"ds-btn\">Abbrechen</button>",
+      "css": ".ds-btn { min-height:32px; padding:5px 12px; border-radius:3px; border:1px solid #3b4248; background:#1f2327; color:#e7e9eb; font-weight:500; cursor:pointer; transition:background 150ms, border-color 150ms; } .ds-btn:hover { background:#272c31; border-color:#868d94; } .ds-btn:focus-visible { outline:2px solid #ff8a62; outline-offset:2px; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Eingabefeld, Fokus mit Orange-Rand und Ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Suchen\">",
+      "css": ".ds-input { width:100%; min-height:32px; padding:6px 10px; background:#0d0f10; color:#e7e9eb; border:1px solid #3b4248; border-radius:3px; caret-color:#ff4a1c; transition:border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color:#868d94; } .ds-input:focus { border-color:#ff4a1c; box-shadow:0 0 0 1px #ff4a1c; outline:none; }"
+    },
+    {
+      "name": "Gleisschild",
+      "kind": "nav",
+      "refersTo": "gleis",
+      "description": "Seite der Gleisleiste mit Nummernfeld; aktiv gefüllt orange.",
+      "html": "<nav class=\"ds-gleise\"><a class=\"ds-gleis\" href=\"#\"><span class=\"ds-nr\">1</span>Heute</a><a class=\"ds-gleis ds-gleis-aktiv\" href=\"#\"><span class=\"ds-nr\">2</span>Projekte</a></nav>",
+      "css": ".ds-gleise { display:flex; background:#0d0f10; border-bottom:1px solid #3b4248; } .ds-gleis { display:flex; align-items:center; gap:6px; height:44px; padding:0 10px; color:#a4aab0; border-right:1px solid #2a2f34; text-decoration:none; font:14px/1.5 Geist, system-ui, sans-serif; transition:background 150ms, color 150ms; } .ds-gleis:hover { background:#1f2327; color:#e7e9eb; } .ds-nr { display:grid; place-items:center; min-width:20px; height:20px; padding:0 3px; border:1px solid #3b4248; border-radius:3px; font:600 11px/1 'Geist Mono', monospace; color:#868d94; } .ds-gleis-aktiv { background:#ff4a1c; color:#170a05; font-weight:600; } .ds-gleis-aktiv .ds-nr { border-color:rgba(23,10,5,.55); color:#170a05; } .ds-gleis:focus-visible { outline:2px solid #ff8a62; outline-offset:2px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Eckige Anzeigezelle in Mono, Farbe über --f.",
+      "html": "<span class=\"ds-badge\" style=\"--f:#4cc38a\">läuft</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; padding:1px 7px; border-radius:3px; font:500 11.5px/1.5 'Geist Mono', Consolas, monospace; letter-spacing:.02em; white-space:nowrap; color:var(--f); border:1px solid color-mix(in srgb, var(--f) 45%, transparent); background:color-mix(in srgb, var(--f) 13%, transparent); }"
+    },
+    {
+      "name": "Card with Header Band",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tafelfläche mit bündigem dunklem Titelstreifen.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-head\">Titel</div>Inhalt</div>",
+      "css": ".ds-card { background:#181b1e; border:1px solid #2a2f34; border-radius:4px; padding:16px; color:#e7e9eb; } .ds-card-head { margin:-16px -16px 16px; padding:0 16px; min-height:42px; display:flex; align-items:center; background:#0d0f10; border-bottom:1px solid #2a2f34; border-radius:4px 4px 0 0; font:600 13px/1.3 Geist, system-ui, sans-serif; }"
+    },
+    {
+      "name": "LED Progress Bar",
+      "kind": "custom",
+      "refersTo": "strip-cell",
+      "description": "Neutraler, gerasterter Fortschrittsbalken.",
+      "html": "<div class=\"ds-bar\"><div style=\"width:60%\"></div></div>",
+      "css": ".ds-bar { height:10px; padding:1px; background:#0d0f10; border:1px solid #2a2f34; border-radius:2px; overflow:hidden; } .ds-bar > div { height:100%; background:color-mix(in srgb, #e7e9eb 82%, transparent); -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px); mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px); }"
+    },
+    {
+      "name": "Clock",
+      "kind": "custom",
+      "refersTo": "clock",
+      "description": "Bernstein-Punktmatrix-Uhr im Kopfband.",
+      "html": "<div class=\"ds-clock\">14:32</div>",
+      "css": ".ds-clock { display:inline-block; font:700 20px/1 Doto, 'Geist Mono', monospace; letter-spacing:.05em; color:#ffb224; padding:7px 10px 6px; border:1px solid #2a2f34; border-radius:3px; background:#131517; }"
+    },
+    {
+      "name": "Gleisnummern-Schild",
+      "kind": "custom",
+      "refersTo": "platform-plate",
+      "description": "Gleisnummer der Seite in Doto, rechts in der Titelzeile.",
+      "html": "<div class=\"ds-titelzeile\"><h1>Projekte</h1><span class=\"ds-schild\">2</span></div>",
+      "css": ".ds-titelzeile { display:flex; align-items:center; gap:16px; } .ds-titelzeile h1 { margin:0; font:600 20px/1.15 Unbounded, Geist, system-ui, sans-serif; letter-spacing:-.01em; color:#e7e9eb; } .ds-schild { margin-left:auto; min-width:46px; padding:7px 10px 5px; text-align:center; border:1px solid #3b4248; border-radius:3px; background:#0d0f10; color:#ffb224; font:700 24px/1 Doto, 'Geist Mono', monospace; }"
+    },
+    {
+      "name": "Zugzielzeile",
+      "kind": "custom",
+      "refersTo": "status-line",
+      "description": "Schmale Statuszeile unten mit Server-LED, Aufgaben und Kürzeln.",
+      "html": "<footer class=\"ds-fuss\"><span class=\"ds-zelle\"><span class=\"ds-led\"></span>Server verbunden</span><span class=\"ds-zelle\">3 offene Aufgaben</span></footer>",
+      "css": ".ds-fuss { display:flex; height:28px; background:#0d0f10; border-top:1px solid #2a2f34; font:11.5px/1 'Geist Mono', Consolas, monospace; color:#a4aab0; } .ds-zelle { display:inline-flex; align-items:center; gap:6px; padding:0 16px; border-right:1px solid #2a2f34; } .ds-led { width:7px; height:7px; border-radius:1px; background:#4cc38a; }"
+    },
+    {
+      "name": "Dock",
+      "kind": "nav",
+      "refersTo": "dock-cell",
+      "description": "Handy-Dock unten, aktive Zelle gefüllt orange.",
+      "html": "<nav class=\"ds-dock\"><a class=\"ds-dock-zelle ds-dock-aktiv\" href=\"#\">Heute</a><a class=\"ds-dock-zelle\" href=\"#\">Projekte</a><button class=\"ds-dock-zelle\">Mehr</button></nav>",
+      "css": ".ds-dock { display:flex; background:#0d0f10; border-top:1px solid #3b4248; } .ds-dock-zelle { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:56px; border:0; border-right:1px solid #2a2f34; background:none; color:#a4aab0; font:500 11px/1 Geist, system-ui, sans-serif; text-decoration:none; cursor:pointer; } .ds-dock-zelle:last-child { border-right:0; } .ds-dock-aktiv { background:#ff4a1c; color:#170a05; font-weight:600; } .ds-dock-zelle:focus-visible { outline:2px solid #ff8a62; outline-offset:-2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Die Abfahrtstafel",
+    "overview": "Die Kommandozentrale ist ein persönliches Leitstand-Werkzeug und liest sich wie die Anzeige in einer Bahnhofshalle: dunkles Anthrazit, Haarlinien statt Kästen, Zustände als eckige Anzeigezellen, Ziffern in Punktmatrix. Es gibt genau ein Signal (Orange-Rot) für Aktives, Ausgewähltes und die Hauptaktion; Bernstein gehört den Tafelziffern und der Warnung. Der Hellmodus ist derselbe Aushang auf kühlem Hellgrau. Die Schale ist ein Bahnhof ohne Seitenleiste: Kopfband, Gleisleiste mit nummerierten Schildern, Titelzeile mit Gleisnummern-Schild und Zugzielzeile; am Handy ersetzt ein Dock die Leiste.",
+    "keyCharacteristics": [
+      "Flach, tonal geschichtet, Haarlinien tragen die Struktur",
+      "Eckig (3 bis 6px), keine Pillen, keine Verläufe",
+      "Ein Signal-Orange, selten; Bernstein nur für Tafelziffern und Warnung",
+      "Punktmatrix für große Zahlen, Geist Mono für Zustände, Unbounded nur für Titel und Wortmarke",
+      "Eine feste Farbe pro KI, überall gleich"
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Orange-Rot markiert nur Aktives, Ausgewähltes, Hauptaktion und Fokus. Links sind Text mit Unterstreichung und zeigen Orange erst beim Hover.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Cell Rule",
+        "body": "Farbe lebt nur in Statuszellen und Abzeichen; Priorität nur \"hoch\" gefärbt, Fortschrittsbalken neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Colour Per AI Rule",
+        "body": "Eine Farbe pro KI, in Diagrammen, Abzeichen, Verlauf und Toasts identisch.",
+        "section": "colors"
+      },
+      {
+        "name": "The Matrix Digits Rule",
+        "body": "Doto gilt nur für Ziffern und Rechenzeichen, nur für große Zahlen und die Uhr.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Cell Rule",
+        "body": "Zustände, Zeiten und Zahlenspalten stehen in Geist Mono, rechtsbündig bei Zahlen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Struktur kommt aus 1px-Linien und Flächenwechsel, nicht aus Schatten.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Signal Rule (aktives Gleis)",
+        "body": "Die eine aktive Seite ist das gefüllte Gleisschild beziehungsweise die gefüllte Dock-Zelle; alle anderen Schilder bleiben neutral.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do Orange (#ff4a1c) nur für Aktives, Auswahl, Hauptaktion und Fokus nutzen.",
+      "Do Zahlen groß in Doto, Zustände und Zeiten in Geist Mono setzen.",
+      "Do Struktur mit 1px-Haarlinien und Flächenstufen bauen; Zeilen statt Karten, wenn Daten Spalten haben.",
+      "Do neue Farben für KI und Status aus den vorhandenen Variablen nehmen und im Hellmodus gegenprüfen.",
+      "Do Radien bei 2/3/4/6px halten, Punkte als kleine Quadrate.",
+      "Do neue Seiten als nummeriertes Gleis anlegen: Nummernfeld, Schild, Titelzeile mit Gleisnummern-Schild; das aktive Schild ist die einzige gefüllte Orange-Fläche der Leiste."
+    ],
+    "donts": [
+      "Don't Fortschritt oder Priorität \"mittel\" einfärben; Farbe trägt nur die Statuszelle und \"hoch\".",
+      "Don't Doto für Buchstaben oder Fließtext verwenden; Unbounded nur für Titel und Wortmarke.",
+      "Don't Schatten, Verläufe oder Pillen-Formen auf Karten, Zeilen und Abzeichen legen.",
+      "Don't Links orange einfärben; sie sind unterstrichener Text.",
+      "Don't eine Seitenleiste zurückbringen oder zweite Navigation neben Gleisleiste und Dock setzen.",
+      "Don't Schriften von außen laden; alles kommt aus vendor/fonts."
+    ]
+  }
+}

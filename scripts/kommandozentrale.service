@@ -1,0 +1,16 @@
+# systemd-User-Dienst auf dem VPS (~/.config/systemd/user/kommandozentrale.service)
+[Unit]
+Description=Kommandozentrale
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/kommandozentrale
+EnvironmentFile=%h/kommandozentrale/.env
+# Tage und Stunden wie am PC (sonst landen Tokens um Mitternacht auf verschiedenen Tagen)
+Environment=TZ=Europe/Berlin
+ExecStart=%h/.local/opt/node22/bin/node server/index.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

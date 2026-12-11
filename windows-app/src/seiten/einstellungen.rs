@@ -1,0 +1,308 @@
+// Einstellungen (web/seiten/einstellungen.js): diese App, Zugang und Sicherungen (erst nach dem Entsperren), PC-Brücke,
+// VPS-Claude, Farbschema, Token-Limits, Zwischenablage, Pfade. Noch nicht dabei: Preise pro Modell, KI-Farben, Sicherung herunter-/hochladen.
+use super::txt;
+use crate::app::{sperre, Kontext};
+use crate::format::{datum, datum_zeit, zahl};
+use crate::speicher::Design;
+use crate::sprache::{t, SPRACHEN};
+use crate::theme;
+use crate::tresor;
+use eframe::egui::{self, RichText, Ui};
+use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+const KIS: [(&str, &str); 3] = [("claude", "Claude"), ("codex", "Codex"), ("antigravity", "Antigravity")];
+
+#[derive(Default)]
+pub struct Zustand {
+    limits: Option<Vec<[String; 2]>>,
+    zw_aktiv: Option<bool>,
+    zw_max: Option<String>,
+    zw_apps: Option<String>,
+    pfade: Option<Vec<String>>,
+    durchsicht_entwurf: Option<u8>,
+    durchsicht_server: u8,
+    // Zugang
+    zugang: Arc<Mutex<Option<Value>>>,
+    zugang_angefordert: bool,
+    neuer_schluessel: Arc<Mutex<Option<String>>>,
+    schluessel_name: String,
+    zweistufig: Option<String>,
+    // Sicherungen
+    sicherungen: Arc<Mutex<Option<Value>>>,
+    sicherungen_angefordert: bool,
+    sichern_laeuft: Arc<AtomicBool>,
+}
+
+fn patch(k: &Kontext, p: Value, text: &'static str) {
+    let toasts = k.toasts.clone();
+    k.aktion_dann("einstellungen.update", json!({ "patch": p }), move |_| toasts.zeige(t(text)));
+}
+
+pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    if let Some(f) = k.d.fehler.get("einstellungen") { theme::fehlerbox(ui, f); }
+    let e = k.d.einstellungen.clone();
+
+    theme::karte(ui, "Diese App", |_| {}, |ui| {
+        ui.label(t(&format!("Version {}", crate::update::VERSION)));
+        ui.label(theme::klein(t(&format!("Server: {}", k.api.basis))));
+        ui.label(theme::klein(t("Die App prüft beim Start und alle sechs Stunden, ob es eine neuere Version gibt. Dann steht unten „Update … installieren“.")));
+        ui.add_space(4.0);
+        if theme::knopf(ui, "Abmelden").clicked() { k.abgemeldet.store(true, Ordering::Relaxed); }
+    });
+    ui.add_space(10.0);
+
+    tresor::gate(ui, k, "Zugang", "Hier legst du API-Schlüssel an und meldest Geräte ab.", |ui, k| zugang(ui, k, z));
+    ui.add_space(10.0);
+
+    // PC-Brücke und VPS-Claude
+    if let Some(b) = k.d.bruecke.as_ref().filter(|b| b.get("lokal").and_then(Value::as_bool) != Some(true)) {
+        ui.columns(2, |sp| {
+            theme::karte(&mut sp[0], "PC-Brücke", |_| {}, |ui| {
+                let verbunden = b.get("verbunden").and_then(Value::as_bool) == Some(true);
+                theme::abzeichen(ui, if verbunden { "verbunden" } else { "nicht verbunden" }, if verbunden { theme::p().ok } else { theme::p().text3 });
+                ui.label(theme::klein(if verbunden { t(&format!("{} seit {}", txt(b, "name"), datum_zeit(&txt(b, "seit")))) } else { t("Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).") }));
+                ui.label(theme::klein(t("Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC.")));
+            });
+            theme::karte(&mut sp[1], "VPS-Claude", |_| {}, |ui| {
+                let modus = e.get("vpsClaude").and_then(Value::as_str).unwrap_or("pcAus").to_string();
+                ui.horizontal(|ui| {
+                    for (id, name) in [("aus", "Aus"), ("pcAus", "Nur wenn der PC aus ist"), ("immer", "Immer")] {
+                        if theme::wahl(ui, modus == id, name).clicked() && modus != id { patch(k, json!({ "vpsClaude": id }), "VPS-Claude umgestellt"); }
+                    }
+                });
+                ui.label(theme::klein(t("Claude auf dem VPS arbeitet neue Eingangs-Punkte ab. Verbraucht dein Claude-Limit.")));
+            });
+        });
+        ui.add_space(10.0);
+    }
+
+    ui.columns(2, |sp| {
+        // Darstellung: Sprache, Farbschema, Signalfarbe, Durchsicht
+        let design = Design::aus_einstellungen(&e);
+        if design.durchsicht != z.durchsicht_server {
+            z.durchsicht_server = design.durchsicht;
+            z.durchsicht_entwurf = None;
+            theme::durchsicht_vorschau_setzen(None);
+        }
+        theme::karte(&mut sp[0], "Darstellung", |_| {}, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Sprache"));
+                for (id, name) in SPRACHEN {
+                    if theme::wahl_roh(ui, design.sprache == id, name).clicked() && design.sprache != id {
+                        patch(k, json!({ "sprache": id }), "Sprache gespeichert");
+                    }
+                }
+            });
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Farbschema"));
+                for (id, name) in theme::SCHEMEN {
+                    if theme::wahl(ui, design.theme == id, name).clicked() && design.theme != id {
+                        patch(k, json!({ "theme": id }), name);
+                    }
+                }
+            });
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Signalfarbe"));
+                for (id, name, farbe) in theme::AKZENTE {
+                    if theme::wahl_punkt(ui, design.akzent == id, farbe, name).clicked() && design.akzent != id {
+                        patch(k, json!({ "akzent": id }), name);
+                    }
+                }
+            });
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.label(t("Durchsicht"));
+                let mut d = z.durchsicht_entwurf.unwrap_or(design.durchsicht);
+                let r = ui.add(egui::Slider::new(&mut d, 0..=70).step_by(5.0).suffix(" %"));
+                if r.dragged() {
+                    z.durchsicht_entwurf = Some(d);
+                    theme::durchsicht_vorschau_setzen(Some(d));
+                } else if r.drag_stopped() || r.changed() {
+                    if d != design.durchsicht {
+                        z.durchsicht_entwurf = Some(d);
+                        theme::durchsicht_vorschau_setzen(Some(d));
+                        patch(k, json!({ "durchsicht": d }), "Darstellung gespeichert");
+                    } else {
+                        z.durchsicht_entwurf = None;
+                        theme::durchsicht_vorschau_setzen(None);
+                    }
+                }
+            });
+        });
+        // Zwischenablage
+        let zw = e.get("zwischenablage").cloned().unwrap_or_default();
+        let mut aktiv = z.zw_aktiv.take().unwrap_or_else(|| zw.get("aktiv").and_then(Value::as_bool).unwrap_or(true));
+        let mut max = z.zw_max.take().unwrap_or_else(|| zw.get("max").and_then(Value::as_f64).map(|m| m.to_string()).unwrap_or_else(|| "1000".into()));
+        let mut gespeichert = false;
+        let mut apps = z.zw_apps.take().unwrap_or_else(|| zw.get("ausgeschlosseneApps").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("\n")).unwrap_or_default());
+        theme::karte(&mut sp[1], "Zwischenablage", |_| {}, |ui| {
+            ui.checkbox(&mut aktiv, t("Wächter aktiv (speichert, was du kopierst)"));
+            ui.label(theme::klein(t("Höchstens so viele Einträge (gepinnte zählen nicht)")));
+            ui.add(egui::TextEdit::singleline(&mut max).desired_width(120.0));
+            ui.label(theme::klein(t("Ausgeschlossene Apps (Programmname, einer pro Zeile)")));
+            ui.add(egui::TextEdit::multiline(&mut apps).desired_rows(4).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
+            if theme::primaer(ui, "Speichern").clicked() {
+                let liste: Vec<&str> = apps.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+                patch(k, json!({ "zwischenablage": { "aktiv": aktiv, "max": max.trim().parse::<u32>().unwrap_or(1000).max(10), "ausgeschlosseneApps": liste } }), "Zwischenablage gespeichert");
+                gespeichert = true;
+            }
+        });
+        if !gespeichert { z.zw_aktiv = Some(aktiv); z.zw_max = Some(max); z.zw_apps = Some(apps); }
+    });
+    ui.add_space(10.0);
+
+    // Token-Limits
+    let lim = e.get("limits").cloned().unwrap_or_default();
+    let mut limits = z.limits.take().unwrap_or_else(|| KIS.iter().map(|(id, _)| ["tag", "woche"].map(|a| lim.get(*id).and_then(|l| l.get(a)).and_then(Value::as_f64).map(|n| zahl(n)).unwrap_or_default())).collect());
+    let mut limits_gespeichert = false;
+    theme::karte(ui, "Token-Limits", |_| {}, |ui| {
+        ui.label(theme::klein(t("Warnung ab 80 % (gelb) und 100 % (rot). Leer = kein Limit. Woche = Montag bis heute.")));
+        egui::Grid::new("limits").spacing([16.0, 6.0]).show(ui, |ui| {
+            ui.label(""); ui.label(theme::klein(t("Tageslimit"))); ui.label(theme::klein(t("Wochenlimit"))); ui.end_row();
+            for (i, (id, name)) in KIS.iter().enumerate() {
+                ui.horizontal(|ui| { theme::wer_punkt(ui, id); ui.label(*name); });
+                for a in 0..2 { ui.add(egui::TextEdit::singleline(&mut limits[i][a]).hint_text(t("kein Limit")).desired_width(150.0)); }
+                ui.end_row();
+            }
+        });
+        if theme::primaer(ui, "Speichern").clicked() {
+            let zahl_oder_null = |s: &str| s.replace('.', "").trim().parse::<f64>().ok().filter(|n| *n > 0.0);
+            let mut o = serde_json::Map::new();
+            for (i, (id, _)) in KIS.iter().enumerate() { o.insert(id.to_string(), json!({ "tag": zahl_oder_null(&limits[i][0]), "woche": zahl_oder_null(&limits[i][1]) })); }
+            patch(k, json!({ "limits": Value::Object(o) }), "Limits gespeichert");
+            limits_gespeichert = true;
+        }
+    });
+    if !limits_gespeichert { z.limits = Some(limits); }
+    ui.add_space(10.0);
+
+    // Pfade
+    let p = e.get("pfade").cloned().unwrap_or_default();
+    let mut pfade = z.pfade.take().unwrap_or_else(|| vec![
+        p.get("projektordner").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("\n")).unwrap_or_default(),
+        txt(&p, "obsidianVault"), txt(&p, "claudeLogs"), txt(&p, "codexLogs"), txt(&p, "agyLogs"),
+    ]);
+    let mut pfade_gespeichert = false;
+    theme::karte(ui, "Pfade", |_| {}, |ui| {
+        for (i, (name, hilfe)) in [("Projektordner (einer pro Zeile)", ""), ("Obsidian-Vault", ""), ("Claude-Code-Logs", "Ordner mit den .jsonl-Dateien (~/.claude/projects)"), ("Codex-Logs", "~/.codex/sessions"), ("Antigravity-Daten", "~/.gemini/antigravity-cli")].into_iter().enumerate() {
+            ui.label(theme::klein(if hilfe.is_empty() { t(name) } else { format!("{}  ·  {}", t(name), t(hilfe)) }));
+            if i == 0 { ui.add(egui::TextEdit::multiline(&mut pfade[i]).desired_rows(2).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace)); }
+            else { ui.add(egui::TextEdit::singleline(&mut pfade[i]).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace)); }
+        }
+        if theme::primaer(ui, "Speichern").clicked() {
+            let ordner: Vec<&str> = pfade[0].lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+            patch(k, json!({ "pfade": { "projektordner": ordner, "obsidianVault": pfade[1], "claudeLogs": pfade[2], "codexLogs": pfade[3], "agyLogs": pfade[4] } }), "Pfade gespeichert – Token-Daten werden neu eingelesen");
+            pfade_gespeichert = true;
+        }
+    });
+    if !pfade_gespeichert { z.pfade = Some(pfade); }
+    ui.add_space(10.0);
+
+    tresor::gate(ui, k, "Sicherungen", "Sicherungen enthalten alle deine Daten und lassen sich zurückspielen.", |ui, k| sicherungen(ui, k, z));
+}
+
+fn zugang(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    let laden = |k: &Kontext, slot: Arc<Mutex<Option<Value>>>| k.aufruf(|a| a.get("/api/zugang"), move |j| *sperre(&slot) = Some(j));
+    if !z.zugang_angefordert { z.zugang_angefordert = true; laden(k, z.zugang.clone()); }
+    let Some(d) = sperre(&z.zugang).clone() else { ui.label(theme::klein(t("Lade …"))); return };
+    if d.get("lokal").and_then(Value::as_bool) == Some(true) { return; }
+    let ich = txt(&d, "ich");
+    let schluessel = sperre(&z.neuer_schluessel).clone();
+    theme::karte(ui, "Zugang", |_| {}, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut z.schluessel_name).hint_text(t("Name für den Schlüssel, z. B. PC-Brücke")).desired_width(260.0));
+            if theme::primaer(ui, "API-Schlüssel erzeugen").clicked() && !z.schluessel_name.trim().is_empty() {
+                let (slot, neu, zugang_slot) = (z.neuer_schluessel.clone(), json!({ "name": z.schluessel_name.trim() }), z.zugang.clone());
+                let api = k.api.clone();
+                k.aufruf(move |a| a.post("/api/zugang/schluessel", &neu), move |j| {
+                    *sperre(&slot) = Some(txt(&j, "schluessel"));
+                    if let Ok(d) = api.get("/api/zugang") { *sperre(&zugang_slot) = Some(d); }
+                });
+                z.schluessel_name.clear();
+            }
+            if super::zweistufig(ui, &mut z.zweistufig, "alle", "Überall abmelden", "Alle anderen Geräte abmelden") {
+                let (api, zugang_slot) = (k.api.clone(), z.zugang.clone());
+                k.aufruf(move |a| a.post("/api/zugang/alle-abmelden", &json!({})), move |_| { if let Ok(d) = api.get("/api/zugang") { *sperre(&zugang_slot) = Some(d); } });
+            }
+        });
+        if let Some(s) = schluessel {
+            ui.add_space(6.0);
+            theme::hinweisbox(ui, "Neuer Schlüssel. Er wird nur jetzt angezeigt: gleich in die .env am PC eintragen (KZ_SCHLUESSEL=…).");
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(&s).family(theme::mono()));
+                if theme::knopf_klein(ui, "Kopieren").clicked() { ui.ctx().copy_text(s.clone()); }
+                if theme::knopf_klein(ui, "Ausblenden").clicked() { *sperre(&z.neuer_schluessel) = None; }
+            });
+        }
+        ui.add_space(6.0);
+        egui::Grid::new("sitzungen").striped(true).spacing([18.0, 6.0]).show(ui, |ui| {
+            for h in ["Name", "Art", "Zuletzt benutzt", "Läuft ab", ""] { ui.label(theme::klein(t(h))); }
+            ui.end_row();
+            for x in d.get("sitzungen").and_then(Value::as_array).into_iter().flatten() {
+                let id = txt(x, "id");
+                ui.horizontal(|ui| {
+                    ui.label(txt(x, "name"));
+                    if id == ich { theme::abzeichen(ui, "dieses Gerät", theme::p().ok); }
+                    if x.get("dauerhaft").and_then(Value::as_bool) == Some(true) { theme::abzeichen(ui, "dauerhaft entsperrt", theme::p().warn); }
+                });
+                ui.label(match txt(x, "art").as_str() { "browser" => t("Browser"), "app" => t("App"), "schluessel" => t("API-Schlüssel"), a => a.to_string() });
+                ui.label(datum_zeit(&txt(x, "zuletzt")));
+                ui.label(if txt(x, "ablauf").is_empty() { t("nie") } else { datum(&txt(x, "ablauf")) });
+                let (text, sicher) = if txt(x, "art") == "schluessel" { ("Widerrufen", "Wirklich widerrufen") } else { ("Abmelden", "Wirklich abmelden") };
+                if super::zweistufig(ui, &mut z.zweistufig, &id, text, sicher) {
+                    let (api, zugang_slot, body) = (k.api.clone(), z.zugang.clone(), json!({ "id": id }));
+                    k.aufruf(move |a| a.post("/api/zugang/widerrufen", &body), move |_| { if let Ok(d) = api.get("/api/zugang") { *sperre(&zugang_slot) = Some(d); } });
+                }
+                ui.end_row();
+            }
+        });
+    });
+}
+
+fn sicherungen(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    let laden = |k: &Kontext, slot: Arc<Mutex<Option<Value>>>| k.aufruf(|a| a.get("/api/sicherungen"), move |j| *sperre(&slot) = Some(j));
+    if !z.sicherungen_angefordert { z.sicherungen_angefordert = true; laden(k, z.sicherungen.clone()); }
+    let Some(d) = sperre(&z.sicherungen).clone() else { ui.label(theme::klein(t("Lade …"))); return };
+    theme::karte(ui, "Daten sichern", |_| {}, |ui| {
+        ui.horizontal(|ui| {
+            let laeuft = z.sichern_laeuft.load(Ordering::Relaxed);
+            if ui.add_enabled(!laeuft, egui::Button::new(RichText::new(t("Daten sichern (zip)")).family(theme::fett()).color(theme::p().on_accent)).fill(theme::p().accent)).clicked() {
+                z.sichern_laeuft.store(true, Ordering::Relaxed);
+                let (api, slot, toasts, l) = (k.api.clone(), z.sicherungen.clone(), k.toasts.clone(), z.sichern_laeuft.clone());
+                let l2 = l.clone();
+                k.aufruf(move |a| a.post("/api/sichern", &json!({})), move |j| {
+                    toasts.zeige(t(&format!("Gesichert: {}", txt(&j, "name"))));
+                    if let Ok(d) = api.get("/api/sicherungen") { *sperre(&slot) = Some(d); }
+                    l.store(false, Ordering::Relaxed);
+                });
+                let _ = l2; // wird bei einem Fehler nie zurückgesetzt: unten per Zeitablauf nicht nötig, die Seite erzeugt die Kopie beim nächsten Öffnen neu
+            }
+            ui.label(theme::klein(txt(&d, "ordner")));
+        });
+        ui.add_space(6.0);
+        let liste = d.get("liste").and_then(Value::as_array).cloned().unwrap_or_default();
+        if liste.is_empty() { theme::leer(ui, "Noch keine Sicherung. Zusätzlich legt die App vor jedem Schreiben automatisch eine Kopie an."); return; }
+        egui::Grid::new("sicherungen_liste").striped(true).spacing([18.0, 6.0]).show(ui, |ui| {
+            for h in ["Datei", "Zeit", "Größe", ""] { ui.label(theme::klein(t(h))); }
+            ui.end_row();
+            for x in &liste {
+                let name = txt(x, "name");
+                ui.label(RichText::new(&name).family(theme::mono()).size(12.0));
+                ui.label(datum_zeit(&txt(x, "zeit")));
+                ui.label(format!("{} KB", zahl(x.get("groesse").and_then(Value::as_f64).unwrap_or(0.0) / 1024.0)));
+                if super::zweistufig(ui, &mut z.zweistufig, &name, "Wiederherstellen", "Wirklich wiederherstellen (aktueller Stand wird vorher gesichert)") {
+                    let (api, slot, toasts, body) = (k.api.clone(), z.sicherungen.clone(), k.toasts.clone(), json!({ "name": name }));
+                    k.aufruf(move |a| a.post("/api/wiederherstellen", &body), move |j| {
+                        toasts.zeige(t(&format!("Wiederhergestellt. Vorheriger Stand: {}", txt(&j, "vorher"))));
+                        if let Ok(d) = api.get("/api/sicherungen") { *sperre(&slot) = Some(d); }
+                    });
+                }
+                ui.end_row();
+            }
+        });
+    });
+}

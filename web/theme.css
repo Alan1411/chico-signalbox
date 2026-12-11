@@ -1,0 +1,124 @@
+/* Zentrale Design-Variablen: die Kommandozentrale als Abfahrtstafel (Anthrazit, kühles Hellgrau, ein Orange-Rot als Signal).
+   Eine Farbe pro KI, überall gleich (Diagramme, Abzeichen, Verlauf). Schriften liegen lokal in vendor/fonts (Geist, Geist Mono, Unbounded). */
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/vendor/fonts/geist-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/vendor/fonts/geist-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/vendor/fonts/geist-mono-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/vendor/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; font-style: normal; font-display: swap; font-weight: 200 900; src: url("/vendor/fonts/unbounded-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Unbounded"; font-style: normal; font-display: swap; font-weight: 200 900; src: url("/vendor/fonts/unbounded-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Punktmatrix nur für Ziffern und Rechenzeichen. Buchstaben und der Punkt („Mio.“, „Tsd.“) setzt eine kleinere Geist Mono dahinter: Doto zeichnet den Punkt wie ein Plus. */
+@font-face { font-family: "Doto"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/vendor/fonts/doto-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0020, U+0025, U+002B-002D, U+002F-003A, U+20AC; }
+@font-face { font-family: "Tafel Einheit"; font-style: normal; font-display: swap; font-weight: 100 900; size-adjust: 68%; src: url("/vendor/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); unicode-range: U+002E, U+0041-005A, U+0061-007A, U+00C0-00FF; }
+
+:root {
+  /* KI-/Personen-Farben (Kategorien, keine Zustände: bewusst gedämpft, damit das Signal-Orange allein Aktives meint) */
+  --ki-claude: #d2926b;
+  --ki-codex: #4fd1b0;
+  --ki-antigravity: #5ea8ff;
+  --ki-ich: #c79bf0;
+  --ki-rtk: #d6c35c;
+
+  /* Projekt-Status */
+  --st-idee: #8a9198;
+  --st-laeuft: #4cc38a;
+  --st-pausiert: #ffb224;
+  --st-wartet: #a591f2;
+  --st-fertig: #5cb0e6;
+
+  /* Prioritäten */
+  --prio-hoch: #f2556f;
+  --prio-mittel: #b9c0c7; /* neutral: Farbe bekommt nur „hoch“ */
+  --prio-niedrig: #8a9198;
+
+  /* Tafelgrund (dunkel, Standard): Anthrazit, dazu ein zweites, dunkleres Anthrazit für Leiste, Kopfband und Eingabefelder */
+  --bg: #131517;
+  --bg-2: #0d0f10;
+  --card: #181b1e;
+  --card-2: #1f2327;
+  --hover: #272c31;
+  --border: #2a2f34;
+  --border-2: #3b4248;
+  --text: #e7e9eb;
+  --text-2: #a4aab0;
+  --text-3: #868d94;
+  --accent: #ff4a1c;   /* das eine Signal: Aktives, Ausgewähltes, Hauptaktion */
+  --accent-2: #ff6a3d;
+  --on-accent: #170a05;
+  --ok: #4cc38a;
+  --warn: #ffb224;     /* Bernstein: Warnung und Tafelziffern */
+  --danger: #f2556f;
+  --focus: #ff8a62;
+
+  --font: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Geist Mono", "Cascadia Mono", Consolas, monospace;
+  --display: "Unbounded", "Geist", system-ui, sans-serif; /* nur Seitentitel und Wortmarke */
+  --dot: "Doto", "Tafel Einheit", "Geist Mono", monospace; /* Punktmatrix wie die Anzeige am Bahnsteig: nur große Zahlen und die Uhr */
+
+  --r-sm: 3px;
+  --r: 4px;
+  --r-lg: 6px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --shadow: 0 10px 28px rgba(0, 0, 0, .5);
+  --t: 150ms cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+
+/* Hellmodus: kühles Hellgrau wie ein Aushang, Anthrazit als Schrift, Signal-Orange etwas dunkler wegen des Kontrasts */
+:root[data-theme="hell"], :root[data-theme="weiss"] {
+  --bg: #e9ebee;
+  --bg-2: #dcdfe3;
+  --card: #f6f7f8;
+  --card-2: #eceef0;
+  --hover: #e0e3e6;
+  --border: #cfd3d8;
+  --border-2: #b4bac1;
+  --text: #15181b;
+  --text-2: #444b53;
+  --text-3: #5d656e;
+  --accent: #c93a10;
+  --accent-2: #a92f0c;
+  --on-accent: #ffffff;
+  --ok: #1a7f52;
+  --warn: #8f5500;
+  --danger: #bf2748;
+  --focus: #c93a10;
+  --shadow: 0 10px 28px rgba(15, 20, 25, .18);
+  --ki-claude: #a65a33;
+  --ki-codex: #0b7f64;
+  --ki-antigravity: #2766c4;
+  --ki-ich: #8040b8;
+  --ki-rtk: #7f7000;
+  --st-idee: #5d656e;
+  --st-laeuft: #1a7f52;
+  --st-pausiert: #8f5500;
+  --st-wartet: #6c52d6;
+  --st-fertig: #1f6fa8;
+  --prio-hoch: #bf2748;
+  --prio-mittel: #444b53;
+  --prio-niedrig: #5d656e;
+  color-scheme: light;
+}
+
+/* Reines Weiß und reines Schwarz (Schwarz spart auf OLED Strom) */
+:root[data-theme="weiss"] { --bg: #ffffff; --bg-2: #f5f5f5; --card: #ffffff; --card-2: #f2f2f2; --hover: #e8e8e8; --border: #dddddd; --border-2: #bbbbbb; --text: #000000; --text-2: #333333; --text-3: #5c5c5c; }
+:root[data-theme="schwarz"] { --bg: #000000; --bg-2: #000000; --card: #0a0a0a; --card-2: #131313; --hover: #1e1e1e; --border: #222222; --border-2: #363636; --text: #ffffff; }
+
+/* Signalfarbe (Orange ist der Standard oben) */
+:root[data-akzent="blau"] { --accent: #4c9dff; --accent-2: #77b4ff; --on-accent: #04101f; --focus: #77b4ff; }
+:root[data-akzent="gruen"] { --accent: #34d17f; --accent-2: #62dd9c; --on-accent: #03150b; --focus: #62dd9c; }
+:root[data-akzent="violett"] { --accent: #a98bff; --accent-2: #bda6ff; --on-accent: #120a24; --focus: #bda6ff; }
+:root[data-akzent="pink"] { --accent: #ff5fa2; --accent-2: #ff85b8; --on-accent: #220712; --focus: #ff85b8; }
+:root[data-theme="hell"][data-akzent="blau"], :root[data-theme="weiss"][data-akzent="blau"] { --accent: #1c5ecc; --accent-2: #154aa3; --on-accent: #ffffff; --focus: #1c5ecc; }
+:root[data-theme="hell"][data-akzent="gruen"], :root[data-theme="weiss"][data-akzent="gruen"] { --accent: #12774a; --accent-2: #0d5e3a; --on-accent: #ffffff; --focus: #12774a; }
+:root[data-theme="hell"][data-akzent="violett"], :root[data-theme="weiss"][data-akzent="violett"] { --accent: #6a3fd0; --accent-2: #5430ad; --on-accent: #ffffff; --focus: #6a3fd0; }
+:root[data-theme="hell"][data-akzent="pink"], :root[data-theme="weiss"][data-akzent="pink"] { --accent: #bd1d66; --accent-2: #981651; --on-accent: #ffffff; --focus: #bd1d66; }
+
+/* Hintergrund hinter den Tafeln */
+:root[data-hintergrund="verlauf"] body { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 38%, var(--bg)), transparent 60%), radial-gradient(100% 90% at 100% 100%, color-mix(in srgb, var(--ki-antigravity) 34%, var(--bg)), transparent 65%), var(--bg); background-attachment: fixed; }
+:root[data-hintergrund="raster"] body { background: linear-gradient(var(--border-2) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--border-2) 1px, transparent 1px) 0 0 / 28px 28px, var(--bg); }
+:root[data-hintergrund="bild"] body { background: var(--bild, none) center / cover fixed, var(--bg); }
+
+/* Durchsicht: Flächen lassen den Hintergrund durchscheinen, --deck ist ihre Deckkraft */
+:root[data-glas] :is(.kopf, .gleise, .fuss, .dock, .spalte, .bw-jetzt) { background: color-mix(in srgb, var(--bg-2) var(--deck), transparent); backdrop-filter: blur(10px); }
+:root[data-glas] :is(.karte, .kachel, .projekt-karten, .lauf-quelle, .lauf-karte) { background: color-mix(in srgb, var(--card) var(--deck), transparent); backdrop-filter: blur(10px); }

@@ -1,0 +1,129 @@
+// Was die App auf dem PC behält: die Server-Adresse und das Anmelde-Token.
+// Das Token (ein langes Geheimnis) liegt nie im Klartext auf der Platte, sondern mit der Windows-Datenschutz-API (DPAPI)
+// verschlüsselt: nur dieses Windows-Konto kann es wieder lesen. Ordner: %APPDATA%\Kommandozentrale
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::path::PathBuf;
+
+fn ordner() -> PathBuf {
+    let p = PathBuf::from(std::env::var("APPDATA").unwrap_or_else(|_| ".".into())).join("Kommandozentrale");
+    let _ = std::fs::create_dir_all(&p);
+    p
+}
+
+#[cfg(windows)]
+fn dpapi(daten: &[u8], verschluesseln: bool) -> Option<Vec<u8>> {
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Cryptography::{CryptProtectData, CryptUnprotectData, CRYPT_INTEGER_BLOB};
+    unsafe {
+        let ein = CRYPT_INTEGER_BLOB { cbData: daten.len() as u32, pbData: daten.as_ptr() as *mut u8 };
+        let mut aus = CRYPT_INTEGER_BLOB { cbData: 0, pbData: std::ptr::null_mut() };
+        let ok = if verschluesseln {
+            CryptProtectData(&ein, std::ptr::null(), std::ptr::null(), std::ptr::null(), std::ptr::null(), 0, &mut aus)
+        } else {
+            CryptUnprotectData(&ein, std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), std::ptr::null(), 0, &mut aus)
+        };
+        if ok == 0 || aus.pbData.is_null() {
+            return None;
+        }
+        let v = std::slice::from_raw_parts(aus.pbData, aus.cbData as usize).to_vec();
+        LocalFree(aus.pbData as _);
+        Some(v)
+    }
+}
+#[cfg(not(windows))]
+fn dpapi(daten: &[u8], _verschluesseln: bool) -> Option<Vec<u8>> {
+    Some(daten.to_vec()) // nur damit der Code auch ohne Windows übersetzt (Tests); die App selbst ist nur für Windows
+}
+
+pub fn server_lesen() -> String {
+    std::fs::read_to_string(ordner().join("server.txt")).ok().map(|s| s.trim().to_string()).unwrap_or_default() // leer: der Anmeldebildschirm fragt danach
+}
+pub fn server_speichern(adresse: &str) {
+    let _ = std::fs::write(ordner().join("server.txt"), adresse.trim());
+}
+pub fn token_lesen() -> Option<String> {
+    let roh = std::fs::read(ordner().join("sitzung.bin")).ok()?;
+    String::from_utf8(dpapi(&roh, false)?).ok()
+}
+pub fn token_speichern(token: &str) {
+    if let Some(v) = dpapi(token.as_bytes(), true) {
+        let _ = std::fs::write(ordner().join("sitzung.bin"), v);
+    }
+}
+pub fn token_loeschen() {
+    let _ = std::fs::remove_file(ordner().join("sitzung.bin"));
+}
+/// Name unter den Nachfrage-Mails der Bewerbungen: nur auf diesem PC, nicht im Code und nicht auf dem Server
+pub fn absender_lesen() -> String {
+    std::fs::read_to_string(ordner().join("absender.txt")).map(|s| s.trim().to_string()).unwrap_or_default()
+}
+pub fn absender_speichern(name: &str) {
+    let _ = std::fs::write(ordner().join("absender.txt"), name.trim());
+}
+
+/// Gemerkte Darstellungseinstellungen (für den Anmeldebildschirm, bevor Server-Daten geladen sind)
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
+#[serde(default)]
+pub struct Design {
+    pub theme: String,
+    pub akzent: String,
+    pub durchsicht: u8,
+    pub sprache: String,
+}
+
+impl Default for Design {
+    fn default() -> Self {
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "de".into() }
+    }
+}
+
+impl Design {
+    pub fn bereinigt(mut self) -> Self {
+        if !matches!(self.theme.as_str(), "dunkel" | "schwarz" | "hell" | "weiss") { self.theme = "dunkel".into(); }
+        if !matches!(self.akzent.as_str(), "orange" | "blau" | "gruen" | "violett" | "pink") { self.akzent = "orange".into(); }
+        self.durchsicht = self.durchsicht.min(70);
+        if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "de".into(); }
+        self
+    }
+
+    pub fn aus_einstellungen(e: &Value) -> Self {
+        let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+        Self {
+            theme: s("theme"),
+            akzent: s("akzent"),
+            durchsicht: e.get("durchsicht").and_then(Value::as_f64).unwrap_or(0.0).round().clamp(0.0, 70.0) as u8,
+            sprache: s("sprache"),
+        }
+        .bereinigt()
+    }
+}
+
+pub fn design_lesen() -> Design {
+    std::fs::read_to_string(ordner().join("design.json"))
+        .ok()
+        .and_then(|s| serde_json::from_str::<Design>(&s).ok())
+        .map(Design::bereinigt)
+        .unwrap_or_default()
+}
+
+pub fn design_speichern(d: &Design) {
+    if let Ok(s) = serde_json::to_string(&d.clone().bereinigt()) {
+        let _ = std::fs::write(ordner().join("design.json"), s);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[cfg(windows)]
+    fn dpapi_rundweg() {
+        let v = super::dpapi(b"geheimes-token", true).unwrap();
+        assert_ne!(v, b"geheimes-token");
+        assert_eq!(super::dpapi(&v, false).unwrap(), b"geheimes-token");
+        let mut kaputt = v.clone();
+        let letztes = kaputt.len() - 1; // die Prüfsumme am Ende: ein verändertes Byte darin muss auffallen
+        kaputt[letztes] ^= 1;
+        assert!(super::dpapi(&kaputt, false).is_none());
+    }
+}

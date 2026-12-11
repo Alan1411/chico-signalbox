@@ -1,0 +1,10 @@
+# ~/.config/systemd/user/praktikum-check.timer – jeden Morgen um 7 (deutsche Zeit). Persistent: war der VPS um 7 aus, läuft es beim Start nach.
+[Unit]
+Description=Praktikum-Antwort-Check jeden Morgen um 7 Uhr
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 Europe/Berlin
+Persistent=true
+
+[Install]
+WantedBy=timers.target

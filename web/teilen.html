@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de" data-theme="dunkel">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Geteilte Dateien</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px 16px; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); }
+    main { width: 100%; max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); overflow: hidden; }
+    header { padding: var(--s5); border-bottom: 1px solid var(--border-2); display: grid; gap: 6px; }
+    h1 { margin: 0; font: 700 18px/1.25 var(--display); letter-spacing: .01em; overflow-wrap: anywhere; }
+    .meta { margin: 0; color: var(--text-2); font-size: 13px; }
+    .meta b { font-family: var(--mono); font-weight: 500; color: var(--text); }
+    .original { margin: 0; font-size: 13px; color: var(--text-2); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; align-items: center; gap: 12px; padding: 12px var(--s5); border-top: 1px solid var(--border-2); }
+    li:first-child { border-top: 0; }
+    .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .name small { display: block; color: var(--text-2); font-size: 12px; }
+    .groesse { font: 13px var(--mono); color: var(--text-2); white-space: nowrap; }
+    .knoepfe { display: flex; gap: 8px; align-items: center; }
+    a.knopf { font: inherit; font-weight: 600; font-size: 14px; text-decoration: none; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-2); color: var(--text); white-space: nowrap; }
+    a.knopf:hover { border-color: var(--accent); }
+    a.knopf.primaer { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    a.knopf.primaer:hover { background: var(--accent-2); }
+    a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .fehler { padding: var(--s5); margin: 0; color: var(--danger); }
+    .laedt { padding: var(--s5); margin: 0; color: var(--text-2); }
+    @media (max-width: 520px) {
+      li { flex-wrap: wrap; }
+      .name { flex-basis: 100%; }
+      .groesse { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main id="inhalt" aria-live="polite"><p class="laedt">Lädt …</p></main>
+  <script src="/teilen.js"></script>
+</body>
+</html>

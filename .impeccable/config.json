@@ -1,0 +1,56 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/app.css"
+        ],
+        "createdAt": "2026-10-19T16:15:11.954Z",
+        "reason": "Claude: .zeitleiste ist eine Zeitleisten-Schiene mit Punkten (Verlauf), kein Karten-Akzent; Toast-Seitenrand wurde entfernt"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-11-23T20:50:38.681Z",
+        "reason": "Claude decided (not user confirmed): Geist and Geist Mono are the faces of der Nutzer's own portfolio example.com, kept for brand consistency; der Nutzer may veto"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-11-23T20:50:39.234Z",
+        "reason": "Claude decided (not user confirmed): Geist and Geist Mono are the faces of der Nutzer's own portfolio example.com, kept for brand consistency; der Nutzer may veto"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "web/gesichter.html"
+        ],
+        "createdAt": "2026-11-29T21:41:55.415Z",
+        "reason": "Claude: #vorschau bekommt src per JS, bevor der Dialog aufgeht"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/gesichter.html"
+        ],
+        "createdAt": "2026-11-29T21:44:58.794Z",
+        "reason": "Claude: dialog hat padding 0, aber Kopf, Inhalt und Fuß darin haben 12-16px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/cockpit.html"
+        ],
+        "createdAt": "2026-11-29T22:06:37.327Z",
+        "reason": "Claude: Statusabzeichen (.abzeichen, 2px 6px) wie in app.css, bewusst kompakte Anzeigezellen der Abfahrtstafel"
+      }
+    ]
+  }
+}

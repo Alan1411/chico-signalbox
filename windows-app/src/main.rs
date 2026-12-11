@@ -1,0 +1,744 @@
+// Kommandozentrale für Windows: eine eigene, native App (Rust + egui), kein eingebetteter Browser.
+// Sie spricht dieselbe Schnittstelle wie die Web-App und sieht aus wie die Abfahrtstafel dort.
+#![cfg_attr(not(test), windows_subsystem = "windows")]
+
+mod api;
+mod app;
+mod bewerbungen_modell;
+mod diagramm;
+#[cfg(debug_assertions)]
+mod dev;
+mod fenster;
+mod format;
+mod fristen_modell;
+mod guacamole;
+mod modell;
+mod rdp;
+mod seiten;
+mod speicher;
+mod sprache;
+mod terminal;
+mod theme;
+mod tokens;
+mod tresor;
+mod update;
+
+use crate::api::{Api, Fehler};
+use crate::app::{hintergrund, lade_alles, lade_datei, sperre, tokens_laden, Geteilt, Kontext, Toasts, Ziel};
+use crate::modell::Daten;
+use crate::sprache::t;
+use crate::tresor::Tresor;
+use eframe::egui::{self, Align, Align2, Frame, Key, Layout, Margin, Modifiers, RichText, Stroke, Vec2};
+use serde_json::Value;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+/// (Name, kurzer Name, Pfad in der Web-App). Die Reihenfolge ist die der Gleisnummern 1 bis 16 und dieselbe wie in `SEITEN` in web/app.js:
+/// Arbeit (1–4), KI-Zahlen (5–6), Alltag (7–10), Server und Zugang (11–13), Chats (14), Wächter (15), Besucher (16), zuletzt die Einstellungen (Zahnrad ganz rechts).
+pub const SEITEN: [(&str, &str, &str); 17] = [
+    ("Übersicht", "Übersicht", "/"),
+    ("Projekte", "Projekte", "/projekte"),
+    ("Eingang", "Eingang", "/eingang"),
+    ("Läufe", "Läufe", "/laeufe"),
+    ("Tokens", "Tokens", "/tokens"),
+    ("Statistiken", "Statistiken", "/statistik"),
+    ("Bewerbungen", "Bewerbungen", "/bewerbungen"),
+    ("Fristen & Abos", "Fristen", "/fristen"),
+    ("Dateien", "Dateien", "/dateien"),
+    ("Zwischenablage & Ablage", "Zwischenablage", "/ablage"),
+    ("Anmeldedaten", "Anmeldedaten", "/anmeldedaten"),
+    ("Remote-Desktop", "Desktop", "/rdp"),
+    ("Terminal", "Terminal", "/terminal"),
+    ("Chats", "Chats", "/chats"),
+    ("Wächter", "Wächter", "/waechter"),
+    ("Besucher", "Besucher", "/besucher"),
+    ("Einstellungen", "Einstellungen", "/einstellungen"),
+];
+/// Seitennummern, auf die der Code besonders reagiert (die Tests unten prüfen, dass sie zur Liste passen)
+pub const S_EINGANG: usize = 3;
+pub const S_RDP: usize = 12;
+pub const S_TERMINAL: usize = 13;
+pub const S_EINSTELLUNGEN: usize = 17;
+
+/// Die Seiten ohne die ausgeschalteten Module, als Seitennummern. Die Gleisnummer ist die Stelle in dieser Liste (wie in web/app.js).
+pub fn sichtbare(module: &Value) -> Vec<usize> {
+    SEITEN.iter().enumerate().filter(|(_, (_, _, pfad))| {
+        let id = if *pfad == "/ablage" { "zwischenablage" } else { pfad.trim_start_matches('/') };
+        module.get(id).and_then(Value::as_bool) != Some(false)
+    }).map(|(i, _)| i + 1).collect()
+}
+
+/// Hinweis zum Tastenkürzel einer Seite: Strg+1 bis Strg+0 für die ersten zehn, Strg+, für die Einstellungen
+fn kuerzel_text(nr: usize) -> String {
+    match nr {
+        1..=10 => format!(" (Strg+{})", nr % 10),
+        S_EINSTELLUNGEN => " (Strg+,)".to_string(),
+        _ => String::new(),
+    }
+}
+
+#[derive(Default)]
+enum UpdateInfo {
+    #[default]
+    Nichts,
+    Verfuegbar(update::Manifest),
+    Laedt(String),
+}
+
+struct Anmeldung {
+    server: String,
+    passwort: String,
+    code: String,
+    laeuft: Arc<AtomicBool>,
+    ergebnis: Arc<Mutex<Option<Result<String, String>>>>,
+}
+
+struct App {
+    api: Api,
+    geteilt: Geteilt,
+    toasts: Toasts,
+    tresor: Arc<Tresor>,
+    abgemeldet: Arc<AtomicBool>,
+    tokens_laedt: Arc<AtomicBool>,
+    gate: tresor::Eingabe,
+    ziel: Option<Ziel>,
+    navi: Arc<Mutex<Option<Ziel>>>,
+    seite: usize,
+    projekt: Option<String>,
+    seiten: seiten::Zustand,
+    angemeldet: bool,
+    gestartet: bool,
+    /// Die Windows-Titelleiste ist ausgeblendet (`fenster.rs`), dann zeichnet die App Fensterknöpfe und Rand selbst
+    fenster_bereit: bool,
+    eigene_titelleiste: bool,
+    design: speicher::Design,
+    durchsicht_angewandt: u8,
+    anmeldung: Anmeldung,
+    update: Arc<Mutex<UpdateInfo>>,
+    /// Weckt die Update-Suche sofort (Ereignis „update“ vom Server, oder nach einem Verbindungsabbruch)
+    update_wecker: std::sync::mpsc::Sender<()>,
+    /// Version, bei der „Später“ gedrückt wurde: dafür kommt das Popup in diesem Lauf nicht wieder (der Knopf unten bleibt)
+    update_spaeter: Option<String>,
+    neues_projekt: Option<seiten::projekte::Neu>,
+    kuerzel: bool,
+    palette: Option<Palette>,
+    #[cfg(debug_assertions)]
+    foto: Option<dev::Foto>,
+}
+
+struct Palette {
+    q: String,
+    auswahl: usize,
+}
+
+enum Befehl {
+    Gehe(Ziel),
+    NeuesProjekt,
+    Sperren,
+    Abmelden,
+}
+
+impl App {
+    fn neu(cc: &eframe::CreationContext<'_>) -> Self {
+        let design = speicher::design_lesen();
+        sprache::setzen(&design.sprache);
+        theme::schriften_einrichten(&cc.egui_ctx);
+        theme::einrichten(&cc.egui_ctx, &design.theme, &design.akzent);
+        update::aufraeumen();
+        #[cfg(debug_assertions)]
+        dev::protokoll("gestartet");
+        let server = speicher::server_lesen();
+        let token = speicher::token_lesen();
+        #[cfg(debug_assertions)]
+        let (server, token) = (std::env::var("KZ_APP_SERVER").unwrap_or(server), std::env::var("KZ_APP_TOKEN").ok().or(token));
+        let (wecker, geweckt) = std::sync::mpsc::channel::<()>();
+        let app = App {
+            update_wecker: wecker,
+            api: Api::neu(&server, token.clone()),
+            geteilt: Arc::new(Mutex::new(Daten::default())),
+            toasts: Toasts::default(),
+            tresor: Arc::new(Tresor::default()),
+            abgemeldet: Arc::new(AtomicBool::new(false)),
+            tokens_laedt: Arc::new(AtomicBool::new(false)),
+            gate: Default::default(),
+            ziel: None,
+            navi: Arc::new(Mutex::new(None)),
+            seite: 1,
+            projekt: None,
+            seiten: Default::default(),
+            angemeldet: token.is_some(),
+            gestartet: false,
+            fenster_bereit: false,
+            eigene_titelleiste: false,
+            design,
+            durchsicht_angewandt: 0,
+            anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
+            update: Arc::new(Mutex::new(UpdateInfo::Nichts)),
+            update_spaeter: None,
+            neues_projekt: None,
+            kuerzel: false,
+            #[cfg(debug_assertions)]
+            foto: dev::aus_env(),
+            // nur zum Testen (Debug-Build): KZ_APP_PALETTE=<Suchtext> startet mit offener Suche (Strg+K)
+            palette: if cfg!(debug_assertions) { std::env::var("KZ_APP_PALETTE").ok().map(|q| Palette { q, auswahl: 0 }) } else { None },
+        };
+        let (basis, upd, c) = (app.api.basis.to_string(), app.update.clone(), cc.egui_ctx.clone());
+        // Nach einer neuen Version sehen, sobald der Server „update“ meldet; zur Sicherheit auch alle 2 Minuten (z. B. auf dem Anmeldebildschirm)
+        std::thread::spawn(move || { let mut gemeldet = String::new(); loop {
+            // beim ersten Start ist die Adresse noch leer: nach der Anmeldung steht sie in server.txt
+            let basis = if basis.is_empty() { speicher::server_lesen() } else { basis.clone() };
+            if let Ok(Some(m)) = update::pruefen(&basis) {
+                #[cfg(debug_assertions)]
+                if std::env::var("KZ_APP_AUTOUPDATE").is_ok() { dev::protokoll("Update gefunden, installiere"); let e = update::installieren(&basis, &m); dev::protokoll(&format!("Update fehlgeschlagen: {e:?}")); } // nur zum Testen des Update-Wegs
+                // jede Version einmal: Symbol in der Taskleiste blinkt, falls die App gerade nicht vorne ist
+                if gemeldet != m.version {
+                    gemeldet = m.version.clone();
+                    c.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+                }
+                let mut stand = sperre(&upd);
+                if !matches!(*stand, UpdateInfo::Laedt(_)) { *stand = UpdateInfo::Verfuegbar(m); } // einen laufenden Download nicht überschreiben
+                drop(stand);
+                c.request_repaint();
+            }
+            let _ = geweckt.recv_timeout(Duration::from_secs(120));
+        }});
+        app
+    }
+
+    /// Hintergrund-Threads, einmal nach der Anmeldung: Daten laden, Live-Ereignisse, Entsperr-Stand, Update-Suche.
+    fn starten(&mut self, ctx: &egui::Context) {
+        self.gestartet = true;
+        let (api, geteilt, abg) = (self.api.clone(), self.geteilt.clone(), self.abgemeldet.clone());
+        let c = ctx.clone();
+        std::thread::spawn(move || {
+            loop {
+                match lade_alles(&api, &geteilt) {
+                    Ok(()) => break,
+                    Err(Fehler::NichtAngemeldet) => { abg.store(true, Ordering::Relaxed); break; }
+                    Err(_) => { sperre(&geteilt).offline = true; c.request_repaint(); std::thread::sleep(Duration::from_secs(5)); }
+                }
+            }
+            c.request_repaint();
+        });
+
+        let (api, geteilt, toasts, abg, laedt, c) = (self.api.clone(), self.geteilt.clone(), self.toasts.clone(), self.abgemeldet.clone(), self.tokens_laedt.clone(), ctx.clone());
+        let api2 = api.clone();
+        let (wecker, wecker_neu) = (self.update_wecker.clone(), self.update_wecker.clone());
+        std::thread::spawn(move || {
+            let (g1, g2, c1, c2, a1) = (geteilt.clone(), geteilt.clone(), c.clone(), c.clone(), api.clone());
+            api2.ereignisse(
+                move |name, daten| {
+                    match name {
+                        "aenderung" => {
+                            let j: Value = serde_json::from_str(daten).unwrap_or(Value::Null);
+                            let datei = j.get("datei").and_then(Value::as_str).unwrap_or("");
+                            if datei.is_empty() { return; }
+                            if datei == "meldungen" {
+                                let vorher = sperre(&g1).meldungen.last().map(|m| m.id.clone());
+                                lade_datei(&a1, &g1, datei);
+                                if let Some(m) = sperre(&g1).meldungen.last().filter(|m| Some(&m.id) != vorher.as_ref()) {
+                                    toasts.zeige(if m.text.is_empty() { m.titel.clone() } else { format!("{}: {}", m.titel, m.text) });
+                                }
+                            } else {
+                                lade_datei(&a1, &g1, datei);
+                                if j.get("extern").and_then(Value::as_bool) == Some(true) && datei != "zwischenablage" {
+                                    let wer = j.get("wer").and_then(Value::as_str).filter(|w| *w != "ich").map(theme::ki_name).unwrap_or_else(|| t("Jemand"));
+                                    toasts.zeige(t(&format!("{wer} hat {datei}.json geändert")));
+                                }
+                            }
+                        }
+                        "tokens" => if sperre(&g1).tokens.is_some() { tokens_laden(&a1, &g1, &laedt, &c1) },
+                        "bruecke" => sperre(&g1).bruecke = serde_json::from_str(daten).ok(),
+                        "update" => { let _ = wecker.send(()); }
+                        "abgemeldet" => abg.store(true, Ordering::Relaxed),
+                        _ => {}
+                    }
+                    c1.request_repaint();
+                },
+                move |getrennt| {
+                    let war_offline = std::mem::replace(&mut sperre(&g2).offline, getrennt);
+                    if war_offline && !getrennt {
+                        let _ = lade_alles(&api, &g2);
+                        let _ = wecker_neu.send(()); // während der Trennung kann ein Update gekommen sein
+                    }
+                    c2.request_repaint();
+                },
+            );
+        });
+
+        tresor::ueberwachen(self.api.clone(), self.tresor.clone(), ctx.clone());
+    }
+
+    fn abmelden(&mut self) {
+        let api = self.api.clone();
+        std::thread::spawn(move || { let _ = api.post("/api/logout", &serde_json::json!({})); api.token_setzen(None); });
+        speicher::token_loeschen();
+        self.angemeldet = false;
+        self.gestartet = false;
+        *sperre(&self.geteilt) = Daten::default();
+    }
+
+    fn anmelden_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let pal = theme::p();
+        if let Some(r) = sperre(&self.anmeldung.ergebnis).take() {
+            self.anmeldung.laeuft.store(false, Ordering::Relaxed);
+            match r {
+                Ok(token) => {
+                    speicher::server_speichern(&self.anmeldung.server);
+                    speicher::token_speichern(&token);
+                    self.api.token_setzen(Some(token));
+                    self.angemeldet = true;
+                    self.anmeldung.passwort.clear();
+                    self.anmeldung.code.clear();
+                }
+                Err(e) => self.toasts.fehler(e),
+            }
+        }
+        egui::CentralPanel::default().frame(Frame::new().fill(pal.bg)).show(ui, |ui| {
+            ui.add_space((ui.available_height() * 0.18).max(20.0));
+            ui.vertical_centered(|ui| {
+                ui.label(RichText::new("KOMMANDOZENTRALE").family(theme::anzeige()).size(22.0));
+                ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 28.0));
+                ui.add_space(14.0);
+                Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(Margin::same(20)).show(ui, |ui| {
+                    ui.set_width(360.0);
+                    ui.label(theme::klein(t("Server")));
+                    let server_neu = !self.gestartet;
+                    ui.add_enabled(server_neu, egui::TextEdit::singleline(&mut self.anmeldung.server).hint_text("https://kz.example.com").desired_width(f32::INFINITY));
+                    ui.add_space(4.0);
+                    ui.label(theme::klein(t("Passwort")));
+                    let pw = ui.add(egui::TextEdit::singleline(&mut self.anmeldung.passwort).password(true).desired_width(f32::INFINITY));
+                    ui.label(theme::klein(t("2FA-Code (lokal ohne 2FA leer lassen)")));
+                    let code = ui.add(egui::TextEdit::singleline(&mut self.anmeldung.code).desired_width(f32::INFINITY).char_limit(8));
+                    let enter = (pw.lost_focus() || code.lost_focus()) && ui.input(|i| i.key_pressed(Key::Enter));
+                    ui.add_space(8.0);
+                    let laeuft = self.anmeldung.laeuft.load(Ordering::Relaxed);
+                    let klick = ui.add_enabled(!laeuft, egui::Button::new(RichText::new(t(if laeuft { "Melde an …" } else { "Anmelden" })).family(theme::fett()).color(pal.on_accent)).fill(pal.accent).min_size(Vec2::new(ui.available_width(), 30.0))).clicked();
+                    if (klick || enter) && !laeuft && !self.anmeldung.passwort.is_empty() && !self.anmeldung.server.trim().is_empty() {
+                        self.anmeldung.laeuft.store(true, Ordering::Relaxed);
+                        if !self.gestartet {
+                            self.api = Api::neu(&self.anmeldung.server, None);
+                        }
+                        let (api, pw, code, slot, c) = (self.api.clone(), self.anmeldung.passwort.clone(), self.anmeldung.code.trim().to_string(), self.anmeldung.ergebnis.clone(), ctx.clone());
+                        hintergrund(ctx, move || {
+                            *sperre(&slot) = Some(api.login(&pw, &code).map_err(|e| e.to_string()));
+                            c.request_repaint();
+                        });
+                    }
+                    ui.add_space(4.0);
+                    ui.label(theme::klein(t("Dein Login auf deinem Server (Passwort + Code aus der 2FA-App).")));
+                    let upd = match &*sperre(&self.update) { UpdateInfo::Verfuegbar(m) => Some(format!("Update {} installieren", m.version)), _ => None };
+                    if let Some(text) = upd {
+                        ui.add_space(6.0);
+                        if theme::knopf(ui, &text).clicked() { self.update_installieren(ctx); }
+                    }
+                });
+            });
+        });
+    }
+
+    fn toasts_zeigen(&self, ctx: &egui::Context) {
+        let pal = theme::p();
+        let mut t = sperre(&self.toasts.0);
+        t.retain(|x| x.seit.elapsed() < Duration::from_secs(6));
+        if t.is_empty() { return; }
+        egui::Area::new(egui::Id::unique("toasts")).anchor(Align2::RIGHT_BOTTOM, Vec2::new(-16.0, -44.0)).order(egui::Order::Foreground).show(ctx, |ui| {
+            for x in t.iter() {
+                Frame::new().fill(pal.card2).stroke(Stroke::new(1.0, if x.fehler { pal.danger } else { pal.border2 })).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
+                    ui.set_max_width(420.0);
+                    ui.label(RichText::new(&x.text).color(if x.fehler { pal.danger } else { pal.text }));
+                });
+            }
+        });
+        ctx.request_repaint_after(Duration::from_millis(500));
+    }
+}
+
+impl App {
+    /// Die Titelleiste ersetzt die von Windows: Logo und Name, Suche, „Neues Projekt“, Uhr und die Fensterknöpfe in einer einzigen Leiste
+    /// (das Fenster hat keinen Windows-Rahmen mehr, siehe `main`). Sie steht auch auf dem Anmeldebildschirm, damit man das Fenster
+    /// dort bewegen und schließen kann. Der freie Teil der Leiste zieht das Fenster, ein Doppelklick maximiert oder stellt es wieder her.
+    fn titelleiste(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        const HOEHE: f32 = 40.0;
+        let pal = theme::p();
+        let maximiert = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+        egui::Panel::top("titel").frame(Frame::new().fill(pal.bg2).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+            // Die ganze Leiste ist eine ziehbare Fläche; die Knöpfe darauf kommen später dazu und bekommen so den Vorrang
+            let (rect, flaeche) = ui.allocate_exact_size(Vec2::new(ui.available_width(), HOEHE), egui::Sense::click_and_drag());
+            if flaeche.drag_started_by(egui::PointerButton::Primary) { ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag); }
+            if flaeche.double_clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximiert)); }
+            let mut leiste = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(Layout::left_to_right(Align::Center)));
+            let ui = &mut leiste;
+            ui.add_space(12.0);
+            let (logo, _) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::hover());
+            ui.painter().rect_filled(logo, 3.0, pal.accent);
+            ui.painter().text(logo.center(), Align2::CENTER_CENTER, "K", egui::FontId::new(13.0, theme::anzeige()), pal.on_accent);
+            ui.add_space(2.0);
+            ui.label(RichText::new("Kommandozentrale").family(theme::anzeige()).size(13.0));
+            if self.angemeldet {
+                ui.add_space(14.0);
+                if ui.add(egui::Button::new(theme::klein(t("Suchen oder Befehl …    Strg K"))).min_size(Vec2::new(260.0, 26.0))).clicked() { self.palette = Some(Palette { q: String::new(), auswahl: 0 }); }
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 0.0; // die Fensterknöpfe sitzen bündig am Rand
+                if self.eigene_titelleiste {
+                    if theme::fensterknopf(ui, theme::Fensterknopf::Schliessen, HOEHE).on_hover_text(t("Schließen")).clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Close); }
+                    if theme::fensterknopf(ui, theme::Fensterknopf::Maximieren { maximiert }, HOEHE).on_hover_text(t(if maximiert { "Wiederherstellen" } else { "Maximieren" })).clicked() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximiert));
+                    }
+                    if theme::fensterknopf(ui, theme::Fensterknopf::Minimieren, HOEHE).on_hover_text(t("Minimieren")).clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)); }
+                }
+                if self.angemeldet {
+                    ui.add_space(14.0);
+                    if theme::primaer(ui, "+ Neues Projekt").clicked() { self.neues_projekt = Some(Default::default()); }
+                    ui.add_space(12.0);
+                    ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 22.0));
+                }
+            });
+        });
+    }
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        if !self.fenster_bereit {
+            // Einmal im ersten Bild (dann gibt es das Fenster): die Windows-Titelleiste ausblenden, die App zeichnet ihre eigene
+            self.fenster_bereit = true;
+            self.eigene_titelleiste = fenster::titelleiste_ausblenden(frame);
+        }
+        // Darstellung vom Server live übernehmen (inkl. Änderungen aus der Web-App) und lokal für den Start merken
+        if self.angemeldet {
+            let server_design = {
+                let d = sperre(&self.geteilt);
+                d.geladen.then(|| speicher::Design::aus_einstellungen(&d.einstellungen))
+            };
+            if let Some(neu) = server_design {
+                if neu != self.design {
+                    let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent;
+                    let sprache_neu = neu.sprache != self.design.sprache;
+                    let durchsicht_neu = neu.durchsicht != self.design.durchsicht;
+                    self.design = neu;
+                    speicher::design_speichern(&self.design);
+                    if farbe_neu { theme::einrichten(&ctx, &self.design.theme, &self.design.akzent); }
+                    if sprache_neu { sprache::setzen(&self.design.sprache); }
+                    if durchsicht_neu { theme::durchsicht_vorschau_setzen(None); }
+                }
+            }
+        }
+        let wunsch_durchsicht = theme::durchsicht_vorschau().unwrap_or(self.design.durchsicht);
+        if wunsch_durchsicht != self.durchsicht_angewandt && fenster::durchsicht_setzen(frame, wunsch_durchsicht) {
+            self.durchsicht_angewandt = wunsch_durchsicht;
+        }
+        self.titelleiste(ui, &ctx);
+        if !self.angemeldet {
+            self.anmelden_ui(ui, &ctx);
+            self.update_popup(&ctx);
+            self.toasts_zeigen(&ctx);
+            return;
+        }
+        if self.abgemeldet.swap(false, Ordering::Relaxed) {
+            self.abmelden();
+            return;
+        }
+        if !self.gestartet {
+            self.starten(&ctx);
+        }
+        #[cfg(debug_assertions)]
+        if let Some(f) = self.foto.as_mut() {
+            let geladen = sperre(&self.geteilt).geladen;
+            f.schritt(&ctx, &mut self.ziel, geladen);
+        }
+
+        let (offene, neu, offline, geladen) = {
+            let d = sperre(&self.geteilt);
+            (d.offene_aufgaben(), d.neu_im_eingang(), d.offline, d.geladen)
+        };
+
+        let da = sichtbare(&sperre(&self.geteilt).module); // eingeschaltete Seiten, in Gleisreihenfolge
+
+        // Tastenkürzel wie in der Web-App: Strg+1…9/0 Seite, Strg+N neues Projekt, Strg+E Eingang
+        // Terminal und Remote-Desktop behalten alle Tasten für sich
+        if self.seite != S_TERMINAL && self.seite != S_RDP {
+            let nummern = [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6, Key::Num7, Key::Num8, Key::Num9, Key::Num0];
+            for (i, taste) in nummern.into_iter().enumerate() {
+                if ctx.input_mut(|inp| inp.consume_key(Modifiers::COMMAND, taste)) {
+                    if let Some(&s) = da.get(i) { self.ziel = Some(Ziel::Seite(s)); }
+                }
+            }
+            if ctx.input_mut(|inp| inp.consume_key(Modifiers::COMMAND, Key::N)) { self.neues_projekt = Some(Default::default()); }
+            if ctx.input_mut(|inp| inp.consume_key(Modifiers::COMMAND, Key::K)) { self.palette = Some(Palette { q: String::new(), auswahl: 0 }); }
+            if ctx.input_mut(|inp| inp.consume_key(Modifiers::COMMAND, Key::E)) { self.ziel = Some(Ziel::Seite(S_EINGANG)); }
+            if ctx.input_mut(|inp| inp.consume_key(Modifiers::COMMAND, Key::Comma)) { self.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
+        }
+
+        let pal = theme::p();
+        let breit = ctx.content_rect().width() >= 1700.0;
+
+        // (Die Titelleiste mit Logo, Suche, Uhr und Fensterknöpfen steht oben in `titelleiste`.)
+        ctx.request_repaint_after(Duration::from_secs(10)); // die Uhr
+
+        // Gleisleiste: jede Seite ein Gleisschild, die aktive leuchtet orange
+        egui::Panel::top("gleise").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(12, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+            // Das Zahnrad der Einstellungen sitzt fest ganz rechts, die übrigen Gleise scrollen links davon
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let r = theme::zahnrad(ui, self.seite == S_EINSTELLUNGEN);
+                if r.clicked() { self.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
+                r.on_hover_text(format!("{}{}", t(SEITEN[S_EINSTELLUNGEN - 1].0), t(&kuerzel_text(S_EINSTELLUNGEN))));
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    egui::ScrollArea::horizontal().id_salt("gleise").show(ui, |ui| {
+                        for (i, &seite) in da.iter().filter(|s| **s != S_EINSTELLUNGEN).enumerate() {
+                            let (name, kurz, _) = SEITEN[seite - 1];
+                            let aktiv = self.seite == seite;
+                            let zahl = if seite == S_EINGANG { neu } else { 0 };
+                            let r = theme::gleisschild(ui, i + 1, if breit || aktiv { kurz } else { "" }, aktiv, zahl);
+                            if r.clicked() { self.ziel = Some(Ziel::Seite(seite)); }
+                            r.on_hover_text(format!("{}{}", t(name), t(&kuerzel_text(i + 1))));
+                        }
+                    });
+                });
+            });
+        });
+
+        // Zugzielzeile unten
+        egui::Panel::bottom("fuss").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 0)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                theme::fuss_zelle(ui, Some(if offline { pal.danger } else { pal.ok }), if offline { "Server getrennt" } else { "Server verbunden" }, false);
+                theme::fuss_zelle(ui, None, &format!("{offene} offene Aufgaben"), false);
+                if neu > 0 && theme::fuss_zelle(ui, None, &format!("{neu} neu im Eingang"), true).clicked() { self.ziel = Some(Ziel::Seite(S_EINGANG)); }
+                let dauerhaft = self.tresor.dauerhaft.load(Ordering::Relaxed);
+                if tresor::offen_anzeige(&self.tresor) && theme::fuss_zelle(ui, None, if dauerhaft { "Dauerhaft entsperrt · jetzt sperren" } else { "Entsperrt · jetzt sperren" }, true)
+                    .on_hover_text(t("Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen sofort sperren (danach wieder Passwort und 2FA-Code)")).clicked() {
+                    let t = self.tresor.clone();
+                    let api = self.api.clone();
+                    hintergrund(&ctx, move || { if api.post("/api/sperren", &serde_json::json!({})).is_ok() { t.entsperrt.store(false, Ordering::Relaxed); t.dauerhaft.store(false, Ordering::Relaxed); } });
+                }
+                let upd_text = match &*sperre(&self.update) {
+                    UpdateInfo::Verfuegbar(m) => Some((format!("Update {} installieren", m.version), true)),
+                    UpdateInfo::Laedt(v) => Some((format!("Lade Version {v} …"), false)),
+                    UpdateInfo::Nichts => None,
+                };
+                if let Some((text, klickbar)) = upd_text {
+                    if theme::fuss_zelle(ui, None, &text, klickbar).clicked() && klickbar { self.update_installieren(&ctx); }
+                }
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if theme::fuss_zelle(ui, None, "Abmelden", true).clicked() { self.abgemeldet.store(true, Ordering::Relaxed); }
+                    theme::fuss_zelle(ui, None, &format!("Version {}", update::VERSION), false);
+                    if theme::fuss_zelle(ui, None, "Tastenkürzel  ?", true).clicked() { self.kuerzel = !self.kuerzel; }
+                });
+            });
+        });
+        if ctx.input(|i| i.key_pressed(Key::Questionmark)) && !ctx.egui_wants_keyboard_input() { self.kuerzel = !self.kuerzel; }
+
+        // Navigation (aus Klicks und Kürzeln dieses Bildes, oder von einem Hintergrund-Thread angefordert)
+        if let Some(z) = sperre(&self.navi).take() { self.ziel = Some(z); }
+        if let Some(z) = self.ziel.take() {
+            match z {
+                Ziel::Seite(n) => { self.seite = n.clamp(1, SEITEN.len()); self.projekt = None; }
+                Ziel::Projekt(id) => { self.seite = 2; self.projekt = Some(id); }
+            }
+        }
+
+        // Die Tafel: Seitentitel und Gleisnummer, darunter die Seite
+        egui::CentralPanel::default().frame(Frame::new().fill(pal.bg).inner_margin(Margin::symmetric(24, 14))).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                let titel = if self.projekt.is_some() { "Projekt" } else { SEITEN[self.seite - 1].0 };
+                ui.label(RichText::new(t(titel)).family(theme::anzeige()).size(22.0));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    Frame::new().stroke(Stroke::new(1.0, pal.border2)).inner_margin(Margin::symmetric(10, 2)).show(ui, |ui| ui.label(theme::tafel_ziffern(da.iter().position(|s| *s == self.seite).map(|i| i + 1).unwrap_or(self.seite).to_string(), 22.0)));
+                });
+            });
+            ui.add_space(8.0);
+            if offline { theme::fehlerbox(ui, "Server nicht erreichbar. Ich versuche es weiter."); ui.add_space(8.0); }
+            let hochgeladen = sperre(&self.geteilt).geladen;
+            if !hochgeladen && !geladen {
+                ui.label(theme::klein(t("Lade Daten …")));
+                return;
+            }
+            let geteilt = self.geteilt.clone();
+            let daten = sperre(&geteilt);
+            let mut k = Kontext {
+                d: &daten, api: self.api.clone(), ctx: ctx.clone(), geteilt: self.geteilt.clone(), toasts: self.toasts.clone(),
+                tresor: self.tresor.clone(), abgemeldet: self.abgemeldet.clone(), tokens_laedt: self.tokens_laedt.clone(),
+                gate: &mut self.gate, ziel: &mut self.ziel, navi: self.navi.clone(),
+            };
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                seiten::zeige(self.seite, self.projekt.as_deref(), ui, &mut k, &mut self.seiten);
+            });
+        });
+
+        // Dialoge
+        if self.neues_projekt.is_some() {
+            let geteilt = self.geteilt.clone();
+            let daten = sperre(&geteilt);
+            let mut k = Kontext {
+                d: &daten, api: self.api.clone(), ctx: ctx.clone(), geteilt: self.geteilt.clone(), toasts: self.toasts.clone(),
+                tresor: self.tresor.clone(), abgemeldet: self.abgemeldet.clone(), tokens_laedt: self.tokens_laedt.clone(),
+                gate: &mut self.gate, ziel: &mut self.ziel, navi: self.navi.clone(),
+            };
+            if let Some(neu) = self.neues_projekt.as_mut() {
+                if seiten::projekte::neues_projekt_dialog(&ctx, &mut k, neu) { self.neues_projekt = None; }
+            }
+        }
+        if self.kuerzel {
+            let mut offen = true;
+            egui::Window::new(t("Tastenkürzel")).open(&mut offen).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(&ctx, |ui| {
+                for (k, txt) in [("Strg + 1 … 9 / 0", "Seite 1 bis 10 wechseln"), ("Strg + ,", "Einstellungen"), ("Strg + K", "Suchen oder Befehl"), ("Strg + N", "Neues Projekt"), ("Strg + E", "Zum Eingang"), ("Enter", "Im Eingang: speichern"), ("Umschalt + Enter", "Im Eingang: neue Zeile"), ("?", "Diese Liste")] {
+                    ui.horizontal(|ui| { ui.label(RichText::new(t(k)).family(theme::mono()).color(pal.warn)); ui.label(t(txt)); });
+                }
+            });
+            self.kuerzel = offen;
+        }
+        self.palette_ui(&ctx);
+        self.update_popup(&ctx);
+        self.toasts_zeigen(&ctx);
+    }
+}
+
+impl App {
+    /// Suchen oder Befehl (Strg+K): Seiten, Projekte und ein paar Aktionen
+    fn palette_ui(&mut self, ctx: &egui::Context) {
+        let Some(p) = self.palette.as_mut() else { return };
+        let mut eintraege: Vec<(String, Befehl)> = sichtbare(&sperre(&self.geteilt).module).into_iter().map(|s| (t(&format!("Gehe zu: {}", SEITEN[s - 1].0)), Befehl::Gehe(Ziel::Seite(s)))).collect();
+        for pr in sperre(&self.geteilt).aktive_projekte() { eintraege.push((format!("{}: {}", t("Projekt"), pr.name), Befehl::Gehe(Ziel::Projekt(pr.id.clone())))); }
+        eintraege.push((t("Neues Projekt anlegen"), Befehl::NeuesProjekt));
+        eintraege.push((t("Terminal, Remote-Desktop & Co. sperren"), Befehl::Sperren));
+        eintraege.push((t("Abmelden"), Befehl::Abmelden));
+        let q = p.q.to_lowercase();
+        let treffer: Vec<(String, Befehl)> = eintraege.into_iter().filter(|(titel, _)| q.is_empty() || titel.to_lowercase().contains(&q)).take(10).collect();
+        p.auswahl = p.auswahl.min(treffer.len().saturating_sub(1));
+        let (runter, hoch, enter, esc) = ctx.input(|i| (i.key_pressed(Key::ArrowDown), i.key_pressed(Key::ArrowUp), i.key_pressed(Key::Enter), i.key_pressed(Key::Escape)));
+        if runter { p.auswahl = (p.auswahl + 1).min(treffer.len().saturating_sub(1)); }
+        if hoch { p.auswahl = p.auswahl.saturating_sub(1); }
+        let mut gewaehlt: Option<usize> = if enter && !treffer.is_empty() { Some(p.auswahl) } else { None };
+        egui::Window::new(t("Suchen")).title_bar(false).anchor(Align2::CENTER_TOP, Vec2::new(0.0, 110.0)).collapsible(false).resizable(false).fixed_size(Vec2::new(520.0, 0.0)).show(ctx, |ui| {
+            let r = ui.add(egui::TextEdit::singleline(&mut p.q).hint_text(t("Seite, Projekt oder Befehl …")).desired_width(f32::INFINITY));
+            r.request_focus();
+            if r.changed() { p.auswahl = 0; }
+            ui.add_space(4.0);
+            for (i, (titel, _)) in treffer.iter().enumerate() {
+                if theme::wahl_roh(ui, i == p.auswahl, titel).clicked() { gewaehlt = Some(i); }
+            }
+            if treffer.is_empty() { ui.label(theme::klein(t("Nichts gefunden."))); }
+        });
+        if esc { self.palette = None; return; }
+        if let Some(i) = gewaehlt {
+            if let Some((_, b)) = treffer.into_iter().nth(i) {
+                match b {
+                    Befehl::Gehe(z) => self.ziel = Some(z),
+                    Befehl::NeuesProjekt => self.neues_projekt = Some(Default::default()),
+                    Befehl::Abmelden => self.abgemeldet.store(true, Ordering::Relaxed),
+                    Befehl::Sperren => {
+                        let (t, api) = (self.tresor.clone(), self.api.clone());
+                        hintergrund(ctx, move || { if api.post("/api/sperren", &serde_json::json!({})).is_ok() { t.entsperrt.store(false, Ordering::Relaxed); t.dauerhaft.store(false, Ordering::Relaxed); } });
+                    }
+                }
+            }
+            self.palette = None;
+        }
+    }
+
+    /// Popup, sobald eine neue Version da ist. Installiert wird nur auf Klick, weil die App dabei neu startet.
+    fn update_popup(&mut self, ctx: &egui::Context) {
+        let (version, hinweis) = match &*sperre(&self.update) {
+            UpdateInfo::Verfuegbar(m) if self.update_spaeter.as_deref() != Some(m.version.as_str()) => (m.version.clone(), m.hinweis.clone()),
+            _ => return,
+        };
+        let (mut jetzt, mut spaeter) = (false, false);
+        egui::Window::new(t("Update verfügbar")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.set_max_width(420.0);
+            ui.label(t(&format!("Version {version} ist da (du hast {}).", update::VERSION)));
+            if !hinweis.is_empty() { ui.label(theme::gedaempft(&hinweis)); }
+            ui.add_space(6.0);
+            ui.label(theme::klein(t("Die App startet dabei neu. Offene Terminals und Remote-Desktop werden getrennt.")));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                jetzt = theme::knopf(ui, "Jetzt installieren").clicked();
+                spaeter = theme::knopf(ui, "Später").clicked();
+            });
+        });
+        if spaeter { self.update_spaeter = Some(version); }
+        if jetzt { self.update_installieren(ctx); }
+    }
+
+    fn update_installieren(&mut self, ctx: &egui::Context) {
+        let manifest = match std::mem::take(&mut *sperre(&self.update)) {
+            UpdateInfo::Verfuegbar(m) => m,
+            anderes => { *sperre(&self.update) = anderes; return; }
+        };
+        *sperre(&self.update) = UpdateInfo::Laedt(manifest.version.clone());
+        let (basis, upd, toasts) = (self.api.basis.to_string(), self.update.clone(), self.toasts.clone());
+        hintergrund(ctx, move || {
+            // bei Erfolg startet sich die neue Version selbst und diese hier beendet sich
+            if let Err(e) = update::installieren(&basis, &manifest) {
+                toasts.fehler(e);
+                *sperre(&upd) = UpdateInfo::Verfuegbar(manifest);
+            }
+        });
+    }
+}
+
+fn fenster_icon() -> egui::IconData {
+    match image::load_from_memory(include_bytes!("../assets/icon.png")) {
+        Ok(b) => { let b = b.into_rgba8(); egui::IconData { width: b.width(), height: b.height(), rgba: b.into_raw() } }
+        Err(_) => egui::IconData::default(),
+    }
+}
+
+fn main() -> eframe::Result {
+    let optionen = eframe::NativeOptions {
+        // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
+        viewport: egui::ViewportBuilder::default().with_title("Kommandozentrale").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())),
+        ..Default::default()
+    };
+    eframe::run_native("Kommandozentrale", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn besondere_seiten_stehen_an_ihrer_nummer() {
+        assert_eq!(SEITEN[S_EINGANG - 1].2, "/eingang");
+        assert_eq!(SEITEN[S_RDP - 1].2, "/rdp");
+        assert_eq!(SEITEN[S_TERMINAL - 1].2, "/terminal");
+        assert_eq!(SEITEN[S_EINSTELLUNGEN - 1].2, "/einstellungen");
+        let ohne = serde_json::json!({ "tokens": false, "zwischenablage": false });
+        assert_eq!(sichtbare(&ohne).len(), SEITEN.len() - 2);
+        assert_eq!(sichtbare(&serde_json::Value::Null).len(), SEITEN.len());
+        assert_eq!(SEITEN[S_EINSTELLUNGEN - 2].2, "/besucher", "die Besucher stehen direkt vor den Einstellungen, wie in web/app.js");
+        assert_eq!(SEITEN[S_EINSTELLUNGEN - 3].2, "/waechter");
+        assert_eq!(SEITEN.len(), S_EINSTELLUNGEN, "die Einstellungen sind die letzte Seite (Zahnrad ganz rechts)");
+        assert_eq!(SEITEN[1].2, "/projekte");
+        assert_eq!(SEITEN[7].2, "/fristen");
+    }
+
+    /// Nur von Hand (`cargo test klemmbrett -- --ignored`), weil es die Zwischenablage von Windows anfasst (den alten Inhalt legt es zurück).
+    /// Prüft, dass die App wirklich mit Windows kopiert und einfügt. Ohne das eframe-Feature „clipboard“ ging das nur innerhalb der App:
+    /// Strg+V im Terminal brachte nichts, was aus einem anderen Programm kam, und „Link kopieren“ kam nie bei Windows an.
+    #[test]
+    #[ignore]
+    fn klemmbrett_ist_das_von_windows() {
+        use egui_winit::clipboard::Clipboard;
+        use std::process::Command;
+        let ps = |befehl: &str| String::from_utf8_lossy(&Command::new("powershell").args(["-NoProfile", "-Command", befehl]).output().unwrap().stdout).trim().to_string();
+        let alt = ps("Get-Clipboard -Raw");
+        // SAFETY: ohne Anzeige-Handle (nur für Wayland nötig, hier Windows)
+        let mut kb = unsafe { Clipboard::new(None) };
+        kb.set_text("kz-test-aus-der-app".into()); // App → Windows
+        assert_eq!(ps("Get-Clipboard -Raw"), "kz-test-aus-der-app");
+        ps("Set-Clipboard -Value 'kz-test-von-aussen'"); // Windows → App: das braucht Strg+V im Terminal
+        assert_eq!(kb.get().as_deref(), Some("kz-test-von-aussen"));
+        if !alt.is_empty() { ps(&format!("Set-Clipboard -Value '{}'", alt.replace('\'', "''"))); }
+    }
+
+    #[test]
+    fn kuerzel_nur_wo_es_eines_gibt() {
+        assert_eq!(kuerzel_text(1), " (Strg+1)");
+        assert_eq!(kuerzel_text(10), " (Strg+0)");
+        assert_eq!(kuerzel_text(11), "");
+        assert_eq!(kuerzel_text(S_EINSTELLUNGEN), " (Strg+,)");
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "kz", "runtimeExecutable": "node", "runtimeArgs": ["server/index.js"], "port": 4321 },
+    { "name": "kz-leer", "runtimeExecutable": "node", "runtimeArgs": ["server/index.js"], "port": 4322, "env": { "KZ_PORT": "4322", "KZ_DATA": "cache/kz-leer" } }
+  ]
+}

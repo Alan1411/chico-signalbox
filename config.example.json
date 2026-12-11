@@ -1,0 +1,47 @@
+{
+  "name": "Ich",
+  "sprache": "de",
+  "modus": "lokal",
+  "port": 4321,
+  "domain": "kz.example.com",
+  "email": "du@example.com",
+  "vps": "benutzer@server.example.com",
+  "vpsSchluessel": "~/.ssh/id_ed25519",
+  "appAblage": "",
+  "pfade": {
+    "projektordner": [
+      "~/Documents/GitHub"
+    ],
+    "obsidianVault": "~/Documents/Obsidian Vault"
+  },
+  "sicherung": {
+    "ziel": "",
+    "ordner": [
+      "~/Documents/GitHub"
+    ],
+    "vault": ""
+  },
+  "bewerbungsReiter": [
+    {
+      "id": "r-praktikum",
+      "name": "Praktikum"
+    },
+    {
+      "id": "r-ausbildung",
+      "name": "Ausbildung"
+    },
+    {
+      "id": "r-minijob",
+      "name": "Minijob"
+    }
+  ],
+  "module": {
+    "laeufe": true,
+    "tokens": true,
+    "statistik": true,
+    "fristen": true,
+    "praktikumCheck": false,
+    "driveSicherung": false
+  },
+  "terminalBefehle": null
+}

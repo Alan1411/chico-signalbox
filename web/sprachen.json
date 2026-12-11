@@ -1,0 +1,3918 @@
+{
+ "Mrd.": [
+  "B",
+  "mld"
+ ],
+ "Mio.": [
+  "M",
+  "mln"
+ ],
+ "Tsd.": [
+  "K",
+  "tys."
+ ],
+ "gerade eben": [
+  "just now",
+  "przed chwilą"
+ ],
+ "vor {} Min.": [
+  "{} min ago",
+  "{} min temu"
+ ],
+ "vor {} Std.": [
+  "{} hr ago",
+  "{} godz. temu"
+ ],
+ "gestern": [
+  "yesterday",
+  "wczoraj"
+ ],
+ "vor {} Tagen": [
+  "{} days ago",
+  "{} dni temu"
+ ],
+ "heute": [
+  "today",
+  "dzisiaj"
+ ],
+ "morgen": [
+  "tomorrow",
+  "jutro"
+ ],
+ "in {} Tagen": [
+  "in {} days",
+  "za {} dni"
+ ],
+ "seit {} Tag überfällig": [
+  "overdue by {} day",
+  "zaległe od {} dnia"
+ ],
+ "seit {} Tagen überfällig": [
+  "overdue by {} days",
+  "zaległe od {} dni"
+ ],
+ "Übersicht": [
+  "Overview",
+  "Przegląd"
+ ],
+ "Projekte": [
+  "Projects",
+  "Projekty"
+ ],
+ "Eingang": [
+  "Inbox",
+  "Skrzynka"
+ ],
+ "Läufe": [
+  "Runs",
+  "Uruchomienia"
+ ],
+ "Tokens": [
+  "Tokens",
+  "Tokeny"
+ ],
+ "Statistiken": [
+  "Statistics",
+  "Statystyki"
+ ],
+ "Bewerbungen": [
+  "Applications",
+  "Aplikacje"
+ ],
+ "Fristen & Abos": [
+  "Deadlines & Subscriptions",
+  "Terminy i subskrypcje"
+ ],
+ "Fristen": [
+  "Deadlines",
+  "Terminy"
+ ],
+ "Dateien": [
+  "Files",
+  "Pliki"
+ ],
+ "Zwischenablage & Ablage": [
+  "Clipboard & Snippets",
+  "Schowek i wycinki"
+ ],
+ "Zwischenablage": [
+  "Clipboard",
+  "Schowek"
+ ],
+ "Anmeldedaten": [
+  "Credentials",
+  "Dane logowania"
+ ],
+ "Remote-Desktop": [
+  "Remote Desktop",
+  "Pulpit zdalny"
+ ],
+ "Desktop": [
+  "Desktop",
+  "Pulpit"
+ ],
+ "Chats": [
+  "Chats",
+  "Czaty"
+ ],
+ "Wächter": [
+  "Guard",
+  "Strażnik"
+ ],
+ "Besucher": [
+  "Visitors",
+  "Odwiedzający"
+ ],
+ "Einstellungen": [
+  "Settings",
+  "Ustawienia"
+ ],
+ "Strg + K": [
+  "Ctrl + K",
+  "Ctrl + K"
+ ],
+ "Strg + N": [
+  "Ctrl + N",
+  "Ctrl + N"
+ ],
+ "Strg + E": [
+  "Ctrl + E",
+  "Ctrl + E"
+ ],
+ "Strg + 1 … 9 / 0": [
+  "Ctrl + 1 … 9 / 0",
+  "Ctrl + 1 … 9 / 0"
+ ],
+ "Strg + ,": [
+  "Ctrl + ,",
+  "Ctrl + ,"
+ ],
+ "Strg + Alt + Umschalt": [
+  "Ctrl + Alt + Shift",
+  "Ctrl + Alt + Shift"
+ ],
+ "Strg + V": [
+  "Ctrl + V",
+  "Ctrl + V"
+ ],
+ "Strg K": [
+  "Ctrl K",
+  "Ctrl K"
+ ],
+ "Strg+Enter": [
+  "Ctrl+Enter",
+  "Ctrl+Enter"
+ ],
+ "Strg+C": [
+  "Ctrl+C",
+  "Ctrl+C"
+ ],
+ "Strg+Alt+Entf": [
+  "Ctrl+Alt+Del",
+  "Ctrl+Alt+Del"
+ ],
+ "Suche und Befehle": [
+  "Search and commands",
+  "Szukanie i polecenia"
+ ],
+ "Neues Projekt": [
+  "New project",
+  "Nowy projekt"
+ ],
+ "Zum Eingang": [
+  "Go to inbox",
+  "Do skrzynki"
+ ],
+ "Seite 1 bis 10 wechseln": [
+  "Switch to page 1–10",
+  "Przełącz na stronę 1–10"
+ ],
+ "Remote-Desktop: zurück zur Leiste": [
+  "Remote Desktop: back to toolbar",
+  "Pulpit zdalny: wróć do paska"
+ ],
+ "Diese Liste": [
+  "This list",
+  "Ta lista"
+ ],
+ "Im Eingang: speichern": [
+  "In inbox: save",
+  "W skrzynce: zapisz"
+ ],
+ "Im Eingang: neue Zeile": [
+  "In inbox: new line",
+  "W skrzynce: nowa linia"
+ ],
+ "Im Eingang: Bild einfügen": [
+  "In inbox: paste image",
+  "W skrzynce: wklej obraz"
+ ],
+ "Dialog schließen": [
+  "Close dialog",
+  "Zamknij okno"
+ ],
+ "Diese Ansicht hatte einen Fehler: {}": [
+  "This view encountered an error: {}",
+  "Ten widok napotkał błąd: {}"
+ ],
+ "Uhrzeit": [
+  "Time",
+  "Godzina"
+ ],
+ "Projekt": [
+  "Project",
+  "Projekt"
+ ],
+ "{} (Strg+{})": [
+  "{} (Ctrl+{})",
+  "{} (Ctrl+{})"
+ ],
+ "{} (Strg+,)": [
+  "{} (Ctrl+,)",
+  "{} (Ctrl+,)"
+ ],
+ "Zur Übersicht": [
+  "Go to overview",
+  "Do przeglądu"
+ ],
+ "Suche öffnen": [
+  "Open search",
+  "Otwórz szukanie"
+ ],
+ "Suchen oder Befehl …": [
+  "Search or command …",
+  "Szukaj lub polecenie …"
+ ],
+ "Server getrennt": [
+  "Server disconnected",
+  "Serwer rozłączony"
+ ],
+ "Server verbunden": [
+  "Server connected",
+  "Serwer połączony"
+ ],
+ "Hauptnavigation": [
+  "Main navigation",
+  "Nawigacja główna"
+ ],
+ "Gleis {}": [
+  "Platform {}",
+  "Peron {}"
+ ],
+ "offene Aufgaben": [
+  "open tasks",
+  "otwartych zadań"
+ ],
+ "neu im Eingang": [
+  "new in inbox",
+  "nowych w skrzynce"
+ ],
+ "Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen sofort sperren": [
+  "Lock Terminal, Remote Desktop, Credentials, Access, and Backups immediately",
+  "Natychmiast zablokuj Terminal, Pulpit zdalny, Dane logowania, Dostęp i Kopie zapasowe"
+ ],
+ "Entsperrt · jetzt sperren": [
+  "Unlocked · lock now",
+  "Odblokowano · zablokuj teraz"
+ ],
+ "Tastenkürzel": [
+  "Keyboard shortcuts",
+  "Skróty klawiszowe"
+ ],
+ "Schnellzugriff": [
+  "Quick access",
+  "Szybki dostęp"
+ ],
+ "Mehr": [
+  "More",
+  "Więcej"
+ ],
+ "Alle Gleise": [
+  "All platforms",
+  "Wszystkie perony"
+ ],
+ "Anmelden · Kommandozentrale": [
+  "Sign in · Kommandozentrale",
+  "Zaloguj się · Kommandozentrale"
+ ],
+ "Passwort": [
+  "Password",
+  "Hasło"
+ ],
+ "Code aus der Authenticator-App": [
+  "Code from authenticator app",
+  "Kod z aplikacji uwierzytelniającej"
+ ],
+ "Anmelden": [
+  "Sign in",
+  "Zaloguj się"
+ ],
+ "Mit der App anmelden": [
+  "Sign in with the app",
+  "Zaloguj się aplikacją"
+ ],
+ "Oder mit der App anmelden": [
+  "Or sign in with the app",
+  "Lub zaloguj się aplikacją"
+ ],
+ "QR-Code zum Anmelden": [
+  "QR code to sign in",
+  "Kod QR do logowania"
+ ],
+ "In der App „Kommando“: Übersicht → QR-Code scannen": [
+  "In the \"Kommando\" app: Overview → Scan QR code",
+  "W aplikacji „Kommando”: Przegląd → Skanuj kod QR"
+ ],
+ "Abgelehnt. Neuer Code, bei Bedarf noch einmal scannen.": [
+  "Rejected. New code generated, scan again if needed.",
+  "Odrzucono. Wygenerowano nowy kod, zeskanuj ponownie w razie potrzeby."
+ ],
+ "Fehler {}": [
+  "Error {}",
+  "Błąd {}"
+ ],
+ "Befehl": [
+  "Command",
+  "Polecenie"
+ ],
+ "Tastenkürzel anzeigen": [
+  "Show keyboard shortcuts",
+  "Pokaż skróty klawiszowe"
+ ],
+ "Hell/Dunkel umschalten": [
+  "Toggle light/dark",
+  "Przełącz jasny/ciemny"
+ ],
+ "Gehe zu: {}": [
+  "Go to: {}",
+  "Przejdź do: {}"
+ ],
+ "Seite": [
+  "Page",
+  "Strona"
+ ],
+ "Aufgabe (erledigt)": [
+  "Task (done)",
+  "Zadanie (ukończone)"
+ ],
+ "Aufgabe": [
+  "Task",
+  "Zadanie"
+ ],
+ "Ablage": [
+  "Snippets",
+  "Wycinki"
+ ],
+ "Projekte, Aufgaben, Eingang, Ablage, Zwischenablage oder Befehl …": [
+  "Projects, tasks, inbox, snippets, clipboard or command …",
+  "Projekty, zadania, skrzynka, wycinki, schowek lub polecenie …"
+ ],
+ "Suchbegriff": [
+  "Search query",
+  "Szukana fraza"
+ ],
+ "Nichts gefunden.": [
+  "Nothing found.",
+  "Nic nie znaleziono."
+ ],
+ "Schließen": [
+  "Close",
+  "Zamknij"
+ ],
+ "leer – klicken zum Bearbeiten": [
+  "empty – click to edit",
+  "puste – kliknij, aby edytować"
+ ],
+ "{}: entsperren": [
+  "{}: unlock",
+  "{}: odblokuj"
+ ],
+ "Zur Sicherheit brauchst du dafür noch einmal dein Login-Passwort und einen frischen 2FA-Code. Nach": [
+  "For security, enter your login password and a fresh 2FA code again. After",
+  "Ze względów bezpieczeństwa wpisz ponownie hasło logowania oraz nowy kod 2FA. Po"
+ ],
+ "Minuten ohne Aktion sperrt es sich wieder. Das Entsperren gilt zusammen für Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen.": [
+  "minutes of inactivity it locks again. Unlocking applies together to Terminal, Remote Desktop, Credentials, Access, and Backups.",
+  "minutach bezczynności zablokuje się ponownie. Odblokowanie działa łącznie dla Terminala, Pulpitu zdalnego, Danych logowania, Dostępu i Kopii zapasowych."
+ ],
+ "2FA-Code": [
+  "2FA code",
+  "Kod 2FA"
+ ],
+ "Prüft …": [
+  "Checking …",
+  "Sprawdzanie …"
+ ],
+ "Entsperren": [
+  "Unlock",
+  "Odblokuj"
+ ],
+ "Jeder Code gilt nur einmal. Hast du dich gerade erst angemeldet, warte auf den nächsten Code.": [
+  "Each code is valid only once. If you just signed in, wait for the next code.",
+  "Każdy kod jest ważny tylko raz. Jeśli właśnie się zalogowałeś, poczekaj na następny kod."
+ ],
+ "Idee": [
+  "Idea",
+  "Pomysł"
+ ],
+ "Läuft": [
+  "Running",
+  "W toku"
+ ],
+ "Pausiert": [
+  "Paused",
+  "Wstrzymany"
+ ],
+ "Wartet": [
+  "Waiting",
+  "Oczekuje"
+ ],
+ "Fertig": [
+  "Done",
+  "Gotowe"
+ ],
+ "Hoch": [
+  "High",
+  "Wysoki"
+ ],
+ "Mittel": [
+  "Medium",
+  "Średni"
+ ],
+ "Niedrig": [
+  "Low",
+  "Niski"
+ ],
+ "Nicht angemeldet": [
+  "Not signed in",
+  "Niezalogowany"
+ ],
+ "Server nicht erreichbar. Läuft start.bat?": [
+  "Server unreachable. Is start.bat running?",
+  "Serwer nieosiągalny. Czy start.bat działa?"
+ ],
+ "Verbindung weg": [
+  "Connection lost",
+  "Utracono połączenie"
+ ],
+ "Jemand": [
+  "Someone",
+  "Ktoś"
+ ],
+ "{} hat {}.json geändert": [
+  "{} changed {}.json",
+  "{} zmienił(a) {}.json"
+ ],
+ "Tokens nicht ladbar: {}": [
+  "Could not load tokens: {}",
+  "Nie można załadować tokenów: {}"
+ ],
+ "Tageslimit": [
+  "Daily limit",
+  "Limit dzienny"
+ ],
+ "Wochenlimit": [
+  "Weekly limit",
+  "Limit tygodniowy"
+ ],
+ "In die Zwischenablage kopiert": [
+  "Copied to clipboard",
+  "Skopiowano do schowka"
+ ],
+ "Kopieren nicht möglich": [
+  "Could not copy",
+  "Nie można skopiować"
+ ],
+ "Ohne Projektordner": [
+  "No project folder",
+  "Brak folderu projektu"
+ ],
+ "{} (kein Projekt)": [
+  "{} (no project)",
+  "{} (brak projektu)"
+ ],
+ "Dunkel": [
+  "Dark",
+  "Ciemny"
+ ],
+ "Schwarz": [
+  "Black",
+  "Czarny"
+ ],
+ "Hell": [
+  "Light",
+  "Jasny"
+ ],
+ "Weiß": [
+  "White",
+  "Biały"
+ ],
+ "Orange": [
+  "Orange",
+  "Pomarańczowy"
+ ],
+ "Blau": [
+  "Blue",
+  "Niebieski"
+ ],
+ "Grün": [
+  "Green",
+  "Zielony"
+ ],
+ "Violett": [
+  "Violet",
+  "Fioletowy"
+ ],
+ "Pink": [
+  "Pink",
+  "Różowy"
+ ],
+ "Einfarbig": [
+  "Solid",
+  "Jednolity"
+ ],
+ "Verlauf": [
+  "History",
+  "Historia"
+ ],
+ "Raster": [
+  "Grid",
+  "Siatka"
+ ],
+ "Eigenes Bild": [
+  "Custom image",
+  "Własny obraz"
+ ],
+ "zu": [
+  "at",
+  "na"
+ ],
+ "erreicht (": [
+  "reached (",
+  "osiągnięto ("
+ ],
+ "von": [
+  "of",
+  "z"
+ ],
+ "Tokens)": [
+  "tokens)",
+  "tokenów)"
+ ],
+ "Tokens heute": [
+  "Tokens today",
+  "Tokeny dzisiaj"
+ ],
+ "{} Tokens": [
+  "{} tokens",
+  "{} tokenów"
+ ],
+ "keine Daten": [
+  "no data",
+  "brak danych"
+ ],
+ "Tokens diese Woche": [
+  "Tokens this week",
+  "Tokeny w tym tygodniu"
+ ],
+ "kein Vergleich zur Vorwoche": [
+  "no comparison to last week",
+  "brak porównania z poprzednim tygodniem"
+ ],
+ "zur Vorwoche": [
+  "vs last week",
+  "do poprzedniego tygodnia"
+ ],
+ "Offene Aufgaben": [
+  "Open tasks",
+  "Otwarte zadania"
+ ],
+ "in {} Projekten": [
+  "in {} projects",
+  "w {} projektach"
+ ],
+ "Aktive Projekte": [
+  "Active projects",
+  "Aktywne projekty"
+ ],
+ "{} insgesamt": [
+  "{} total",
+  "{} łącznie"
+ ],
+ "Neu im Eingang": [
+  "New in inbox",
+  "Nowe w skrzynce"
+ ],
+ "noch nicht von Claude gelesen": [
+  "not yet read by Claude",
+  "jeszcze nieprzeczytane przez Claude"
+ ],
+ "alles gelesen": [
+  "all read",
+  "wszystko przeczytane"
+ ],
+ "Von rtk gespart": [
+  "Saved by rtk",
+  "Zaoszczędzone przez rtk"
+ ],
+ "heute {}": [
+  "today {}",
+  "dzisiaj {}"
+ ],
+ "Gerade dran": [
+  "Up next",
+  "Na tapecie"
+ ],
+ "Alle Projekte": [
+  "All projects",
+  "Wszystkie projekty"
+ ],
+ "Noch keine aktiven Projekte.": [
+  "No active projects yet.",
+  "Brak aktywnych projektów."
+ ],
+ "Kein nächster Schritt eingetragen": [
+  "No next step entered",
+  "Nie wpisano kolejnego kroku"
+ ],
+ "Tokens, letzte 7 Tage": [
+  "Tokens, last 7 days",
+  "Tokeny, ostatnie 7 dni"
+ ],
+ "Details": [
+  "Details",
+  "Szczegóły"
+ ],
+ "Keine Token-Daten.": [
+  "No token data.",
+  "Brak danych o tokenach."
+ ],
+ "Was soll Claude machen?": [
+  "What should Claude do?",
+  "Co ma zrobić Claude?"
+ ],
+ "Kurz reinschreiben, Enter speichert …": [
+  "Type briefly, Enter saves …",
+  "Wpisz krótko, Enter zapisuje …"
+ ],
+ "Letzte Änderungen": [
+  "Recent changes",
+  "Ostatnie zmiany"
+ ],
+ "Noch keine Änderungen.": [
+  "No changes yet.",
+  "Brak zmian."
+ ],
+ "Ansicht": [
+  "View",
+  "Widok"
+ ],
+ "Karten": [
+  "Cards",
+  "Karty"
+ ],
+ "Tabelle": [
+  "Table",
+  "Tabela"
+ ],
+ "Projekte filtern …": [
+  "Filter projects …",
+  "Filtruj projekty …"
+ ],
+ "Projekte filtern": [
+  "Filter projects",
+  "Filtruj projekty"
+ ],
+ "Alle Status": [
+  "All statuses",
+  "Wszystkie statusy"
+ ],
+ "Priorität": [
+  "Priority",
+  "Priorytet"
+ ],
+ "Alle Prioritäten": [
+  "All priorities",
+  "Wszystkie priorytety"
+ ],
+ "Alle Tags": [
+  "All tags",
+  "Wszystkie tagi"
+ ],
+ "Sortierung": [
+  "Sort",
+  "Sortowanie"
+ ],
+ "Letzte Aktivität": [
+  "Last activity",
+  "Ostatnia aktywność"
+ ],
+ "Name": [
+  "Name",
+  "Nazwa"
+ ],
+ "Fortschritt": [
+  "Progress",
+  "Postęp"
+ ],
+ "Archivierte": [
+  "Archived",
+  "Zarchiwizowane"
+ ],
+ "Noch keine Projekte. Lege eins mit": [
+  "No projects yet. Create one with",
+  "Brak projektów. Utwórz jeden za pomocą"
+ ],
+ "an oder lass Claude": [
+  "or let Claude run",
+  "lub zleć Claude uruchomienie"
+ ],
+ "ausführen.": [
+  ".",
+  "."
+ ],
+ "Kein Projekt passt zu den Filtern.": [
+  "No project matches the filters.",
+  "Żaden projekt nie pasuje do filtrów."
+ ],
+ "offen": [
+  "open",
+  "otwartych"
+ ],
+ "Tokens gesamt": [
+  "Total tokens",
+  "Łącznie tokenów"
+ ],
+ "Nächster Schritt": [
+  "Next step",
+  "Następny krok"
+ ],
+ "Tags": [
+  "Tags",
+  "Tagi"
+ ],
+ "Offen": [
+  "Open",
+  "Otwarte"
+ ],
+ "Ordner": [
+  "Folder",
+  "Folder"
+ ],
+ "Notiz": [
+  "Note",
+  "Notatka"
+ ],
+ "Hierher ziehen": [
+  "Drag here",
+  "Przeciągnij tutaj"
+ ],
+ "Projekt „{}“ gibt es nicht (mehr).": [
+  "Project \"{}\" no longer exists.",
+  "Projekt „{}” już nie istnieje."
+ ],
+ "Zur Projektliste": [
+  "To project list",
+  "Do listy projektów"
+ ],
+ "· angelegt": [
+  "· created",
+  "· utworzono"
+ ],
+ "Der PC ist nicht verbunden (PC-Brücke läuft nicht)": [
+  "The PC is not connected (PC bridge is not running)",
+  "Komputer nie jest połączony (mostek PC nie działa)"
+ ],
+ "Öffnet am PC": [
+  "Opens on PC",
+  "Otwiera na PC"
+ ],
+ "PC aus": [
+  "PC off",
+  "PC wył."
+ ],
+ "Claude Code hier": [
+  "Claude Code here",
+  "Claude Code tutaj"
+ ],
+ "Beschreibung hinzufügen": [
+  "Add description",
+  "Dodaj opis"
+ ],
+ "keine": [
+  "none",
+  "brak"
+ ],
+ "Was kommt als Nächstes?": [
+  "What comes next?",
+  "Co dalej?"
+ ],
+ "kein Ordner": [
+  "no folder",
+  "brak folderu"
+ ],
+ "Obsidian-Notiz (relativ zum Vault)": [
+  "Obsidian note (relative to vault)",
+  "Notatka Obsidian (względem skarbca)"
+ ],
+ "keine Notiz": [
+  "no note",
+  "brak notatki"
+ ],
+ "Dateien-Ordner im Drive (Reiter „Dateien“)": [
+  "Files folder in Drive (\"Files\" tab)",
+  "Folder plików na Dysku (karta „Pliki”)"
+ ],
+ "z. B. Claude/3D-Druck/Projektname": [
+  "e.g. Claude/3D-Print/ProjectName",
+  "np. Claude/Druk-3D/NazwaProjektu"
+ ],
+ "Archiv": [
+  "Archive",
+  "Archiwum"
+ ],
+ "archiviert": [
+  "archived",
+  "zarchiwizowany"
+ ],
+ "Aufgaben ({} offen)": [
+  "Tasks ({} open)",
+  "Zadania ({} otwarte)"
+ ],
+ "Notizen": [
+  "Notes",
+  "Notatki"
+ ],
+ "Noch kein Dateien-Ordner. Oben bei „Dateien-Ordner im Drive“ eintragen, z. B. Claude/3D-Druck/{}.": [
+  "No files folder yet. Enter it above under \"Files folder in Drive\", e.g. Claude/3D-Print/{}.",
+  "Brak folderu plików. Wpisz go powyżej w „Folder plików na Dysku”, np. Claude/Druk-3D/{}."
+ ],
+ "In Dateien öffnen": [
+  "Open in Files",
+  "Otwórz w Plikach"
+ ],
+ "Der Ordner ist leer.": [
+  "The folder is empty.",
+  "Folder jest pusty."
+ ],
+ "Neue Aufgabe …": [
+  "New task …",
+  "Nowe zadanie …"
+ ],
+ "Neue Aufgabe": [
+  "New task",
+  "Nowe zadanie"
+ ],
+ "Wer macht es": [
+  "Who does it",
+  "Kto to robi"
+ ],
+ "Wer?": [
+  "Who?",
+  "Kto?"
+ ],
+ "Fällig am": [
+  "Due on",
+  "Termin"
+ ],
+ "Hinzufügen": [
+  "Add",
+  "Dodaj"
+ ],
+ "Erledigte zeigen": [
+  "Show completed",
+  "Pokaż ukończone"
+ ],
+ "Keine Aufgaben. Oben eine eintragen.": [
+  "No tasks. Add one above.",
+  "Brak zadań. Dodaj powyżej."
+ ],
+ "Ziehen zum Umsortieren": [
+  "Drag to reorder",
+  "Przeciągnij, aby zmienić kolejność"
+ ],
+ "erledigt": [
+  "done",
+  "ukończone"
+ ],
+ "fällig": [
+  "due",
+  "termin"
+ ],
+ "Löschen": [
+  "Delete",
+  "Usuń"
+ ],
+ "Aufgabe löschen": [
+  "Delete task",
+  "Usuń zadanie"
+ ],
+ "Aufgabe „{}“ löschen?": [
+  "Delete task \"{}\"?",
+  "Usunąć zadanie „{}”?"
+ ],
+ "Notizen (Markdown)": [
+  "Notes (Markdown)",
+  "Notatki (Markdown)"
+ ],
+ "Abbrechen": [
+  "Cancel",
+  "Anuluj"
+ ],
+ "Speichern": [
+  "Save",
+  "Zapisz"
+ ],
+ "Bearbeiten": [
+  "Edit",
+  "Edytuj"
+ ],
+ "Noch keine Notizen.": [
+  "No notes yet.",
+  "Brak notatek."
+ ],
+ "Noch keine Änderungen an diesem Projekt.": [
+  "No changes to this project yet.",
+  "Brak zmian w tym projekcie."
+ ],
+ "Keine Token-Daten für dieses Projekt.": [
+  "No token data for this project.",
+  "Brak danych o tokenach dla tego projektu."
+ ],
+ "Keine Token-Daten für dieses Projekt. Trag einen Ordner ein, dann werden Sessions aus diesem Ordner zugeordnet.": [
+  "No token data for this project. Enter a folder so sessions from that folder are matched.",
+  "Brak danych o tokenach dla tego projektu. Wpisz folder, aby przypisać sesje z tego folderu."
+ ],
+ "Cache schreiben": [
+  "Cache write",
+  "Zapis pamięci podręcznej"
+ ],
+ "Cache lesen": [
+  "Cache read",
+  "Odczyt pamięci podręcznej"
+ ],
+ "Gesamt": [
+  "Total",
+  "Łącznie"
+ ],
+ "Kein Git-Repo in diesem Ordner.": [
+  "No Git repo in this folder.",
+  "Brak repozytorium Git w tym folderze."
+ ],
+ "Kein Ordner eingetragen.": [
+  "No folder entered.",
+  "Nie wpisano folderu."
+ ],
+ "Geänderte Dateien": [
+  "Changed files",
+  "Zmienione pliki"
+ ],
+ "Letzte Commits": [
+  "Recent commits",
+  "Ostatnie commity"
+ ],
+ "Noch keine Commits.": [
+  "No commits yet.",
+  "Brak commitów."
+ ],
+ "Name fehlt": [
+  "Name missing",
+  "Brak nazwy"
+ ],
+ "Projekt „{}“ angelegt": [
+  "Project \"{}\" created",
+  "Utworzono projekt „{}”"
+ ],
+ "Anlegen": [
+  "Create",
+  "Utwórz"
+ ],
+ "Name *": [
+  "Name *",
+  "Nazwa *"
+ ],
+ "Beschreibung": [
+  "Description",
+  "Opis"
+ ],
+ "Auswählen": [
+  "Select",
+  "Wybierz"
+ ],
+ "Tags (mit Komma)": [
+  "Tags (comma-separated)",
+  "Tagi (rozdzielone przecinkiem)"
+ ],
+ "Obsidian-Notiz": [
+  "Obsidian note",
+  "Notatka Obsidian"
+ ],
+ "Projekte/{}.md": [
+  "Projects/{}.md",
+  "Projekty/{}.md"
+ ],
+ "Obsidian-Notiz anlegen (falls es sie noch nicht gibt)": [
+  "Create Obsidian note (if it does not exist yet)",
+  "Utwórz notatkę Obsidian (jeśli jeszcze nie istnieje)"
+ ],
+ "Git-Repo im Ordner anlegen (": [
+  "Create Git repo in folder (",
+  "Utwórz repozytorium Git w folderze ("
+ ],
+ "Frage": [
+  "Question",
+  "Pytanie"
+ ],
+ "Neu": [
+  "New",
+  "Nowe"
+ ],
+ "Von Claude gelesen": [
+  "Read by Claude",
+  "Przeczytane przez Claude"
+ ],
+ "Erledigt": [
+  "Done",
+  "Ukończone"
+ ],
+ "In Projekt verschoben": [
+  "Moved to project",
+  "Przeniesiono do projektu"
+ ],
+ "Anhang entfernen": [
+  "Remove attachment",
+  "Usuń załącznik"
+ ],
+ "Im Eingang gespeichert – Claude arbeitet ihn beim nächsten Start ab": [
+  "Saved to inbox – Claude will process it on next start",
+  "Zapisano w skrzynce – Claude zajmie się tym przy następnym uruchomieniu"
+ ],
+ "Datei": [
+  "File",
+  "Plik"
+ ],
+ "Was soll Claude machen? Enter speichert, Shift+Enter = neue Zeile. Bilder und Dateien per Strg+V oder hineinziehen, sie bleiben im Original.": [
+  "What should Claude do? Enter saves, Shift+Enter = new line. Paste or drag images and files (kept in original quality).",
+  "Co ma zrobić Claude? Enter zapisuje, Shift+Enter = nowa linia. Wklej (Ctrl+V) lub przeciągnij obrazy i pliki (zachowują oryginał)."
+ ],
+ "Neuer Eingangs-Punkt": [
+  "New inbox item",
+  "Nowy element skrzynki"
+ ],
+ "Art": [
+  "Type",
+  "Typ"
+ ],
+ "Wichtigkeit": [
+  "Importance",
+  "Ważność"
+ ],
+ "Wichtigkeit: {}": [
+  "Importance: {}",
+  "Ważność: {}"
+ ],
+ "Kein Projekt": [
+  "No project",
+  "Brak projektu"
+ ],
+ "Bilder oder Dateien im Original anhängen": [
+  "Attach images or files in original quality",
+  "Załącz obrazy lub pliki w oryginalnej jakości"
+ ],
+ "In den Eingang": [
+  "Add to inbox",
+  "Dodaj do skrzynki"
+ ],
+ "Filter": [
+  "Filter",
+  "Filtr"
+ ],
+ "Offen ({})": [
+  "Open ({})",
+  "Otwarte ({})"
+ ],
+ "Erledigt ({})": [
+  "Done ({})",
+  "Ukończone ({})"
+ ],
+ "Alle ({})": [
+  "All ({})",
+  "Wszystkie ({})"
+ ],
+ "Nichts offen. Schreib oben rein, was Claude machen soll.": [
+  "Nothing open. Write above what Claude should do.",
+  "Nic otwartego. Napisz powyżej, co ma zrobić Claude."
+ ],
+ "Hier ist noch nichts.": [
+  "Nothing here yet.",
+  "Nic tu jeszcze nie ma."
+ ],
+ "Anhang": [
+  "Attachment",
+  "Załącznik"
+ ],
+ "Ergebnis:": [
+  "Result:",
+  "Wynik:"
+ ],
+ "Selbst als erledigt markieren": [
+  "Mark as done yourself",
+  "Oznacz samodzielnie jako ukończone"
+ ],
+ "Als erledigt markieren": [
+  "Mark as done",
+  "Oznacz jako ukończone"
+ ],
+ "Wieder öffnen": [
+  "Reopen",
+  "Otwórz ponownie"
+ ],
+ "Diesen Eingangs-Punkt löschen?": [
+  "Delete this inbox item?",
+  "Usunąć ten element ze skrzynki?"
+ ],
+ "{} Std. {} Min. {} Sek.": [
+  "{} hr {} min {} sec",
+  "{} godz. {} min {} sek."
+ ],
+ "Codex, Antigravity und Claude auf PC und VPS.": [
+  "Codex, Antigravity, and Claude on PC and VPS.",
+  "Codex, Antigravity i Claude na PC i VPS."
+ ],
+ "Automatisch aktualisieren": [
+  "Resume auto-refresh",
+  "Wznów odświeżanie"
+ ],
+ "Aktualisierung pausieren": [
+  "Pause refresh",
+  "Wstrzymaj odświeżanie"
+ ],
+ "Läufe konnten nicht geladen werden:": [
+  "Could not load runs:",
+  "Nie udało się załadować uruchomień:"
+ ],
+ ". Angezeigte Daten sind möglicherweise veraltet.": [
+  ". Displayed data may be outdated.",
+  ". Wyświetlane dane mogą być nieaktualne."
+ ],
+ "Läufe werden geladen …": [
+  "Loading runs …",
+  "Ładowanie uruchomień …"
+ ],
+ "Daten fehlen oder sind veraltet": [
+  "Data missing or outdated",
+  "Brak danych lub nieaktualne"
+ ],
+ "Aktuell": [
+  "Up to date",
+  "Aktualne"
+ ],
+ "Stand:": [
+  "Updated:",
+  "Stan:"
+ ],
+ "Keine Läufe erfasst. Neue PC-Daten kommen nach dem Neustart der PC-Brücke.": [
+  "No runs recorded. New PC data will arrive after restarting the PC bridge.",
+  "Brak zarejestrowanych uruchomień. Nowe dane z PC pojawią się po restarcie mostka PC."
+ ],
+ "Prozess": [
+  "Process",
+  "Proces"
+ ],
+ "Auftrag": [
+  "Job",
+  "Zadanie"
+ ],
+ "Veraltet · zuletzt": [
+  "Outdated · last",
+  "Nieaktualne · ostatnio"
+ ],
+ "Start:": [
+  "Started:",
+  "Start:"
+ ],
+ "· Laufzeit:": [
+  "· Duration:",
+  "· Czas trwania:"
+ ],
+ "Letzte Logzeilen ({})": [
+  "Recent log lines ({})",
+  "Ostatnie linie logu ({})"
+ ],
+ "Prozessende bestätigt keinen erfolgreichen Abschluss. Logs zeigen nur erkannte Diagnosen; übrige Inhalte bleiben lokal.": [
+  "Process exit does not confirm success. Logs only show detected diagnostics; other contents remain local.",
+  "Zakończenie procesu nie potwierdza powodzenia. Logi pokazują tylko wykryte diagnozy; reszta pozostaje lokalnie."
+ ],
+ "7 Tage": [
+  "7 days",
+  "7 dni"
+ ],
+ "30 Tage": [
+  "30 days",
+  "30 dni"
+ ],
+ "90 Tage": [
+  "90 days",
+  "90 dni"
+ ],
+ "Alles": [
+  "All",
+  "Wszystko"
+ ],
+ "Team-Leiter: Planung, große Änderungen, Prüfen": [
+  "Team lead: planning, large changes, review",
+  "Lider zespołu: planowanie, duże zmiany, weryfikacja"
+ ],
+ "Claude Code, schnellere Arbeiten": [
+  "Claude Code, faster tasks",
+  "Claude Code, szybsze zadania"
+ ],
+ "Claude Code, Kleinkram/Unteragenten": [
+  "Claude Code, small tasks/subagents",
+  "Claude Code, drobne zadania/podagenci"
+ ],
+ "schwere Bugs, große Refactorings, Architektur": [
+  "hard bugs, large refactorings, architecture",
+  "trudne błędy, duże refaktoryzacje, architektura"
+ ],
+ "normales Coding, Reviews, Tests": [
+  "regular coding, reviews, tests",
+  "zwykłe kodowanie, przeglądy, testy"
+ ],
+ "schnell und günstig: einfache Aufgaben": [
+  "fast and cheap: simple tasks",
+  "szybki i tani: proste zadania"
+ ],
+ "Webrecherche, Bilder, PDFs, UI prüfen": [
+  "web research, images, PDFs, UI checks",
+  "wyszukiwanie w sieci, obrazy, PDF-y, sprawdzanie UI"
+ ],
+ "schwierigere Recherche": [
+  "deeper research",
+  "trudniejsze wyszukiwanie"
+ ],
+ "zweite Claude-Meinung": [
+  "second Claude opinion",
+  "druga opinia Claude"
+ ],
+ "Coding/Reviews, wenn Codex knapp ist": [
+  "coding/reviews when Codex is low",
+  "kodowanie/przeglądy, gdy kończy się Codex"
+ ],
+ "weitere Meinung, einfache Texte": [
+  "additional opinion, simple texts",
+  "kolejna opinia, proste teksty"
+ ],
+ "Mo": [
+  "Mon",
+  "Pn"
+ ],
+ "Di": [
+  "Tue",
+  "Wt"
+ ],
+ "Mi": [
+  "Wed",
+  "Śr"
+ ],
+ "Do": [
+  "Thu",
+  "Cz"
+ ],
+ "Fr": [
+  "Fri",
+  "Pt"
+ ],
+ "Sa": [
+  "Sat",
+  "Sb"
+ ],
+ "So": [
+  "Sun",
+  "Nd"
+ ],
+ "Token-Daten neu eingelesen": [
+  "Token data reloaded",
+  "Przeładowano dane o tokenach"
+ ],
+ "Token-Logs werden eingelesen … beim allerersten Start dauert das ein paar Sekunden.": [
+  "Reading token logs … this takes a few seconds on first start.",
+  "Wczytywanie logów tokenów … przy pierwszym uruchomieniu zajmuje to kilka sekund."
+ ],
+ "Zeitraum": [
+  "Time range",
+  "Okres"
+ ],
+ "Alle KIs": [
+  "All AIs",
+  "Wszystkie AI"
+ ],
+ "Modell": [
+  "Model",
+  "Model"
+ ],
+ "Alle Modelle": [
+  "All models",
+  "Wszystkie modele"
+ ],
+ "Einlesen dauerte {} ms": [
+  "Reading took {} ms",
+  "Wczytywanie trwało {} ms"
+ ],
+ "Stand {}": [
+  "Updated {}",
+  "Stan {}"
+ ],
+ "Neu einlesen": [
+  "Reload",
+  "Wczytaj ponownie"
+ ],
+ "Datenquellen": [
+  "Data sources",
+  "Źródła danych"
+ ],
+ "rtk (gespart)": [
+  "rtk (saved)",
+  "rtk (zaoszczędzono)"
+ ],
+ "keine Angabe": [
+  "no info",
+  "brak danych"
+ ],
+ "Antigravity speichert kein offizielles Token-Format. Ausgelesen aus der internen SQLite-Datenbank.": [
+  "Antigravity does not store an official token format. Read from internal SQLite database.",
+  "Antigravity nie zapisuje oficjalnego formatu tokenów. Odczytano z wewnętrznej bazy SQLite."
+ ],
+ "experimentell": [
+  "experimental",
+  "eksperymentalne"
+ ],
+ "keine Daten verfügbar": [
+  "no data available",
+  "brak dostępnych danych"
+ ],
+ "{} Tokens gespart": [
+  "{} tokens saved",
+  "{} zaoszczędzonych tokenów"
+ ],
+ "{} Dateien, {} Anfragen": [
+  "{} files, {} requests",
+  "{} plików, {} zapytań"
+ ],
+ "Codex-Limit laut Codex selbst:": [
+  "Codex limit per Codex itself:",
+  "Limit Codex według samego Codex:"
+ ],
+ "verbraucht (": [
+  "used (",
+  "zużyto ("
+ ],
+ "Keine Token-Daten für diese Auswahl.": [
+  "No token data for this selection.",
+  "Brak danych o tokenach dla tego wyboru."
+ ],
+ "ohne Cache": [
+  "without cache",
+  "bez pamięci podręcznej"
+ ],
+ "{} aller Tokens": [
+  "{} of all tokens",
+  "{} wszystkich tokenów"
+ ],
+ "Anfragen": [
+  "Requests",
+  "Zapytania"
+ ],
+ "Ø {} pro Anfrage": [
+  "Avg {} per request",
+  "Śr. {} na zapytanie"
+ ],
+ "Geschätzte Kosten": [
+  "Estimated cost",
+  "Szacowany koszt"
+ ],
+ "{} Modell(e) ohne Preis": [
+  "{} model(s) without price",
+  "{} modeli bez ceny"
+ ],
+ "API-Listenpreis": [
+  "API list price",
+  "Cena katalogowa API"
+ ],
+ "Verlauf pro Tag": [
+  "Daily usage",
+  "Zużycie dzienne"
+ ],
+ "Anteil pro KI": [
+  "Share by AI",
+  "Udział według AI"
+ ],
+ "Verbrauch pro Modell": [
+  "Usage by model",
+  "Zużycie według modelu"
+ ],
+ "Top 10 Projekte": [
+  "Top 10 projects",
+  "Top 10 projektów"
+ ],
+ "Input, Output und Cache": [
+  "Input, output, and cache",
+  "Wejście, wyjście i pamięć podręczna"
+ ],
+ "Uhrzeit-Heatmap": [
+  "Hourly heatmap",
+  "Mapa aktywności godzinowej"
+ ],
+ "Tokens nach Wochentag und Stunde": [
+  "Tokens by weekday and hour",
+  "Tokeny według dnia tygodnia i godziny"
+ ],
+ "Heatmap Verbrauch nach Wochentag und Stunde": [
+  "Heatmap of usage by weekday and hour",
+  "Mapa cieplna zużycia według dnia tygodnia i godziny"
+ ],
+ "{} {}:00 – {} Tokens": [
+  "{} {}:00 – {} tokens",
+  "{} {}:00 – {} tokenów"
+ ],
+ "Team-Modelle": [
+  "Team models",
+  "Modele zespołu"
+ ],
+ "alle KIs aus dem Agent-Team, auch ohne Verbrauch": [
+  "all AIs in the agent team, even with no usage",
+  "wszystkie AI z zespołu agentów, nawet bez zużycia"
+ ],
+ "Wofür": [
+  "Purpose",
+  "Przeznaczenie"
+ ],
+ "Tokens im Zeitraum": [
+  "Tokens in range",
+  "Tokeny w okresie"
+ ],
+ "Geschätzte Kosten pro KI": [
+  "Estimated cost by AI",
+  "Szacowany koszt według AI"
+ ],
+ "Preise bearbeiten": [
+  "Edit prices",
+  "Edytuj ceny"
+ ],
+ "Kosten": [
+  "Cost",
+  "Koszt"
+ ],
+ "Abo ohne Preis pro Token – in den Einstellungen eintragbar": [
+  "Subscription without per-token price – configurable in Settings",
+  "Subskrypcja bez ceny za token – można ustawić w Ustawieniach"
+ ],
+ "kein Preis": [
+  "no price",
+  "brak ceny"
+ ],
+ "API-Listenpreise als Vergleichswert. Mit Abo (Claude Pro, ChatGPT Plus, Google) zahlst du tatsächlich den Abo-Preis.": [
+  "API list prices for reference. With a subscription (Claude Pro, ChatGPT Plus, Google), you pay the subscription price.",
+  "Ceny katalogowe API jako punkt odniesienia. Z subskrypcją (Claude Pro, ChatGPT Plus, Google) płacisz cenę abonamentu."
+ ],
+ "Limits": [
+  "Limits",
+  "Limity"
+ ],
+ "Limits einstellen": [
+  "Set limits",
+  "Ustaw limity"
+ ],
+ "Keine Limits eingetragen. In den Einstellungen kannst du pro KI ein Tages- oder Wochenlimit setzen.": [
+  "No limits set. You can set a daily or weekly limit per AI in Settings.",
+  "Nie ustawiono limitów. Możesz ustawić limit dzienny lub tygodniowy dla każdego AI w Ustawieniach."
+ ],
+ "{} Zeilen": [
+  "{} rows",
+  "{} wierszy"
+ ],
+ "{} Zeilen, die ersten 500 angezeigt": [
+  "{} rows, showing first 500",
+  "{} wierszy, pokazano pierwsze 500"
+ ],
+ "Datum": [
+  "Date",
+  "Data"
+ ],
+ "Cache schr.": [
+  "Cache wr.",
+  "Zapis cache"
+ ],
+ "Git-Statistik: {}": [
+  "Git statistics: {}",
+  "Statystyki Git: {}"
+ ],
+ "Tag": [
+  "Day",
+  "Dzień"
+ ],
+ "Tage": [
+  "Days",
+  "Dni"
+ ],
+ "am Stück aktiv": [
+  "active in a row",
+  "dni z rzędu"
+ ],
+ "Längster Streak": [
+  "Longest streak",
+  "Najdłuższa seria"
+ ],
+ "{} Tage": [
+  "{} days",
+  "{} dni"
+ ],
+ "im letzten Jahr": [
+  "in the last year",
+  "w ostatnim roku"
+ ],
+ "Aktive Tage": [
+  "Active days",
+  "Aktywne dni"
+ ],
+ "Erledigte Aufgaben": [
+  "Completed tasks",
+  "Ukończone zadania"
+ ],
+ "insgesamt": [
+  "total",
+  "łącznie"
+ ],
+ "Aktivität im letzten Jahr": [
+  "Activity in the last year",
+  "Aktywność w ostatnim roku"
+ ],
+ "Commits + erledigte Aufgaben + KI-Sessions pro Tag": [
+  "Commits + completed tasks + AI sessions per day",
+  "Commity + ukończone zadania + sesje AI dziennie"
+ ],
+ "Aktivität pro Tag im letzten Jahr": [
+  "Daily activity in the last year",
+  "Dzienna aktywność w ostatnim roku"
+ ],
+ "{}: {} Commits, {} Aufgaben, {} Sessions": [
+  "{}: {} commits, {} tasks, {} sessions",
+  "{}: {} commitów, {} zadań, {} sesji"
+ ],
+ "{}: nichts": [
+  "{}: nothing",
+  "{}: brak"
+ ],
+ "weniger": [
+  "less",
+  "mniej"
+ ],
+ "mehr": [
+  "more",
+  "więcej"
+ ],
+ "Aufgaben erledigt pro Woche": [
+  "Tasks completed per week",
+  "Zadania ukończone tygodniowo"
+ ],
+ "KW {}": [
+  "W{}",
+  "T{}"
+ ],
+ "In den letzten {} Wochen wurde noch keine Aufgabe abgehakt.": [
+  "No tasks completed in the last {} weeks.",
+  "W ostatnich {} tygodniach nie ukończono żadnego zadania."
+ ],
+ "Projekte nach Status": [
+  "Projects by status",
+  "Projekty według statusu"
+ ],
+ "Keine Projekte.": [
+  "No projects.",
+  "Brak projektów."
+ ],
+ "Fortschritt über die Zeit": [
+  "Progress over time",
+  "Postęp w czasie"
+ ],
+ "die 8 zuletzt geänderten Projekte": [
+  "the 8 most recently updated projects",
+  "8 ostatnio zmienianych projektów"
+ ],
+ "Noch kein Fortschritt im Verlauf.": [
+  "No progress in history yet.",
+  "Brak postępu w historii."
+ ],
+ "Wer hat was gemacht": [
+  "Who did what",
+  "Kto co zrobił"
+ ],
+ "Änderungen im Verlauf": [
+  "Changes in history",
+  "Zmiany w historii"
+ ],
+ "Commits pro Projekt und Woche": [
+  "Commits per project and week",
+  "Commity według projektu i tygodnia"
+ ],
+ "Keine Commits in den letzten {} Wochen (oder keine Projektordner mit Git).": [
+  "No commits in the last {} weeks (or no project folders with Git).",
+  "Brak commitów w ostatnich {} tygodniach (lub brak folderów projektów z Git)."
+ ],
+ "Nr": [
+  "No.",
+  "Nr"
+ ],
+ "Firma": [
+  "Company",
+  "Firma"
+ ],
+ "Bereich": [
+  "Field",
+  "Branża"
+ ],
+ "Ansprechpartner": [
+  "Contact person",
+  "Osoba kontaktowa"
+ ],
+ "Straße": [
+  "Street",
+  "Ulica"
+ ],
+ "PLZ / Ort": [
+  "Postal code / City",
+  "Kod / Miasto"
+ ],
+ "E-Mail": [
+  "Email",
+  "E-mail"
+ ],
+ "Gesendet am": [
+  "Sent on",
+  "Wysłano"
+ ],
+ "Telefon": [
+  "Phone",
+  "Telefon"
+ ],
+ "Webseite": [
+  "Website",
+  "Strona WWW"
+ ],
+ "Antwort am": [
+  "Reply on",
+  "Odpowiedź"
+ ],
+ "Termin": [
+  "Appointment",
+  "Termin"
+ ],
+ "Nachfassen am": [
+  "Follow up on",
+  "Przypomnienie"
+ ],
+ "Absage": [
+  "Rejected",
+  "Odmowa"
+ ],
+ "Zusage": [
+  "Accepted",
+  "Przyjęto"
+ ],
+ "Gespräch": [
+  "Interview",
+  "Rozmowa"
+ ],
+ "Rückfrage": [
+  "Follow-up",
+  "Pytanie"
+ ],
+ "Geplant": [
+  "Planned",
+  "Planowane"
+ ],
+ "Zurückgezogen": [
+  "Withdrawn",
+  "Wycofane"
+ ],
+ "Praktikum": [
+  "Internship",
+  "Praktyki"
+ ],
+ "Ausbildung": [
+  "Apprenticeship",
+  "Staż"
+ ],
+ "Minijob": [
+  "Mini-job",
+  "Praca dorywcza"
+ ],
+ "Ferienjob": [
+  "Holiday job",
+  "Praca wakacyjna"
+ ],
+ "Sonstiges": [
+  "Other",
+  "Inne"
+ ],
+ "Gesendet": [
+  "Sent",
+  "Wysłano"
+ ],
+ "Bestätigung": [
+  "Confirmation",
+  "Potwierdzenie"
+ ],
+ "Nachgefragt": [
+  "Followed up",
+  "Zapytano ponownie"
+ ],
+ "Antwort": [
+  "Reply",
+  "Odpowiedź"
+ ],
+ "Heute: Termin": [
+  "Today: appointment",
+  "Dzisiaj: termin"
+ ],
+ "Heute: Termin (Gespräch)": [
+  "Today: appointment (interview)",
+  "Dzisiaj: termin (rozmowa)"
+ ],
+ "Morgen: Termin": [
+  "Tomorrow: appointment",
+  "Jutro: termin"
+ ],
+ "Morgen: Termin (Gespräch)": [
+  "Tomorrow: appointment (interview)",
+  "Jutro: termin (rozmowa)"
+ ],
+ "In {} Tagen: Termin": [
+  "In {} days: appointment",
+  "Za {} dni: termin"
+ ],
+ "In {} Tagen: Termin (Gespräch)": [
+  "In {} days: appointment (interview)",
+  "Za {} dni: termin (rozmowa)"
+ ],
+ "Termin war vor {} Tagen: Ergebnis eintragen": [
+  "Appointment was {} days ago: enter result",
+  "Termin był {} dni temu: wpisz wynik"
+ ],
+ "Zusage da: antworten und Einzelheiten klären": [
+  "Offer received: reply and clarify details",
+  "Jest zgoda: odpowiedz i ustal szczegóły"
+ ],
+ "Noch nicht abgeschickt": [
+  "Not sent yet",
+  "Jeszcze nie wysłano"
+ ],
+ "Mail kam nicht an: Adresse prüfen und neu schicken": [
+  "Email bounced: check address and resend",
+  "E-mail nie dotarł: sprawdź adres i wyślij ponownie"
+ ],
+ "Heute nachfassen": [
+  "Follow up today",
+  "Przypomnij dzisiaj"
+ ],
+ "Nachfassen überfällig ({} Tag)": [
+  "Follow-up overdue ({} day)",
+  "Zaległe przypomnienie ({} dzień)"
+ ],
+ "Nachfassen überfällig ({} Tage)": [
+  "Follow-up overdue ({} days)",
+  "Zaległe przypomnienie ({} dni)"
+ ],
+ "Nachfassen am {}": [
+  "Follow up on {}",
+  "Przypomnij {}"
+ ],
+ "Rückfrage der Firma beantworten": [
+  "Reply to company's question",
+  "Odpowiedz na pytanie firmy"
+ ],
+ "Wartet auf Antwort": [
+  "Waiting for reply",
+  "Oczekuje na odpowiedź"
+ ],
+ "{} Tage ohne Antwort: nachfassen": [
+  "{} days without reply: follow up",
+  "{} dni bez odpowiedzi: przypomnij"
+ ],
+ "Wartet auf Antwort ({} Tag)": [
+  "Waiting for reply ({} day)",
+  "Oczekuje na odpowiedź ({} dzień)"
+ ],
+ "Wartet auf Antwort ({} Tage)": [
+  "Waiting for reply ({} days)",
+  "Oczekuje na odpowiedź ({} dni)"
+ ],
+ "Wichtigste zuerst": [
+  "Most important first",
+  "Najważniejsze najpierw"
+ ],
+ "Ergebnis": [
+  "Result",
+  "Wynik"
+ ],
+ "Kam nicht an": [
+  "Bounced",
+  "Nie dotarło"
+ ],
+ "Nachfassen": [
+  "Follow up",
+  "Przypomnienie"
+ ],
+ "Eingang bestätigt": [
+  "Receipt confirmed",
+  "Potwierdzono odbiór"
+ ],
+ "Keine Rückmeldung": [
+  "No response",
+  "Brak odpowiedzi"
+ ],
+ "Alle": [
+  "All",
+  "Wszystkie"
+ ],
+ "Ohne Reiter": [
+  "No tab",
+  "Bez zakładki"
+ ],
+ "Aktiv": [
+  "Active",
+  "Aktywne"
+ ],
+ "Reiter": [
+  "Tabs",
+  "Zakładki"
+ ],
+ "Export": [
+  "Export",
+  "Eksport"
+ ],
+ "Neue Bewerbung": [
+  "New application",
+  "Nowa aplikacja"
+ ],
+ "Die Bewerbungen im Reiter „{}“ als CSV (öffnet in Excel)": [
+  "Applications in tab \"{}\" as CSV (opens in Excel)",
+  "Aplikacje w zakładce „{}” jako CSV (otwiera w Excelu)"
+ ],
+ "Die angezeigten Bewerbungen als CSV (öffnet in Excel)": [
+  "Displayed applications as CSV (opens in Excel)",
+  "Wyświetlone aplikacje jako CSV (otwiera w Excelu)"
+ ],
+ "Eigenen Reiter anlegen": [
+  "Create custom tab",
+  "Utwórz własną zakładkę"
+ ],
+ "Name des Reiters": [
+  "Tab name",
+  "Nazwa zakładki"
+ ],
+ "Name des neuen Reiters": [
+  "New tab name",
+  "Nazwa nowej zakładki"
+ ],
+ "Neuer Name des Reiters": [
+  "New tab name",
+  "Nowa nazwa zakładki"
+ ],
+ "Reiter „{}“": [
+  "Tab \"{}\"",
+  "Zakładka „{}”"
+ ],
+ "Umbenennen": [
+  "Rename",
+  "Zmień nazwę"
+ ],
+ "Reiter wirklich löschen": [
+  "Really delete tab",
+  "Na pewno usunąć zakładkę"
+ ],
+ "Verschieben": [
+  "Move",
+  "Przenieś"
+ ],
+ "Ziel-Reiter": [
+  "Target tab",
+  "Zakładka docelowa"
+ ],
+ "Jetzt dran": [
+  "Action needed",
+  "Do zrobienia"
+ ],
+ "Weniger": [
+  "Less",
+  "Mniej"
+ ],
+ "Alle {}": [
+  "All {}",
+  "Wszystkie {}"
+ ],
+ "Rückmeldung der Firma": [
+  "Company response",
+  "Odpowiedź firmy"
+ ],
+ "Abgeschickt, offen und noch keine Eingangsbestätigung oder Antwort": [
+  "Sent, open, and no confirmation or reply yet",
+  "Wysłane, otwarte i brak potwierdzenia lub odpowiedzi"
+ ],
+ "Die Firma hat bestätigt, dass die Bewerbung angekommen ist": [
+  "The company confirmed receipt of the application",
+  "Firma potwierdziła otrzymanie aplikacji"
+ ],
+ "Firma, Person, Ort, Notiz …": [
+  "Company, person, city, note …",
+  "Firma, osoba, miasto, notatka …"
+ ],
+ "Bewerbungen durchsuchen": [
+  "Search applications",
+  "Szukaj w aplikacjach"
+ ],
+ "Alle Arten": [
+  "All types",
+  "Wszystkie typy"
+ ],
+ "Keine aktive Bewerbung passt dazu. Unter „Alle“ stehen auch die abgeschlossenen.": [
+  "No active application matches. Closed ones are under \"All\".",
+  "Żadna aktywna aplikacja nie pasuje. Zakończone są w „Wszystkie”."
+ ],
+ "Noch keine Firma hat den Eingang bestätigt.": [
+  "No company has confirmed receipt yet.",
+  "Żadna firma nie potwierdziła jeszcze odbioru."
+ ],
+ "Keine Bewerbung passt zum Filter.": [
+  "No application matches the filter.",
+  "Żadna aplikacja nie pasuje do filtra."
+ ],
+ "Noch keine Bewerbungen. Lege mit „Neue Bewerbung“ die erste an.": [
+  "No applications yet. Create your first one with \"New application\".",
+  "Brak aplikacji. Utwórz pierwszą przyciskiem „Nowa aplikacja”."
+ ],
+ "Wunschfirma": [
+  "Dream company",
+  "Wymarzona firma"
+ ],
+ "Gesendet {}": [
+  "Sent {}",
+  "Wysłano {}"
+ ],
+ "Noch nicht gesendet": [
+  "Not sent yet",
+  "Jeszcze nie wysłano"
+ ],
+ "Abgeschlossen": [
+  "Closed",
+  "Zakończone"
+ ],
+ "Antwort {}": [
+  "Reply {}",
+  "Odpowiedź {}"
+ ],
+ "E-Mail an {}": [
+  "Email to {}",
+  "E-mail do {}"
+ ],
+ "{} bearbeiten": [
+  "Edit {}",
+  "Edytuj {}"
+ ],
+ "Bewerbungstabelle, seitlich scrollbar": [
+  "Applications table, horizontally scrollable",
+  "Tabela aplikacji, przewijana poziomo"
+ ],
+ "Liste": [
+  "List",
+  "Lista"
+ ],
+ "Details zu {}": [
+  "Details for {}",
+  "Szczegóły: {}"
+ ],
+ "Wunschfirma entfernen": [
+  "Remove from dream companies",
+  "Usuń z wymarzonych firm"
+ ],
+ "Als Wunschfirma markieren": [
+  "Mark as dream company",
+  "Oznacz jako wymarzoną firmę"
+ ],
+ "Alle Felder bearbeiten": [
+  "Edit all fields",
+  "Edytuj wszystkie pola"
+ ],
+ "Schließen (Esc)": [
+  "Close (Esc)",
+  "Zamknij (Esc)"
+ ],
+ "Status ändern": [
+  "Change status",
+  "Zmień status"
+ ],
+ "Als heute abgeschickt eintragen": [
+  "Mark as sent today",
+  "Oznacz jako wysłane dzisiaj"
+ ],
+ "Nachfrage-Mail schreiben": [
+  "Write follow-up email",
+  "Napisz e-mail przypominający"
+ ],
+ "Betreff und Text kopieren": [
+  "Copy subject and body",
+  "Kopiuj temat i treść"
+ ],
+ "Text kopieren": [
+  "Copy text",
+  "Kopiuj tekst"
+ ],
+ "Trägt es im Verlauf ein und erinnert in 14 Tagen wieder": [
+  "Logs it in history and reminds again in 14 days",
+  "Zapisuje w historii i przypomina ponownie za 14 dni"
+ ],
+ "Dein Name für die Unterschrift der Mail": [
+  "Your name for the email signature",
+  "Twoje imię i nazwisko do podpisu"
+ ],
+ "Name für die Unterschrift": [
+  "Name for signature",
+  "Imię do podpisu"
+ ],
+ "Merken": [
+  "Remember",
+  "Zapamiętaj"
+ ],
+ "Der Name bleibt nur in diesem Browser gespeichert.": [
+  "Your name is only saved in this browser.",
+  "Nazwa jest zapisywana tylko w tej przeglądarce."
+ ],
+ "Trag unten zuerst deinen Namen für die Unterschrift ein": [
+  "Enter your name for the signature below first",
+  "Wpisz najpierw poniżej swoje imię do podpisu"
+ ],
+ "Kontakt": [
+  "Contact",
+  "Kontakt"
+ ],
+ "Person": [
+  "Person",
+  "Osoba"
+ ],
+ "Adresse kopieren": [
+  "Copy address",
+  "Kopiuj adres"
+ ],
+ "E-Mail-Adresse kopieren": [
+  "Copy email address",
+  "Kopiuj adres e-mail"
+ ],
+ "Adresse": [
+  "Address",
+  "Adres"
+ ],
+ "Auf der Karte zeigen": [
+  "Show on map",
+  "Pokaż na mapie"
+ ],
+ "Adresse auf der Karte zeigen": [
+  "Show address on map",
+  "Pokaż adres na mapie"
+ ],
+ "noch nicht": [
+  "not yet",
+  "jeszcze nie"
+ ],
+ "eintragen": [
+  "enter",
+  "wpisz"
+ ],
+ "Eingangsbestätigung erhalten": [
+  "Confirmation received",
+  "Otrzymano potwierdzenie"
+ ],
+ "Antwort erhalten": [
+  "Reply received",
+  "Otrzymano odpowiedź"
+ ],
+ "Art des Ereignisses": [
+  "Event type",
+  "Typ zdarzenia"
+ ],
+ "Datum (leer = heute)": [
+  "Date (empty = today)",
+  "Data (puste = dzisiaj)"
+ ],
+ "Was ist passiert?": [
+  "What happened?",
+  "Co się wydarzyło?"
+ ],
+ "Text des Ereignisses": [
+  "Event text",
+  "Treść zdarzenia"
+ ],
+ "Eintragen": [
+  "Add",
+  "Dodaj"
+ ],
+ "Eintrag löschen": [
+  "Delete entry",
+  "Usuń wpis"
+ ],
+ "Eintrag vom {} löschen": [
+  "Delete entry from {}",
+  "Usuń wpis z {}"
+ ],
+ "Noch nichts eingetragen. Statuswechsel und „Nachgefragt“ landen hier automatisch.": [
+  "Nothing logged yet. Status changes and \"Followed up\" are added here automatically.",
+  "Nic jeszcze nie zapisano. Zmiany statusu i „Zapytano ponownie” trafiają tu automatycznie."
+ ],
+ "Notiz schreiben …": [
+  "Write note …",
+  "Napisz notatkę …"
+ ],
+ "Angelegt {}": [
+  "Created {}",
+  "Utworzono {}"
+ ],
+ "Wirklich löschen": [
+  "Really delete",
+  "Na pewno usunąć"
+ ],
+ "Bewerbung bearbeiten": [
+  "Edit application",
+  "Edytuj aplikację"
+ ],
+ "Bewerbung": [
+  "Application",
+  "Aplikacja"
+ ],
+ "Firma (Pflichtfeld)": [
+  "Company (required)",
+  "Firma (wymagane)"
+ ],
+ "Webseite oder Stellenanzeige": [
+  "Website or job posting",
+  "Strona WWW lub ogłoszenie"
+ ],
+ "Speichert …": [
+  "Saving …",
+  "Zapisywanie …"
+ ],
+ "Abo": [
+  "Subscription",
+  "Subskrypcja"
+ ],
+ "Fahrzeug": [
+  "Vehicle",
+  "Pojazd"
+ ],
+ "Vertrag": [
+  "Contract",
+  "Umowa"
+ ],
+ "Server & Domain": [
+  "Server & Domain",
+  "Serwer i domena"
+ ],
+ "Einmalig": [
+  "One-time",
+  "Jednorazowo"
+ ],
+ "Monatlich": [
+  "Monthly",
+  "Miesięcznie"
+ ],
+ "Vierteljährlich": [
+  "Quarterly",
+  "Kwartalnie"
+ ],
+ "Halbjährlich": [
+  "Semi-annually",
+  "Półrocznie"
+ ],
+ "Jährlich": [
+  "Annually",
+  "Rocznie"
+ ],
+ "Alle 2 Jahre": [
+  "Every 2 years",
+  "Co 2 lata"
+ ],
+ "Überfällig": [
+  "Overdue",
+  "Zaległe"
+ ],
+ "Bald fällig": [
+  "Due soon",
+  "Wkrótce"
+ ],
+ "Später": [
+  "Later",
+  "Później"
+ ],
+ "Neue Frist": [
+  "New deadline",
+  "Nowy termin"
+ ],
+ "Frist bearbeiten": [
+  "Edit deadline",
+  "Edytuj termin"
+ ],
+ "Als Nächstes:": [
+  "Up next:",
+  "Następny:"
+ ],
+ "Fixkosten": [
+  "Fixed costs",
+  "Koszty stałe"
+ ],
+ "im Monat ·": [
+  "/ month ·",
+  "/ mies. ·"
+ ],
+ "im Jahr (": [
+  "/ year (",
+  "/ rok ("
+ ],
+ "wiederkehrende mit Betrag)": [
+  "recurring with amount)",
+  "cyklicznych z kwotą)"
+ ],
+ "Noch keine Fristen. Trag ein, was abläuft oder fällig wird: Abos, TÜV, Versicherung, Domain, Abgaben.": [
+  "No deadlines yet. Add what expires or is due: subscriptions, inspection, insurance, domain, filings.",
+  "Brak terminów. Dodaj to, co wygasa lub ma termin: subskrypcje, przegląd, ubezpieczenie, domena, opłaty."
+ ],
+ "Sie stehen dann hier und kommen vorher morgens als Briefing aufs Handy.": [
+  "They will appear here and arrive in advance as a morning briefing on your phone.",
+  "Pojawią się tutaj i przyjdą wcześniej rano jako briefing na telefon."
+ ],
+ "erledigt am {}": [
+  "done on {}",
+  "ukończono {}"
+ ],
+ "{} wieder öffnen": [
+  "Reopen {}",
+  "Otwórz ponownie {}"
+ ],
+ "{} erledigt": [
+  "{} done",
+  "{} ukończono"
+ ],
+ "{} löschen": [
+  "Delete {}",
+  "Usuń {}"
+ ],
+ "Wiederkehrende Fristen (Rhythmus gesetzt) rollen von selbst zum nächsten Termin weiter. Einmalige bleiben überfällig, bis du sie erledigst.": [
+  "Recurring deadlines (with a schedule) automatically roll forward to the next date. One-time deadlines stay overdue until you complete them.",
+  "Terminy cykliczne (z ustawionym rytmem) automatycznie przesuwają się na kolejną datę. Jednorazowe pozostają zaległe, aż je oznaczysz jako ukończone."
+ ],
+ "Name (Pflichtfeld)": [
+  "Name (required)",
+  "Nazwa (wymagane)"
+ ],
+ "z. B. Streaming-Abo, TÜV, Domain": [
+  "e.g. Streaming, MOT, domain",
+  "np. Streaming, przegląd, domena"
+ ],
+ "Nächster Termin": [
+  "Next date",
+  "Następny termin"
+ ],
+ "(Pflichtfeld)": [
+  "(required)",
+  "(wymagane)"
+ ],
+ "Rhythmus": [
+  "Schedule",
+  "Rytm"
+ ],
+ "Betrag pro Zahlung in €": [
+  "Amount per payment in €",
+  "Kwota za płatność w €"
+ ],
+ "z. B. 13,99": [
+  "e.g. 13.99",
+  "np. 13,99"
+ ],
+ "Erinnerung, Tage vorher": [
+  "Reminder, days before",
+  "Przypomnienie, dni wcześniej"
+ ],
+ "Rollt nach dem Termin von selbst zum nächsten weiter (immer vom eingetragenen Tag aus gerechnet).": [
+  "Automatically rolls forward to the next date after the deadline (always calculated from the entered day).",
+  "Po terminie automatycznie przesuwa się na kolejny (zawsze liczone od wpisanego dnia)."
+ ],
+ "Bleibt überfällig, bis du sie erledigst.": [
+  "Stays overdue until you mark it done.",
+  "Pozostaje zaległe, dopóki nie oznaczysz jako ukończone."
+ ],
+ "Hochgeladen: {}": [
+  "Uploaded: {}",
+  "Przesłano: {}"
+ ],
+ "Name des neuen Ordners": [
+  "New folder name",
+  "Nazwa nowego folderu"
+ ],
+ "Neuer Name": [
+  "New name",
+  "Nowa nazwa"
+ ],
+ "Ordner „{}“ löschen?": [
+  "Delete folder \"{}\"?",
+  "Usunąć folder „{}”?"
+ ],
+ "Datei „{}“ löschen?": [
+  "Delete file \"{}\"?",
+  "Usunąć plik „{}”?"
+ ],
+ "Alles darin wird mitgelöscht.": [
+  "Everything inside will be deleted too.",
+  "Wszystko w środku również zostanie usunięte."
+ ],
+ "Landet im Papierkorb von Google Drive.": [
+  "Moves to Google Drive trash.",
+  "Trafi do kosza Google Drive."
+ ],
+ "Ordnerpfad": [
+  "Folder path",
+  "Ścieżka folderu"
+ ],
+ "In diesem Ordner suchen": [
+  "Search in this folder",
+  "Szukaj w tym folderze"
+ ],
+ "Suchen": [
+  "Search",
+  "Szukaj"
+ ],
+ "Dateien oder Fotos im Original per Link verschicken": [
+  "Send files or photos in original quality via link",
+  "Wyślij pliki lub zdjęcia w oryginalnej jakości przez link"
+ ],
+ "Senden": [
+  "Send",
+  "Wyślij"
+ ],
+ "Freigabe-Links ansehen oder zurückziehen": [
+  "View or revoke share links",
+  "Zobacz lub cofnij linki udostępniania"
+ ],
+ "Hochladen": [
+  "Upload",
+  "Prześlij"
+ ],
+ "Lädt hoch: {} ({} %)": [
+  "Uploading: {} ({} %)",
+  "Przesyłanie: {} ({} %)"
+ ],
+ "Dieser Ordner ist leer. Dateien hierher ziehen oder „Hochladen“.": [
+  "This folder is empty. Drag files here or click \"Upload\".",
+  "Ten folder jest pusty. Przeciągnij pliki tutaj lub kliknij „Prześlij”."
+ ],
+ "Größe": [
+  "Size",
+  "Rozmiar"
+ ],
+ "Geändert": [
+  "Modified",
+  "Zmieniono"
+ ],
+ "eine Ebene hoch": [
+  "up one level",
+  "poziom wyżej"
+ ],
+ "{} herunterladen": [
+  "Download {}",
+  "Pobierz {}"
+ ],
+ "Herunterladen": [
+  "Download",
+  "Pobierz"
+ ],
+ "{} per Link teilen": [
+  "Share {} via link",
+  "Udostępnij {} przez link"
+ ],
+ "Per Link teilen (Original)": [
+  "Share via link (original)",
+  "Udostępnij przez link (oryginał)"
+ ],
+ "{} umbenennen": [
+  "Rename {}",
+  "Zmień nazwę {}"
+ ],
+ "1 Tag": [
+  "1 day",
+  "1 dzień"
+ ],
+ "Link kopiert": [
+  "Link copied",
+  "Skopiowano link"
+ ],
+ "Kopieren ging nicht: Link markieren und Strg+C drücken": [
+  "Could not copy: select the link and press Ctrl+C",
+  "Nie udało się skopiować: zaznacz link i naciśnij Ctrl+C"
+ ],
+ "Lädt hoch {}: {} ({} %)": [
+  "Uploading {}: {} ({} %)",
+  "Przesyłanie {}: {} ({} %)"
+ ],
+ "Link wird erstellt …": [
+  "Creating link …",
+  "Tworzenie linku …"
+ ],
+ "Link bereit": [
+  "Link ready",
+  "Link gotowy"
+ ],
+ "„{}“ teilen": [
+  "Share \"{}\"",
+  "Udostępnij „{}”"
+ ],
+ "Dateien oder Fotos senden": [
+  "Send files or photos",
+  "Wyślij pliki lub zdjęcia"
+ ],
+ "Link erstellen": [
+  "Create link",
+  "Utwórz link"
+ ],
+ "Wer diesen Link hat, lädt die Dateien im Original herunter, ohne Anmeldung. Gültig bis {}.": [
+  "Anyone with this link can download the files in original quality without signing in. Valid until {}.",
+  "Każdy z tym linkiem może pobrać pliki w oryginalnej jakości bez logowania. Ważny do {}."
+ ],
+ "Wer diesen Link hat, lädt die Datei im Original herunter, ohne Anmeldung. Gültig bis {}.": [
+  "Anyone with this link can download the file in original quality without signing in. Valid until {}.",
+  "Każdy z tym linkiem może pobrać plik w oryginalnej jakości bez logowania. Ważny do {}."
+ ],
+ "Kopieren": [
+  "Copy",
+  "Kopiuj"
+ ],
+ "Teilen …": [
+  "Share …",
+  "Udostępnij …"
+ ],
+ "Zurückziehen geht jederzeit unter „Links“.": [
+  "You can revoke it anytime under \"Links\".",
+  "Możesz cofnąć go w dowolnym momencie w „Linki”."
+ ],
+ "Die Dateien kommen unverändert ins Drive (Ordner „Geteilt“), nichts wird verkleinert oder komprimiert.": [
+  "Files are saved unchanged in Drive (\"Geteilt\" folder), nothing is resized or compressed.",
+  "Pliki trafiają na Dysk bez zmian (folder „Geteilt”), nic nie jest zmniejszane ani kompresowane."
+ ],
+ "Dateien oder Fotos wählen": [
+  "Choose files or photos",
+  "Wybierz pliki lub zdjęcia"
+ ],
+ "Titel (optional)": [
+  "Title (optional)",
+  "Tytuł (opcjonalnie)"
+ ],
+ "z. B. Urlaub Italien": [
+  "e.g. Italy vacation",
+  "np. Wakacje Włochy"
+ ],
+ "Alle Dateien im Ordner (auch in Unterordnern) werden einzeln zum Download angeboten.": [
+  "All files in the folder (including subfolders) are offered individually for download.",
+  "Wszystkie pliki w folderze (również w podfolderach) będą dostępne do pobrania pojedynczo."
+ ],
+ "Die Datei wird im Original angeboten.": [
+  "The file is offered in original quality.",
+  "Plik jest udostępniany w oryginalnej jakości."
+ ],
+ "Gültig für": [
+  "Valid for",
+  "Ważny przez"
+ ],
+ "Gültigkeit": [
+  "Validity",
+  "Ważność"
+ ],
+ "Link zu „{}“ zurückziehen?": [
+  "Revoke link to \"{}\"?",
+  "Cofnąć link do „{}”?"
+ ],
+ "Wer ihn hat, kommt dann nicht mehr an die Dateien. Im Drive bleibt alles liegen.": [
+  "Anyone with the link will lose access to the files. Everything stays in Drive.",
+  "Osoby z tym linkiem stracą dostęp do plików. Na Dysku wszystko pozostaje."
+ ],
+ "Link zurückgezogen": [
+  "Link revoked",
+  "Link cofnięty"
+ ],
+ "Freigabe-Links": [
+  "Share links",
+  "Linki udostępniania"
+ ],
+ "Keine Links. Bei einer Datei oder einem Ordner auf das Link-Symbol klicken oder oben „Senden“ wählen.": [
+  "No links. Click the link icon on a file or folder, or choose \"Send\" above.",
+  "Brak linków. Kliknij ikonę linku przy pliku lub folderze albo wybierz „Wyślij” powyżej."
+ ],
+ "Was": [
+  "Item",
+  "Element"
+ ],
+ "Gültig bis": [
+  "Valid until",
+  "Ważny do"
+ ],
+ "Abrufe": [
+  "Downloads",
+  "Pobrania"
+ ],
+ "abgelaufen": [
+  "expired",
+  "wygasł"
+ ],
+ "zuletzt {}": [
+  "last {}",
+  "ostatnio {}"
+ ],
+ "noch nie": [
+  "never",
+  "nigdy"
+ ],
+ "Link kopieren": [
+  "Copy link",
+  "Kopiuj link"
+ ],
+ "Link zu {} kopieren": [
+  "Copy link to {}",
+  "Kopiuj link do {}"
+ ],
+ "Zurückziehen": [
+  "Revoke",
+  "Cofnij"
+ ],
+ "Link zu {} zurückziehen": [
+  "Revoke link to {}",
+  "Cofnij link do {}"
+ ],
+ "Bild in die Zwischenablage kopiert": [
+  "Image copied to clipboard",
+  "Skopiowano obraz do schowka"
+ ],
+ "Bild kopieren ging nicht: {}": [
+  "Could not copy image: {}",
+  "Nie udało się skopiować obrazu: {}"
+ ],
+ "Wächter pausiert": [
+  "Watcher paused",
+  "Strażnik wstrzymany"
+ ],
+ "Wächter läuft wieder": [
+  "Watcher running again",
+  "Strażnik znów działa"
+ ],
+ "Der Zwischenablage-Wächter ist pausiert. Neue Kopien werden nicht gespeichert.": [
+  "The clipboard watcher is paused. New copies will not be saved.",
+  "Strażnik schowka jest wstrzymany. Nowe kopie nie będą zapisywane."
+ ],
+ "Zwischenablage durchsuchen …": [
+  "Search clipboard …",
+  "Szukaj w schowku …"
+ ],
+ "Durchsuchen": [
+  "Search",
+  "Szukaj"
+ ],
+ "Bilder": [
+  "Images",
+  "Obrazy"
+ ],
+ "Gepinnt": [
+  "Pinned",
+  "Przypięte"
+ ],
+ "Einträge (max.": [
+  "entries (max.",
+  "wpisów (maks."
+ ],
+ ", gepinnte bleiben)": [
+  ", pinned stay)",
+  ", przypięte zostają)"
+ ],
+ "Pausieren": [
+  "Pause",
+  "Wstrzymaj"
+ ],
+ "Fortsetzen": [
+  "Resume",
+  "Wznów"
+ ],
+ "Alle Einträge außer den gepinnten löschen?": [
+  "Delete all entries except pinned ones?",
+  "Usunąć wszystkie wpisy poza przypiętymi?"
+ ],
+ "Leeren": [
+  "Clear",
+  "Wyczyść"
+ ],
+ "Noch nichts kopiert. Der Wächter startet mit start.bat und speichert alles, was du kopierst (außer Passwörtern).": [
+  "Nothing copied yet. The watcher starts with start.bat and saves everything you copy (except passwords).",
+  "Nic jeszcze nie skopiowano. Strażnik uruchamia się z start.bat i zapisuje wszystko, co kopiujesz (oprócz haseł)."
+ ],
+ "kopiertes Bild": [
+  "copied image",
+  "skopiowany obraz"
+ ],
+ "{} Zeichen": [
+  "{} characters",
+  "{} znaków"
+ ],
+ "gepinnt": [
+  "pinned",
+  "przypięte"
+ ],
+ "{}× kopiert": [
+  "copied {}×",
+  "skopiowano {}×"
+ ],
+ "Wieder kopieren": [
+  "Copy again",
+  "Kopiuj ponownie"
+ ],
+ "Wieder in die Zwischenablage kopieren": [
+  "Copy to clipboard again",
+  "Kopiuj ponownie do schowka"
+ ],
+ "Lösen": [
+  "Unpin",
+  "Odepnij"
+ ],
+ "Anpinnen": [
+  "Pin",
+  "Przypnij"
+ ],
+ "In die Ablage verschieben": [
+  "Move to snippets",
+  "Przenieś do wycinków"
+ ],
+ "Bild aus der Zwischenablage": [
+  "Image from clipboard",
+  "Obraz ze schowka"
+ ],
+ "Doppelklick zum Umbenennen": [
+  "Double-click to rename",
+  "Kliknij dwukrotnie, aby zmienić nazwę"
+ ],
+ "Neuer Ordner": [
+  "New folder",
+  "Nowy folder"
+ ],
+ "Ordner „{}“ löschen? Die Einträge bleiben erhalten (ohne Ordner).": [
+  "Delete folder \"{}\"? Entries will be kept (without folder).",
+  "Usunąć folder „{}”? Wpisy zostaną zachowane (bez folderu)."
+ ],
+ "Ordner löschen": [
+  "Delete folder",
+  "Usuń folder"
+ ],
+ "Ablage durchsuchen …": [
+  "Search snippets …",
+  "Szukaj w wycinkach …"
+ ],
+ "Ablage durchsuchen": [
+  "Search snippets",
+  "Szukaj w wycinkach"
+ ],
+ "Die Ablage ist leer. Lege Snippets, Links, Prompts und Befehle an, die du oft brauchst – oder verschiebe etwas aus der Zwischenablage hierher.": [
+  "Snippets library is empty. Add snippets, links, prompts, and commands you use often – or move items here from the clipboard.",
+  "Biblioteka wycinków jest pusta. Dodaj fragmenty kodu, linki, prompty i polecenia, których często używasz – lub przenieś coś ze schowka."
+ ],
+ "Alles zeigen": [
+  "Show all",
+  "Pokaż wszystko"
+ ],
+ "Inhalt fehlt": [
+  "Content missing",
+  "Brak treści"
+ ],
+ "In der Ablage gespeichert": [
+  "Saved to snippets",
+  "Zapisano w wycinkach"
+ ],
+ "Ablage-Eintrag bearbeiten": [
+  "Edit snippet",
+  "Edytuj wycinek"
+ ],
+ "Neu in der Ablage": [
+  "New snippet",
+  "Nowy wycinek"
+ ],
+ "Titel": [
+  "Title",
+  "Tytuł"
+ ],
+ "leer = erste Zeile": [
+  "empty = first line",
+  "puste = pierwsza linia"
+ ],
+ "ohne Ordner": [
+  "no folder",
+  "bez folderu"
+ ],
+ "Sprache (für Hervorhebung)": [
+  "Language (for highlighting)",
+  "Język (do podświetlania)"
+ ],
+ "z. B. bash, powershell, js": [
+  "e.g. bash, powershell, js",
+  "np. bash, powershell, js"
+ ],
+ "Inhalt (Markdown bei Prompts)": [
+  "Content (Markdown for prompts)",
+  "Treść (Markdown dla promptów)"
+ ],
+ "„{}“ löschen?": [
+  "Delete \"{}\"?",
+  "Usunąć „{}”?"
+ ],
+ "Hier liegen deine gespeicherten Passwörter.": [
+  "Your saved passwords are stored here.",
+  "Tutaj znajdują się zapisane hasła."
+ ],
+ "Anmeldedaten (": [
+  "Credentials (",
+  "Dane logowania ("
+ ],
+ "Neuer Eintrag": [
+  "New entry",
+  "Nowy wpis"
+ ],
+ "Passwörter liegen verschlüsselt auf dem Server und sind nur hier im Browser und in der App sichtbar. Claude, Codex und Antigravity kommen nicht heran.": [
+  "Passwords are encrypted on the server and only visible here in the browser and the app. Claude, Codex, and Antigravity cannot access them.",
+  "Hasła są zaszyfrowane na serwerze i widoczne tylko tutaj w przeglądarce i aplikacji. Claude, Codex i Antigravity nie mają do nich dostępu."
+ ],
+ "Suche": [
+  "Search",
+  "Szukaj"
+ ],
+ "Noch keine Anmeldedaten. Lege den ersten Eintrag an.": [
+  "No credentials yet. Create the first entry.",
+  "Brak danych logowania. Dodaj pierwszy wpis."
+ ],
+ "Benutzername": [
+  "Username",
+  "Nazwa użytkownika"
+ ],
+ "Verbergen": [
+  "Hide",
+  "Ukryj"
+ ],
+ "Anzeigen": [
+  "Show",
+  "Pokaż"
+ ],
+ "Anmeldedaten für „{}“ löschen?": [
+  "Delete credentials for \"{}\"?",
+  "Usunąć dane logowania dla „{}”?"
+ ],
+ "Das lässt sich nicht rückgängig machen.": [
+  "This cannot be undone.",
+  "Tej operacji nie można cofnąć."
+ ],
+ "Anmeldedaten bearbeiten": [
+  "Edit credentials",
+  "Edytuj dane logowania"
+ ],
+ "Neue Anmeldedaten": [
+  "New credentials",
+  "Nowe dane logowania"
+ ],
+ "Dienst (Pflichtfeld)": [
+  "Service (required)",
+  "Usługa (wymagane)"
+ ],
+ "Benutzername oder E-Mail": [
+  "Username or email",
+  "Nazwa użytkownika lub e-mail"
+ ],
+ "(leer lassen = unverändert)": [
+  "(leave empty = unchanged)",
+  "(zostaw puste = bez zmian)"
+ ],
+ "Mein PC": [
+  "My PC",
+  "Mój PC"
+ ],
+ "VPS-Desktop": [
+  "VPS Desktop",
+  "Pulpit VPS"
+ ],
+ "Domäne (bei Bedarf)": [
+  "Domain (if needed)",
+  "Domena (w razie potrzeby)"
+ ],
+ "Text konnte nicht übertragen werden": [
+  "Could not transfer text",
+  "Nie udało się przesłać tekstu"
+ ],
+ "Der Remote-Desktop steuert deinen PC und den Server.": [
+  "Remote Desktop controls your PC and the server.",
+  "Pulpit zdalny steruje Twoim komputerem i serwerem."
+ ],
+ "Rechner auswählen und mit dem dortigen Benutzerkonto anmelden.": [
+  "Select a machine and sign in with its user account.",
+  "Wybierz komputer i zaloguj się na tamtejsze konto użytkownika."
+ ],
+ "Status wird geprüft …": [
+  "Checking status …",
+  "Sprawdzanie statusu …"
+ ],
+ "guacd läuft nicht": [
+  "guacd is not running",
+  "guacd nie działa"
+ ],
+ "Erreichbar": [
+  "Reachable",
+  "Dostępny"
+ ],
+ "PC aus oder RDP/PC-Brücke nicht an": [
+  "PC off or RDP/PC bridge not running",
+  "PC wyłączony lub RDP/mostek PC nie działa"
+ ],
+ "VPS-Desktop aus oder xrdp nicht an": [
+  "VPS Desktop off or xrdp not running",
+  "Pulpit VPS wyłączony lub xrdp nie działa"
+ ],
+ "Bereit": [
+  "Ready",
+  "Gotowy"
+ ],
+ "Nicht verbunden": [
+  "Not connected",
+  "Niepołączony"
+ ],
+ "Verbinden": [
+  "Connect",
+  "Połącz"
+ ],
+ "mit": [
+  "to",
+  "z"
+ ],
+ "Getrennt: {}": [
+  "Disconnected: {}",
+  "Rozłączono: {}"
+ ],
+ "Verbindet …": [
+  "Connecting …",
+  "Łączenie …"
+ ],
+ "Remote-Desktop nicht erreichbar": [
+  "Remote Desktop unreachable",
+  "Pulpit zdalny nieosiągalny"
+ ],
+ "Verbunden ({} × {}, {} DPI)": [
+  "Connected ({} × {}, {} DPI)",
+  "Połączono ({} × {}, {} DPI)"
+ ],
+ "Warte auf den Desktop …": [
+  "Waiting for desktop …",
+  "Oczekiwanie na pulpit …"
+ ],
+ "Verbindung beendet": [
+  "Connection closed",
+  "Połączenie zakończone"
+ ],
+ "Der Desktop fordert unbekannte Anmeldedaten an": [
+  "The desktop requested unknown credentials",
+  "Pulpit zażądał nieznanych danych logowania"
+ ],
+ "Anmeldung erforderlich": [
+  "Sign-in required",
+  "Wymagane logowanie"
+ ],
+ "Nur Text wird unterstützt": [
+  "Only text is supported",
+  "Obsługiwany jest tylko tekst"
+ ],
+ "Zwischenablage zu groß (höchstens 100.000 Zeichen).": [
+  "Clipboard too large (max 100,000 characters).",
+  "Schowek jest za duży (maks. 100 000 znaków)."
+ ],
+ "Text vom Desktop empfangen": [
+  "Text received from desktop",
+  "Odebrano tekst z pulpitu"
+ ],
+ "Verbindung konnte nicht gestartet werden": [
+  "Could not start connection",
+  "Nie udało się uruchomić połączenia"
+ ],
+ "Seite verlassen": [
+  "Left page",
+  "Opuszczono stronę"
+ ],
+ "Von dir getrennt": [
+  "Disconnected by you",
+  "Rozłączono przez Ciebie"
+ ],
+ "Anmeldung wird geprüft …": [
+  "Checking sign-in …",
+  "Sprawdzanie logowania …"
+ ],
+ "Dieser Browser unterstützt kein Vollbild. Die Ansicht nutzt bereits die gesamte Browserfläche.": [
+  "This browser does not support fullscreen. The view already uses the full browser area.",
+  "Ta przeglądarka nie obsługuje pełnego ekranu. Widok już zajmuje całą powierzchnię."
+ ],
+ "Vollbild konnte nicht geöffnet werden.": [
+  "Could not open fullscreen.",
+  "Nie udało się włączyć pełnego ekranu."
+ ],
+ "Remote-Desktop: {}": [
+  "Remote Desktop: {}",
+  "Pulpit zdalny: {}"
+ ],
+ "Zurück": [
+  "Back",
+  "Wstecz"
+ ],
+ "Trennen": [
+  "Disconnect",
+  "Rozłącz"
+ ],
+ "Vollbild": [
+  "Fullscreen",
+  "Pełny ekran"
+ ],
+ "Tastatur": [
+  "Keyboard",
+  "Klawiatura"
+ ],
+ "Remote-Desktop steuern. Strg+Alt+Umschalt wechselt zur Leiste.": [
+  "Control Remote Desktop. Ctrl+Alt+Shift switches to toolbar.",
+  "Steruj Pulpitem zdalnym. Ctrl+Alt+Shift przełącza do paska."
+ ],
+ "Tastatureingabe für den Remote-Desktop": [
+  "Keyboard input for Remote Desktop",
+  "Wprowadzanie z klawiatury dla Pulpitu zdalnego"
+ ],
+ "Zwischenablage (Text)": [
+  "Clipboard (Text)",
+  "Schowek (tekst)"
+ ],
+ "Text an den Desktop gesendet": [
+  "Text sent to desktop",
+  "Wysłano tekst na pulpit"
+ ],
+ "An Desktop senden": [
+  "Send to desktop",
+  "Wyślij na pulpit"
+ ],
+ "Anmelden bei {}": [
+  "Sign in to {}",
+  "Zaloguj się do {}"
+ ],
+ "Benutzerkonto dieses Rechners. Die Eingaben werden nicht gespeichert.": [
+  "User account on this machine. Inputs are not saved.",
+  "Konto użytkownika tego komputera. Wpisane dane nie są zapisywane."
+ ],
+ "{} nicht ladbar": [
+  "Could not load {}",
+  "Nie można załadować {}"
+ ],
+ "Das Terminal gibt dir eine Shell auf dem Server.": [
+  "The terminal gives you a shell on the server.",
+  "Terminal daje Ci powłokę na serwerze."
+ ],
+ "Verbunden": [
+  "Connected",
+  "Połączono"
+ ],
+ "Getrennt": [
+  "Disconnected",
+  "Rozłączono"
+ ],
+ "Neu verbinden": [
+  "Reconnect",
+  "Połącz ponownie"
+ ],
+ "Sperren": [
+  "Lock",
+  "Zablokuj"
+ ],
+ "Sondertasten": [
+  "Special keys",
+  "Klawisze specjalne"
+ ],
+ "Sperrt sich nach": [
+  "Locks after",
+  "Blokuje się po"
+ ],
+ "Minuten ohne Eingabe. Beim Öffnen bekommst du eine Mitteilung aufs Handy.": [
+  "minutes of inactivity. You receive a phone notification when opening.",
+  "minutach bezczynności. Przy otwarciu otrzymasz powiadomienie na telefon."
+ ],
+ "Befehle": [
+  "Commands",
+  "Polecenia"
+ ],
+ "Eigener Befehl": [
+  "Custom command",
+  "Własne polecenie"
+ ],
+ "Klick fügt den Befehl ins Terminal ein. Ausgeführt wird erst, wenn du Enter drückst.": [
+  "Clicking inserts the command into the terminal. It only runs when you press Enter.",
+  "Kliknięcie wstawia polecenie do terminala. Zostanie uruchomione dopiero po naciśnięciu Enter."
+ ],
+ "Befehle durchsuchen": [
+  "Search commands",
+  "Szukaj poleceń"
+ ],
+ "Befehle suchen …": [
+  "Search commands …",
+  "Szukaj poleceń …"
+ ],
+ "Verändert etwas. Wird nur eingefügt, erst Enter führt aus.": [
+  "Modifies something. Only inserted; press Enter to execute.",
+  "Wprowadza zmiany. Zostaje tylko wstawione; Enter uruchamia."
+ ],
+ "In das Terminal einfügen": [
+  "Insert into terminal",
+  "Wstaw do terminala"
+ ],
+ "Ändert etwas": [
+  "Modifies state",
+  "Wprowadza zmiany"
+ ],
+ "Kein Befehl gefunden.": [
+  "No command found.",
+  "Nie znaleziono polecenia."
+ ],
+ "Eigene": [
+  "Custom",
+  "Własne"
+ ],
+ "Befehl „{}“ löschen?": [
+  "Delete command \"{}\"?",
+  "Usunąć polecenie „{}”?"
+ ],
+ "Befehl bearbeiten": [
+  "Edit command",
+  "Edytuj polecenie"
+ ],
+ "Titel (Pflichtfeld)": [
+  "Title (required)",
+  "Tytuł (wymagane)"
+ ],
+ "Befehl (eine Zeile, Pflichtfeld)": [
+  "Command (one line, required)",
+  "Polecenie (jedna linia, wymagane)"
+ ],
+ "Gruppe": [
+  "Group",
+  "Grupa"
+ ],
+ "Mehrere Befehle mit && oder ; verbinden. Der Befehl wird beim Klick nur eingefügt, nie sofort ausgeführt.": [
+  "Chain multiple commands with && or ;. Clicking only inserts the command, never runs it immediately.",
+  "Łącz wiele poleceń za pomocą && lub ;. Kliknięcie tylko wstawia polecenie, nigdy go nie uruchamia."
+ ],
+ "Claude denkt nach …": [
+  "Claude is thinking …",
+  "Claude myśli …"
+ ],
+ "Fehler": [
+  "Error",
+  "Błąd"
+ ],
+ "Neuer Chat: Was soll Claude am PC machen? Enter schickt ab.": [
+  "New chat: What should Claude do on the PC? Enter sends.",
+  "Nowy czat: Co ma zrobić Claude na PC? Enter wysyła."
+ ],
+ "Neuer Chat": [
+  "New chat",
+  "Nowy czat"
+ ],
+ "Noch keine Chats. Sag am iPhone „Hello Claude“ oder schreib oben rein.": [
+  "No chats yet. Say \"Hello Claude\" on iPhone or type above.",
+  "Brak czatów. Powiedz na iPhonie „Hello Claude” lub wpisz powyżej."
+ ],
+ "Claude läuft dann unsichtbar an deinem PC und die Antwort erscheint hier.": [
+  "Claude runs invisibly on your PC and the reply appears here.",
+  "Claude działa w tle na Twoim PC, a odpowiedź pojawi się tutaj."
+ ],
+ "Chat löschen": [
+  "Delete chat",
+  "Usuń czat"
+ ],
+ "Diesen Chat löschen?": [
+  "Delete this chat?",
+  "Usunąć ten czat?"
+ ],
+ "Du": [
+  "You",
+  "Ty"
+ ],
+ "Claude antwortet noch …": [
+  "Claude is still replying …",
+  "Claude nadal odpowiada …"
+ ],
+ "Weiterschreiben …": [
+  "Continue writing …",
+  "Napisz dalej …"
+ ],
+ "Wächter zurückgesetzt": [
+  "Guard reset",
+  "Zresetowano strażnika"
+ ],
+ "Falsche Anmeldungen, Scanner, Scraping und Portscans. Neue Funde kommen aufs Handy und als Windows-Benachrichtigung, Portscans stehen nur in der Liste.": [
+  "Failed logins, scanners, scraping, and port scans. New findings are sent to your phone and as Windows notifications; port scans appear only in the list.",
+  "Nieudane logowania, skanery, scraping i skany portów. Nowe wykrycia trafiają na telefon i jako powiadomienia Windows; skany portów tylko na listę."
+ ],
+ "Wirklich alle Funde löschen": [
+  "Really delete all findings",
+  "Na pewno usunąć wszystkie wykrycia"
+ ],
+ "Nein": [
+  "No",
+  "Nie"
+ ],
+ "Zurücksetzen": [
+  "Reset",
+  "Resetuj"
+ ],
+ "Nicht geladen: {}": [
+  "Not loaded: {}",
+  "Nie załadowano: {}"
+ ],
+ "Wird geladen …": [
+  "Loading …",
+  "Ładowanie …"
+ ],
+ "Portscan-Erkennung liefert noch keine Daten (gleich nach dem Neustart normal; sonst scripts/vps-waechter-einrichten.sh mit sudo auf dem VPS starten).": [
+  "Port scan detection has no data yet (normal right after restart; otherwise run scripts/vps-waechter-einrichten.sh with sudo on the VPS).",
+  "Wykrywanie skanów portów nie ma jeszcze danych (normalne tuż po restarcie; w przeciwnym razie uruchom scripts/vps-waechter-einrichten.sh z sudo na VPS)."
+ ],
+ "Nichts Auffälliges erfasst.": [
+  "Nothing suspicious recorded.",
+  "Nie odnotowano nic podejrzanego."
+ ],
+ "Länder": [
+  "Countries",
+  "Kraje"
+ ],
+ "Städte": [
+  "Cities",
+  "Miasta"
+ ],
+ "Seiten": [
+  "Pages",
+  "Strony"
+ ],
+ "Kommen von": [
+  "Referrer",
+  "Źródło"
+ ],
+ "Anbieter": [
+  "Provider",
+  "Dostawca"
+ ],
+ "Geräte": [
+  "Devices",
+  "Urządzenia"
+ ],
+ "Systeme": [
+  "Systems",
+  "Systemy"
+ ],
+ "Sprachen": [
+  "Languages",
+  "Języki"
+ ],
+ "Welt": [
+  "World",
+  "Świat"
+ ],
+ "Europa": [
+  "Europe",
+  "Europa"
+ ],
+ "Deutschland": [
+  "Germany",
+  "Niemcy"
+ ],
+ "Unbekannt": [
+  "Unknown",
+  "Nieznany"
+ ],
+ "Weltkarte": [
+  "World map",
+  "Mapa świata"
+ ],
+ "Weltkarte der Besucher": [
+  "Visitor world map",
+  "Mapa świata odwiedzających"
+ ],
+ "{}: {} Personen": [
+  "{}: {} people",
+  "{}: {} osób"
+ ],
+ "{}: {} Personen, {} gerade da": [
+  "{}: {} people, {} online now",
+  "{}: {} osób, {} teraz online"
+ ],
+ "Orange: in den letzten 5 Minuten da. Der Ort ist aus der IP geschätzt und kann weit daneben liegen. Punkt anklicken zeigt nur diesen Ort.": [
+  "Orange: active in the last 5 minutes. Location is estimated from IP and may be inaccurate. Click a dot to filter to that location.",
+  "Pomarańczowy: aktywni w ostatnich 5 minutach. Lokalizacja jest szacowana z IP i może być niedokładna. Kliknij punkt, aby pokazać tylko to miejsce."
+ ],
+ "gerade da": [
+  "online now",
+  "teraz online"
+ ],
+ "{} Aufrufe": [
+  "{} views",
+  "{} odsłon"
+ ],
+ "IP-Adresse": [
+  "IP address",
+  "Adres IP"
+ ],
+ "Ort (geschätzt)": [
+  "Location (estimated)",
+  "Lokalizacja (szacowana)"
+ ],
+ "Gerät": [
+  "Device",
+  "Urządzenie"
+ ],
+ "Verbindung": [
+  "Connection",
+  "Połączenie"
+ ],
+ "Datenschutz-Signal": [
+  "Privacy signal",
+  "Sygnał prywatności"
+ ],
+ "Erster Besuch": [
+  "First visit",
+  "Pierwsza wizyta"
+ ],
+ "Browser-Kennung": [
+  "User agent",
+  "Identyfikator przeglądarki"
+ ],
+ "Personen · {} Aufrufe": [
+  "people · {} views",
+  "osób · {} odsłon"
+ ],
+ "Wer deine Seiten öffnet. „Personen“ ist geschätzt (gleiche IP und gleicher Browser zählen einmal). Alles wird nach 30 Tagen gelöscht.": [
+  "Who opens your pages. \"People\" is estimated (same IP and browser count once). Everything is deleted after 30 days.",
+  "Kto otwiera Twoje strony. „Osoby” to wartość szacowana (ten sam adres IP i przeglądarka liczone są raz). Wszystko jest usuwane po 30 dniach."
+ ],
+ "Alle Seiten": [
+  "All pages",
+  "Wszystkie strony"
+ ],
+ "Bots mitzählen": [
+  "Include bots",
+  "Uwzględnij boty"
+ ],
+ "Gerade da": [
+  "Online now",
+  "Teraz online"
+ ],
+ "letzte 5 Minuten": [
+  "last 5 minutes",
+  "ostatnie 5 minut"
+ ],
+ "Heute": [
+  "Today",
+  "Dzisiaj"
+ ],
+ "Alle Orte zeigen": [
+  "Show all locations",
+  "Pokaż wszystkie lokalizacje"
+ ],
+ "Noch keine Aufrufe erfasst.": [
+  "No views recorded yet.",
+  "Brak zarejestrowanych odsłon."
+ ],
+ "Länder, Städte und Anbieter:": [
+  "Countries, cities, and providers:",
+  "Kraje, miasta i dostawcy:"
+ ],
+ "(CC BY 4.0). Karte: Natural Earth.": [
+  "(CC BY 4.0). Map: Natural Earth.",
+  "(CC BY 4.0). Mapa: Natural Earth."
+ ],
+ "Ortsdaten fehlen noch: auf dem Server scripts/geoip-laden.sh ausführen.": [
+  "Location data missing: run scripts/geoip-laden.sh on the server.",
+  "Brak danych lokalizacji: uruchom scripts/geoip-laden.sh na serwerze."
+ ],
+ "Gespeichert": [
+  "Saved",
+  "Zapisano"
+ ],
+ "Zugang": [
+  "Access",
+  "Dostęp"
+ ],
+ "Hier legst du API-Schlüssel an und meldest Geräte ab.": [
+  "Create API keys and sign out devices here.",
+  "Tutaj tworzysz klucze API i wylogowujesz urządzenia."
+ ],
+ "Abmelden": [
+  "Sign out",
+  "Wyloguj się"
+ ],
+ "Sicherungen": [
+  "Backups",
+  "Kopie zapasowe"
+ ],
+ "Sicherungen enthalten alle deine Daten und lassen sich zurückspielen.": [
+  "Backups contain all your data and can be restored.",
+  "Kopie zapasowe zawierają wszystkie Twoje dane i można je przywrócić."
+ ],
+ "App": [
+  "iPhone app",
+  "Aplikacja iPhone"
+ ],
+ "API-Schlüssel": [
+  "API key",
+  "Klucz API"
+ ],
+ "Name für den Schlüssel (z. B. „PC-Brücke“)": [
+  "Key name (e.g. \"PC-Bridge\")",
+  "Nazwa klucza (np. „Mostek PC”)"
+ ],
+ "API-Schlüssel „{}“ widerrufen? Was ihn benutzt, kommt nicht mehr rein.": [
+  "Revoke API key \"{}\"? Anything using it will lose access.",
+  "Cofnąć klucz API „{}”? Wszystko, co go używa, straci dostęp."
+ ],
+ "„{}“ abmelden?": [
+  "Sign out \"{}\"?",
+  "Wylogować „{}”?"
+ ],
+ "Alle anderen Browser und Apps abmelden? API-Schlüssel bleiben gültig.": [
+  "Sign out all other browsers and apps? API keys remain valid.",
+  "Wylogować wszystkie inne przeglądarki i aplikacje? Klucze API pozostaną ważne."
+ ],
+ "Überall abgemeldet": [
+  "Signed out everywhere",
+  "Wylogowano wszędzie"
+ ],
+ "API-Schlüssel erzeugen": [
+  "Create API key",
+  "Utwórz klucz API"
+ ],
+ "Überall abmelden": [
+  "Sign out everywhere",
+  "Wyloguj wszędzie"
+ ],
+ "Neuer Schlüssel. Er wird": [
+  "New key. It is shown",
+  "Nowy klucz. Jest wyświetlany"
+ ],
+ "nur jetzt": [
+  "only now",
+  "tylko teraz"
+ ],
+ "angezeigt, gleich in die": [
+  ", add it to",
+  ", wpisz go od razu do"
+ ],
+ "am PC eintragen (": [
+  "on your PC (",
+  "na PC ("
+ ],
+ "):": [
+  "):",
+  "):"
+ ],
+ "Kopiert": [
+  "Copied",
+  "Skopiowano"
+ ],
+ "Schlüssel ausblenden": [
+  "Hide key",
+  "Ukryj klucz"
+ ],
+ "Zuletzt benutzt": [
+  "Last used",
+  "Ostatnio użyty"
+ ],
+ "Läuft ab": [
+  "Expires",
+  "Wygasa"
+ ],
+ "dieses Gerät": [
+  "this device",
+  "to urządzenie"
+ ],
+ "Braucht für Terminal, Remote-Desktop und Anmeldedaten kein Passwort und keinen 2FA-Code mehr. „Sperren“ in der App oder Abmelden nimmt es zurück.": [
+  "No longer requires password and 2FA code for Terminal, Remote Desktop, and Credentials. \"Lock\" in the app or signing out revokes it.",
+  "Nie wymaga już hasła ani kodu 2FA dla Terminala, Pulpitu zdalnego i Danych logowania. „Zablokuj” w aplikacji lub wylogowanie cofa to uprawnienie."
+ ],
+ "dauerhaft entsperrt": [
+  "permanently unlocked",
+  "trwale odblokowane"
+ ],
+ "nie": [
+  "never",
+  "nigdy"
+ ],
+ "Widerrufen": [
+  "Revoke",
+  "Cofnij"
+ ],
+ "Aus": [
+  "Off",
+  "Wył."
+ ],
+ "Nur wenn der PC aus ist": [
+  "Only when PC is off",
+  "Tylko gdy PC jest wyłączony"
+ ],
+ "Immer": [
+  "Always",
+  "Zawsze"
+ ],
+ "PC-Brücke": [
+  "PC Bridge",
+  "Mostek PC"
+ ],
+ "verbunden": [
+  "connected",
+  "połączony"
+ ],
+ "nicht verbunden": [
+  "not connected",
+  "niepołączony"
+ ],
+ "{} seit {}": [
+  "{} since {}",
+  "{} od {}"
+ ],
+ "Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).": [
+  "Start start.bat on PC (desktop shortcut \"Kommandozentrale\").",
+  "Uruchom start.bat na PC (skrót na pulpicie „Kommandozentrale”)."
+ ],
+ "Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC und öffnet Ordner, VS Code oder Claude am PC.": [
+  "The bridge provides token counts, clipboard, and Git from your PC and opens folders, VS Code, or Claude on your PC.",
+  "Mostek dostarcza liczby tokenów, schowek i Git z PC oraz otwiera foldery, VS Code lub Claude na PC."
+ ],
+ "VPS-Claude: {}": [
+  "VPS-Claude: {}",
+  "VPS-Claude: {}"
+ ],
+ "Claude auf dem VPS arbeitet neue Eingangs-Punkte ab: sortieren, planen, Aufgaben anlegen, Notizen schreiben. An den Code-Projekten auf dem PC arbeitet er nicht. Verbraucht dein Claude-Limit.": [
+  "Claude on the VPS processes new inbox items: sorting, planning, creating tasks, writing notes. It does not work on code projects on your PC. Uses your Claude limit.",
+  "Claude na VPS przetwarza nowe elementy ze skrzynki: sortuje, planuje, tworzy zadania, pisze notatki. Nie pracuje nad projektami kodu na PC. Zużywa Twój limit Claude."
+ ],
+ "Pfade": [
+  "Paths",
+  "Ścieżki"
+ ],
+ "Pfade gespeichert – Token-Daten werden neu eingelesen": [
+  "Paths saved – reloading token data",
+  "Zapisano ścieżki – przeładowywanie danych o tokenach"
+ ],
+ "Projektordner (einer pro Zeile)": [
+  "Project folders (one per line)",
+  "Foldery projektów (jeden na linię)"
+ ],
+ "Obsidian-Vault": [
+  "Obsidian Vault",
+  "Skarbiec Obsidian"
+ ],
+ "Claude-Code-Logs": [
+  "Claude Code logs",
+  "Logi Claude Code"
+ ],
+ "Ordner mit den .jsonl-Dateien (~/.claude/projects)": [
+  "Folder with .jsonl files (~/.claude/projects)",
+  "Folder z plikami .jsonl (~/.claude/projects)"
+ ],
+ "Codex-Logs": [
+  "Codex logs",
+  "Logi Codex"
+ ],
+ "Antigravity-Daten": [
+  "Antigravity data",
+  "Dane Antigravity"
+ ],
+ "Darstellung": [
+  "Appearance",
+  "Wygląd"
+ ],
+ "Farben gespeichert": [
+  "Colors saved",
+  "Zapisano kolory"
+ ],
+ "Das Bild konnte nicht gespeichert werden": [
+  "Could not save the image",
+  "Nie udało się zapisać obrazu"
+ ],
+ "Farbschema": [
+  "Color scheme",
+  "Motyw"
+ ],
+ "Signalfarbe": [
+  "Accent color",
+  "Kolor akcentu"
+ ],
+ "Hintergrund": [
+  "Background",
+  "Tło"
+ ],
+ "Bild wählen": [
+  "Choose image",
+  "Wybierz obraz"
+ ],
+ "Das Bild bleibt nur auf diesem Gerät.": [
+  "The image is stored only on this device.",
+  "Obraz pozostaje tylko na tym urządzeniu."
+ ],
+ "Durchsicht": [
+  "Transparency",
+  "Przezroczystość"
+ ],
+ "Eine Farbe pro KI – gilt überall (Diagramme, Abzeichen, Verlauf).": [
+  "One color per AI – applies everywhere (charts, badges, history).",
+  "Jeden kolor na AI – obowiązuje wszędzie (wykresy, odznaki, historia)."
+ ],
+ "Farbe {}": [
+  "Color {}",
+  "Kolor {}"
+ ],
+ "Standardfarben": [
+  "Default colors",
+  "Domyślne kolory"
+ ],
+ "Token-Limits": [
+  "Token limits",
+  "Limity tokenów"
+ ],
+ "Limits gespeichert": [
+  "Limits saved",
+  "Zapisano limity"
+ ],
+ "Warnung ab 80 % (gelb) und 100 % (rot). Leer = kein Limit. Woche = Montag bis heute.": [
+  "Warning from 80 % (yellow) and 100 % (red). Empty = no limit. Week = Monday to today.",
+  "Ostrzeżenie od 80 % (żółty) i 100 % (czerwony). Puste = brak limitu. Tydzień = od poniedziałku do dzisiaj."
+ ],
+ "kein Limit": [
+  "no limit",
+  "brak limitu"
+ ],
+ "Tageslimit {}": [
+  "Daily limit {}",
+  "Limit dzienny {}"
+ ],
+ "Wochenlimit {}": [
+  "Weekly limit {}",
+  "Limit tygodniowy {}"
+ ],
+ "Wächter aktiv (speichert, was du kopierst)": [
+  "Watcher active (saves what you copy)",
+  "Strażnik aktywny (zapisuje to, co kopiujesz)"
+ ],
+ "Höchstens so viele Einträge (gepinnte zählen nicht)": [
+  "Maximum entries (pinned do not count)",
+  "Maksymalna liczba wpisów (przypięte nie liczą się)"
+ ],
+ "Ausgeschlossene Apps (Programmname, einer pro Zeile)": [
+  "Excluded apps (process name, one per line)",
+  "Wykluczone aplikacje (nazwa programu, jedna na linię)"
+ ],
+ "Immer ausgeschlossen: Inhalte, die Passwort-Manager als geheim markieren, und Texte, die wie Passwort, Token oder API-Key aussehen.": [
+  "Always excluded: content marked secret by password managers, and text resembling passwords, tokens, or API keys.",
+  "Zawsze wykluczone: treści oznaczone jako tajne przez menedżery haseł oraz teksty wyglądające jak hasło, token lub klucz API."
+ ],
+ "Morgen-Briefing": [
+  "Morning briefing",
+  "Poranny briefing"
+ ],
+ "Jeden Morgen aufs Handy schicken": [
+  "Send to phone every morning",
+  "Wysyłaj na telefon każdego ranka"
+ ],
+ "Uhrzeit (deutsche Zeit)": [
+  "Time (German time)",
+  "Godzina (czas niemiecki)"
+ ],
+ "Termine, Fristen & Abos, fällige Aufgaben, Bewerbungen und neuer Eingang. Es kommt nur, wenn etwas ansteht, höchstens einmal am Tag und nur über den Internet-Server. War der Server zur Uhrzeit aus, kommt es noch bis 6 Stunden danach.": [
+  "Appointments, deadlines & subscriptions, due tasks, applications, and new inbox items. Sent only when something is due, at most once a day, and only via the internet server. If the server was off at that time, it still arrives up to 6 hours later.",
+  "Spotkania, terminy i subskrypcje, zadania na dziś, aplikacje i nowe elementy w skrzynce. Przychodzi tylko wtedy, gdy coś czeka, najwyżej raz dziennie i tylko przez serwer internetowy. Jeśli serwer był wyłączony, przyjdzie jeszcze do 6 godzin później."
+ ],
+ "Jetzt als Test schicken": [
+  "Send test now",
+  "Wyślij teraz jako test"
+ ],
+ "Preise pro Modell": [
+  "Prices per model",
+  "Ceny za model"
+ ],
+ "Preise gespeichert": [
+  "Prices saved",
+  "Zapisano ceny"
+ ],
+ "Modellname oder Anfang davon (z. B. gpt-6-astra)": [
+  "Model name or prefix (e.g. gpt-6-astra)",
+  "Nazwa modelu lub początek (np. gpt-6-astra)"
+ ],
+ "Preis pro 1 Mio. Tokens. Der längste passende Modell-Anfang gilt. USD wird umgerechnet mit": [
+  "Price per 1M tokens. Longest matching model prefix applies. USD is converted at",
+  "Cena za 1 mln tokenów. Obowiązuje najdłuższy pasujący początek nazwy modelu. USD przeliczane po"
+ ],
+ "€ pro $ (bitte gelegentlich prüfen).": [
+  "€ per $ (please check occasionally).",
+  "€ za $ (proszę okresowo sprawdzać)."
+ ],
+ "USD zu EUR": [
+  "USD to EUR",
+  "USD na EUR"
+ ],
+ "Währung": [
+  "Currency",
+  "Waluta"
+ ],
+ "{} entfernen": [
+  "Remove {}",
+  "Usuń {}"
+ ],
+ "Modell hinzufügen": [
+  "Add model",
+  "Dodaj model"
+ ],
+ "Codex (ChatGPT Plus) und Antigravity laufen über Abos – ohne Eintrag zeigt die Tokens-Seite „kein Preis“.": [
+  "Codex (ChatGPT Plus) and Antigravity run on subscriptions – without an entry, the Tokens page shows \"no price\".",
+  "Codex (ChatGPT Plus) i Antigravity działają w ramach subskrypcji – bez wpisu strona Tokeny pokazuje „brak ceny”."
+ ],
+ "Gesichert: {}": [
+  "Backed up: {}",
+  "Utworzono kopię: {}"
+ ],
+ "„{}“ wiederherstellen?": [
+  "Restore \"{}\"?",
+  "Przywrócić „{}”?"
+ ],
+ "Der aktuelle Stand wird vorher automatisch gesichert.": [
+  "The current state will be backed up automatically beforehand.",
+  "Aktualny stan zostanie wcześniej automatycznie zapisany."
+ ],
+ "Wiederhergestellt. Vorheriger Stand: {}": [
+  "Restored. Previous state: {}",
+  "Przywrócono. Poprzedni stan: {}"
+ ],
+ "Daten sichern": [
+  "Back up data",
+  "Kopia zapasowa danych"
+ ],
+ "Daten sichern (zip)": [
+  "Back up data (zip)",
+  "Utwórz kopię (zip)"
+ ],
+ "Sicherung hochladen": [
+  "Upload backup",
+  "Prześlij kopię"
+ ],
+ "Noch keine Sicherung. Zusätzlich legt die App vor jedem Schreiben automatisch eine Kopie in data/backup/ an.": [
+  "No backup yet. Additionally, the app automatically saves a copy in data/backup/ before every write.",
+  "Brak kopii zapasowej. Dodatkowo aplikacja przed każdym zapisem automatycznie tworzy kopię w data/backup/."
+ ],
+ "Zeit": [
+  "Time",
+  "Czas"
+ ],
+ "Laden": [
+  "Download",
+  "Pobierz"
+ ],
+ "Wiederherstellen": [
+  "Restore",
+  "Przywróć"
+ ],
+ "Anfrage zu groß": [
+  "Request too large",
+  "Żądanie jest za duże"
+ ],
+ "Projekt \"{}\" nicht gefunden": [
+  "Project \"{}\" not found",
+  "Nie znaleziono projektu „{}”"
+ ],
+ "Aufgabe \"{}\" nicht gefunden": [
+  "Task \"{}\" not found",
+  "Nie znaleziono zadania „{}”"
+ ],
+ "Reiter \"{}\" nicht gefunden": [
+  "Tab \"{}\" not found",
+  "Nie znaleziono zakładki „{}”"
+ ],
+ "fortschritt muss 0–100 sein": [
+  "progress must be 0–100",
+  "postęp musi wynosić 0–100"
+ ],
+ "Firma fehlt": [
+  "Company is required",
+  "Brak nazwy firmy"
+ ],
+ "Ungültiger Bewerbungsstatus": [
+  "Invalid application status",
+  "Nieprawidłowy status aplikacji"
+ ],
+ "Name des Reiters fehlt": [
+  "Tab name is required",
+  "Brak nazwy zakładki"
+ ],
+ "Name des Reiters ist zu lang (höchstens 60 Zeichen)": [
+  "Tab name is too long (max 60 characters)",
+  "Nazwa zakładki jest za długa (maks. 60 znaków)"
+ ],
+ "Einen Reiter „{}“ gibt es schon": [
+  "A tab \"{}\" already exists",
+  "Zakładka „{}” już istnieje"
+ ],
+ "Text fehlt": [
+  "Text is required",
+  "Brak tekstu"
+ ],
+ "Text ist zu lang": [
+  "Text is too long",
+  "Tekst jest za długi"
+ ],
+ "Datum fehlt": [
+  "Date is required",
+  "Brak daty"
+ ],
+ "Name ist zu lang": [
+  "Name is too long",
+  "Nazwa jest za długa"
+ ],
+ "Notiz ist zu lang": [
+  "Note is too long",
+  "Notatka jest za długa"
+ ],
+ "Kein Text": [
+  "No text",
+  "Brak tekstu"
+ ],
+ "Claude antwortet noch": [
+  "Claude is still replying",
+  "Claude nadal odpowiada"
+ ],
+ "Wiederkehrende Fristen rollen von selbst zum nächsten Termin weiter. Zum Beenden löschen oder das Datum ändern.": [
+  "Recurring deadlines automatically roll forward to the next date. To end one, delete it or change the date.",
+  "Terminy cykliczne automatycznie przesuwają się na kolejną datę. Aby zakończyć, usuń termin lub zmień datę."
+ ],
+ "Zu viele Fehlversuche. Bitte 15 Minuten warten.": [
+  "Too many failed attempts. Please wait 15 minutes.",
+  "Zbyt wiele nieudanych prób. Poczekaj 15 minut."
+ ],
+ "Passwort oder Code falsch. Jeder Code gilt nur einmal: nach dem Login den nächsten abwarten.": [
+  "Incorrect password or code. Each code is valid only once: wait for the next one after signing in.",
+  "Nieprawidłowe hasło lub kod. Każdy kod działa tylko raz: po zalogowaniu poczekaj na następny."
+ ],
+ "Passwort oder Code falsch": [
+  "Incorrect password or code",
+  "Nieprawidłowe hasło lub kod"
+ ],
+ "Sicherung nicht gefunden": [
+  "Backup not found",
+  "Nie znaleziono kopii zapasowej"
+ ],
+ "Bitte eine .zip-Datei wählen": [
+  "Please choose a .zip file",
+  "Wybierz plik .zip"
+ ],
+ "Das ist keine Sicherung der Kommandozentrale": [
+  "That is not a Kommandozentrale backup",
+  "To nie jest kopia zapasowa Kommandozentrale"
+ ],
+ "Projekt nicht gefunden": [
+  "Project not found",
+  "Nie znaleziono projektu"
+ ],
+ "Die Obsidian-Notiz muss eine .md-Datei im Vault sein": [
+  "The Obsidian note must be an .md file in the vault",
+  "Notatka Obsidian musi być plikiem .md w skarbcu"
+ ],
+ "Für ein Git-Repo braucht es einen Ordner": [
+  "A folder is required for a Git repo",
+  "Do repozytorium Git potrzebny jest folder"
+ ],
+ "Datei zu groß (höchstens 250 MB, größere Dateien über „Dateien“ ins Drive)": [
+  "File too large (max 250 MB, upload larger files via \"Files\" to Drive)",
+  "Plik jest za duży (maks. 250 MB, większe pliki prześlij przez „Pliki” na Dysk)"
+ ],
+ "Die Datei ist leer": [
+  "The file is empty",
+  "Plik jest pusty"
+ ],
+ "Kein Bild": [
+  "Not an image",
+  "To nie jest obraz"
+ ],
+ "Farbverlauf": [
+  "Gradient",
+  "Gradient"
+ ],
+ "Lauf-Fehler (PC): {}: Fehler. Details in der Kommandozentrale unter Läufe.": [
+  "Run error (PC): {}: error. Details under Runs.",
+  "Błąd przebiegu (PC): {}: błąd. Szczegóły w zakładce Przebiegi."
+ ],
+ "Fehlermeldung im Log (Inhalt lokal prüfen)": [
+  "Error message in the log (check the content locally)",
+  "Komunikat o błędzie w logu (sprawdź treść lokalnie)"
+ ],
+ "Wochen wurde noch keine Aufgabe abgehakt.": [
+  "weeks no task has been checked off.",
+  "tygodni nie odhaczono żadnego zadania."
+ ],
+ "Wochen (oder keine Projektordner mit Git).": [
+  "weeks (or no project folders with Git).",
+  "tygodni (lub brak folderów projektów z Gitem)."
+ ],
+ "Das Terminal gibt es nur auf dem Server mit eigener Domain und Login.": [
+  "The terminal only exists on the server with its own domain and login.",
+  "Terminal jest dostępny tylko na serwerze z własną domeną po zalogowaniu."
+ ],
+ "läuft": [
+  "running",
+  "trwa"
+ ],
+ "Sicherheit": [
+  "Security",
+  "Bezpieczeństwo"
+ ],
+ "Hello Claude und Chats": [
+  "Hello Claude and chats",
+  "Hello Claude i czaty"
+ ],
+ "Claude darf am PC alles. Aufträge starten nur nach Anmeldung und deiner Bestätigung.": [
+  "Claude can do anything on the PC. Tasks start only after sign-in and your confirmation.",
+  "Claude może na PC wszystko. Zadania startują tylko po zalogowaniu i twoim potwierdzeniu."
+ ],
+ "PC per Gesicht entsperren": [
+  "Unlock PC with your face",
+  "Odblokowywanie PC twarzą"
+ ],
+ "Warnung: Die Gesichtserkennung lässt sich mit einem Foto täuschen. Deshalb verlangt das Cockpit zusätzlich die PIN.": [
+  "Warning: face recognition can be fooled with a photo. That is why the cockpit also asks for the PIN.",
+  "Uwaga: rozpoznawanie twarzy można oszukać zdjęciem. Dlatego kokpit wymaga też PIN-u."
+ ],
+ "Terminal und Remote-Desktop": [
+  "Terminal and remote desktop",
+  "Terminal i pulpit zdalny"
+ ],
+ "Immer erst nach dem Entsperren mit Passwort und 2FA-Code.": [
+  "Only after unlocking with password and 2FA code.",
+  "Zawsze dopiero po odblokowaniu hasłem i kodem 2FA."
+ ],
+ "Windows-App dauerhaft entsperrt": [
+  "Windows app permanently unlocked",
+  "Aplikacja Windows stale odblokowana"
+ ],
+ "Aus: Auch die App fragt vor Terminal und Remote-Desktop erneut nach Passwort und 2FA-Code.": [
+  "Off: the app also asks again for password and 2FA code before terminal and remote desktop.",
+  "Wył.: aplikacja też ponownie pyta o hasło i kod 2FA przed terminalem i pulpitem zdalnym."
+ ],
+ "nie (nur nach 90 Tagen ohne Nutzung)": [
+  "never (only after 90 days without use)",
+  "nigdy (tylko po 90 dniach bez użycia)"
+ ],
+ "1 Stunde": [
+  "1 hour",
+  "1 godzina"
+ ],
+ "8 Stunden": [
+  "8 hours",
+  "8 godzin"
+ ],
+ "PIN fürs Cockpit (6 bis 12 Ziffern)": [
+  "Cockpit PIN (6 to 12 digits)",
+  "PIN do kokpitu (od 6 do 12 cyfr)"
+ ],
+ "PIN speichern": [
+  "Save PIN",
+  "Zapisz PIN"
+ ],
+ "PIN ist gesetzt.": [
+  "PIN is set.",
+  "PIN jest ustawiony."
+ ],
+ "Ohne PIN wird der PC nicht entsperrt.": [
+  "Without a PIN the PC will not be unlocked.",
+  "Bez PIN-u PC nie zostanie odblokowany."
+ ],
+ "Windows-App muss sich neu anmelden nach": [
+  "Windows app must sign in again after",
+  "Aplikacja Windows musi zalogować się ponownie po"
+ ],
+ "Soll Claude das am PC ausführen?": [
+  "Should Claude run this on the PC?",
+  "Czy Claude ma to wykonać na PC?"
+ ],
+ "Verwerfen": [
+  "Discard",
+  "Odrzuć"
+ ],
+ "Ausführen": [
+  "Run",
+  "Wykonaj"
+ ]
+}

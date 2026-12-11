@@ -1,0 +1,101 @@
+// Dateimanager für dein Google Drive (über rclone auf dem Server). Pfad steht in der Adresse: #/dateien/Ordner/Unterordner
+import { html, useState, useEffect } from '/vendor/preact-htm.js';
+import { Icon } from '../icons.js';
+import { api, toast, useRoute, geh, datumZeit, groesse, dateiHochladen } from '../util.js';
+import { Fehler, Skeleton, Leer } from '../komponenten.js';
+import { TeilenDialog, LinksDialog } from './freigaben.js';
+
+const ANSEHEN = /\.(pdf|png|jpe?g|gif|webp|heic|mp4|mov|mp3|m4a|wav|txt|md|json|csv|log)$/i;
+const BILD = /\.(png|jpe?g|gif|webp)$/i;
+const ladenUrl = (p, inline) => `/api/dateien/laden?${inline ? 'inline=1&' : ''}pfad=${encodeURIComponent(p)}`;
+const verbinden = (a, b) => (a ? `${a}/${b}` : b);
+const zuOrdner = (p) => geh(`/dateien${p ? '/' + p.split('/').map(encodeURIComponent).join('/') : ''}`);
+
+export function Dateien() {
+  const route = useRoute();
+  const pfad = route.split('/').slice(2).filter(Boolean).map(decodeURIComponent).join('/');
+  const [d, setD] = useState(null);
+  const [suche, setSuche] = useState('');
+  const [hoch, setHoch] = useState(null); // { name, prozent }
+  const [ziehen, setZiehen] = useState(false);
+  const [teilen, setTeilen] = useState(null); // null | 'senden' | Eintrag aus der Liste
+  const [linksOffen, setLinksOffen] = useState(false);
+  const [links, setLinks] = useState(0); // aktive Freigabe-Links
+  const linksZaehlen = () => api('/api/freigaben').then((r) => setLinks(r.eintraege.filter((e) => !e.abgelaufen).length)).catch(() => {});
+  useEffect(() => { linksZaehlen(); }, []);
+
+  const laden = () => api(`/api/dateien?pfad=${encodeURIComponent(pfad)}`).then(setD).catch((e) => setD({ fehler: e.message, eintraege: [] }));
+  useEffect(() => { setD(null); setSuche(''); laden(); }, [pfad]);
+
+  const versuch = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, { fehler: true }); } laden(); };
+
+  // Hochladen mit Fortschritt, die Dateien kommen unverändert ins Drive
+  const hochladen = async (dateien) => {
+    for (const f of dateien) {
+      setHoch({ name: f.name, prozent: 0 });
+      try {
+        await dateiHochladen(pfad, f, (prozent) => setHoch({ name: f.name, prozent }));
+        toast(`Hochgeladen: ${f.name}`);
+      } catch (e) { toast(`${f.name}: ${e.message}`, { fehler: true }); }
+    }
+    setHoch(null);
+    laden();
+  };
+
+  const neuerOrdner = versuch(async () => {
+    const name = prompt('Name des neuen Ordners')?.trim();
+    if (name) await api('/api/dateien/ordner', { body: { pfad: verbinden(pfad, name) } });
+  });
+  const umbenennen = (e) => versuch(async () => {
+    const name = prompt('Neuer Name', e.name)?.trim();
+    if (name && name !== e.name) await api('/api/dateien/umbenennen', { body: { von: verbinden(pfad, e.name), nach: verbinden(pfad, name) } });
+  });
+  const loeschen = (e) => versuch(async () => {
+    if (confirm(`${e.ordner ? 'Ordner' : 'Datei'} „${e.name}“ löschen?${e.ordner ? '\nAlles darin wird mitgelöscht.' : ''}\n\nLandet im Papierkorb von Google Drive.`))
+      await api('/api/dateien/loeschen', { body: { pfad: verbinden(pfad, e.name), ordner: e.ordner } });
+  });
+
+  const teile = pfad ? pfad.split('/') : [];
+  const liste = (d?.eintraege || []).filter((e) => !suche || e.name.toLowerCase().includes(suche.toLowerCase()));
+
+  return html`<section class=${`karte ${ziehen ? 'ziel-aktiv' : ''}`}
+      onDragOver=${(e) => { e.preventDefault(); setZiehen(true); }} onDragLeave=${() => setZiehen(false)}
+      onDrop=${(e) => { e.preventDefault(); setZiehen(false); if (e.dataTransfer.files.length) hochladen([...e.dataTransfer.files]); }}>
+    <div class="karte-kopf" style="flex-wrap:wrap">
+      <nav class="pfad" aria-label="Ordnerpfad">
+        <button class="knopf klein" onClick=${() => zuOrdner('')}><${Icon} n="dateien" /> Google Drive</button>
+        ${teile.map((t, i) => html`<span class="muted">/</span><button class="knopf klein" onClick=${() => zuOrdner(teile.slice(0, i + 1).join('/'))}>${t}</button>`)}
+      </nav>
+      <div class="rechts">
+        <input type="search" placeholder="In diesem Ordner suchen" value=${suche} onInput=${(e) => setSuche(e.target.value)} style="width:200px" aria-label="Suchen" />
+        <button class="knopf klein" onClick=${neuerOrdner}><${Icon} n="ordnerPlus" /> Ordner</button>
+        <button class="knopf klein" onClick=${() => setTeilen('senden')} title="Dateien oder Fotos im Original per Link verschicken"><${Icon} n="senden" /> Senden</button>
+        <button class="knopf klein" onClick=${() => setLinksOffen(true)} title="Freigabe-Links ansehen oder zurückziehen"><${Icon} n="link" /> Links${links ? ` (${links})` : ''}</button>
+        <label class="knopf klein primaer"><${Icon} n="upload" /> Hochladen<input type="file" multiple hidden onChange=${(e) => { hochladen([...e.target.files]); e.target.value = ''; }} /></label>
+      </div>
+    </div>
+    ${hoch && html`<div class="hinweisbox" style="margin-bottom:10px">Lädt hoch: ${hoch.name} (${hoch.prozent} %)</div>`}
+    ${d?.fehler && html`<${Fehler} text=${d.fehler} />`}
+    ${!d ? html`<${Skeleton} zeilen=${8} />` : !liste.length && !d.fehler ? html`<${Leer} icon="dateien">${suche ? 'Nichts gefunden.' : 'Dieser Ordner ist leer. Dateien hierher ziehen oder „Hochladen“.'}</${Leer}>`
+      : html`<div class="tabelle-huelle" style="max-height:none"><table class="tabelle dateien"><thead><tr><th>Name</th><th class="num">Größe</th><th>Geändert</th><th></th></tr></thead><tbody>
+        ${teile.length > 0 && html`<tr><td colspan="4"><button class="link-knopf" onClick=${() => zuOrdner(teile.slice(0, -1).join('/'))}><${Icon} n="zurueck" /> eine Ebene hoch</button></td></tr>`}
+        ${liste.map((e) => {
+          const p = verbinden(pfad, e.name);
+          return html`<tr key=${e.name}>
+            <td>${e.ordner
+              ? html`<button class="link-knopf" onClick=${() => zuOrdner(p)}><${Icon} n="ordner" /> ${e.name}</button>`
+              : html`<a class="link-knopf" href=${ladenUrl(p, ANSEHEN.test(e.name))} target=${ANSEHEN.test(e.name) ? '_blank' : null} rel="noopener"
+                  ><${Icon} n=${BILD.test(e.name) ? 'bild' : 'datei'} /> ${e.name}</a>`}</td>
+            <td class="num">${e.ordner ? '' : groesse(e.groesse)}</td>
+            <td class="muted klein" style="white-space:nowrap">${e.geaendert ? datumZeit(e.geaendert) : ''}</td>
+            <td style="text-align:right;white-space:nowrap">
+              ${!e.ordner && html`<a class="icon-knopf" href=${ladenUrl(p)} download=${e.name} aria-label=${`${e.name} herunterladen`} title="Herunterladen"><${Icon} n="download" /></a>`}
+              <button class="icon-knopf" onClick=${() => setTeilen(e)} aria-label=${`${e.name} per Link teilen`} title="Per Link teilen (Original)"><${Icon} n="link" /></button>
+              <button class="icon-knopf" onClick=${umbenennen(e)} aria-label=${`${e.name} umbenennen`} title="Umbenennen"><${Icon} n="stift" /></button>
+              <button class="icon-knopf" onClick=${loeschen(e)} aria-label=${`${e.name} löschen`} title="Löschen"><${Icon} n="loeschen" /></button></td></tr>`;
+        })}
+      </tbody></table></div>`}
+  </section>
+  ${teilen && html`<${TeilenDialog} eintrag=${teilen === 'senden' ? null : teilen} pfad=${pfad} onClose=${() => { setTeilen(null); laden(); }} danach=${linksZaehlen} />`}
+  ${linksOffen && html`<${LinksDialog} onClose=${() => setLinksOffen(false)} danach=${linksZaehlen} />`}`;
+}

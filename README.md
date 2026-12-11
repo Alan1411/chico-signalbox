@@ -1,0 +1,87 @@
+# Kommandozentrale
+
+Eine Web-App für Projekte, Aufgaben und einen Eingang, in den du schreibst, was deine KI (Claude Code, Codex, Antigravity) machen soll. Dazu Token-Verbrauch, Statistiken, Fristen, Zwischenablage und auf Wunsch mehr. Alle Daten liegen als lesbares JSON auf deinem eigenen Rechner oder Server. Kein Tracking.
+
+*English: a self-hosted dashboard for projects, tasks and an inbox for your AI agents. Run `node setup.js --sprache en` and follow the questions. The web and Windows apps are available in German, English and Polish.*
+
+## Installieren
+
+Von Chico. Läuft auf Linux (Ubuntu), Windows und macOS. Du brauchst [Node.js](https://nodejs.org) ab 22.5 und Git. Es gibt keine npm-Pakete.
+
+Ubuntu:
+
+```
+sudo apt install -y git curl
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+git clone <URL-dieses-Repos> kommandozentrale
+cd kommandozentrale
+node setup.js
+```
+
+Das Skript prüft, was fehlt, fragt nach Name, Ordnern und Modulen, legt leere Daten an und richtet deinen Login ein. Installiert wird nichts, ohne zu fragen. Du kannst es jederzeit noch einmal ausführen, deine Daten bleiben.
+
+### Lokal (nur dein Rechner)
+
+```
+node setup.js --modus lokal
+npm start
+```
+
+Dann `http://localhost:4321` öffnen. 2FA ist freiwillig, Server-Module sind ausgeblendet.
+
+### Mit eigener Domain (Linux-Server)
+
+Vorher beim Domain-Anbieter einen A-Eintrag auf den Server setzen. Dann auf dem Server:
+
+```
+node setup.js --modus domain
+```
+
+Das richtet auf Wunsch Caddy (HTTPS), die Firewall (ufw, SSH-Port bleibt offen), einen systemd-Dienst und den Login mit 2FA (Pflicht) ein. Der Server selbst hört nur auf `127.0.0.1`. Von außen brauchst du nur die Ports 22, 80 und 443.
+
+## Module
+
+Immer dabei: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest du über `node setup.js` oder in `config.json` unter `module` ein oder aus. Danach den Server neu starten.
+
+| Modul | Was es macht | Braucht |
+|---|---|---|
+| `laeufe`, `tokens`, `statistik` | KI-Läufe, Token-Verbrauch, Statistiken | |
+| `bewerbungen`, `fristen` | Bewerbungen, Fristen und Abos | |
+| `zwischenablage` | Zwischenablage und Ablage | Windows für den Wächter |
+| `anmeldedaten` | verschlüsselte Passwortliste | |
+| `chats` | Claude auf dem PC fragen. **Claude arbeitet dabei ohne Rückfragen.** | Claude Code |
+| `dateien` | Google Drive, Freigabe-Links | Server, rclone |
+| `rdp`, `terminal` | Remote-Desktop, Server-Terminal | Server, guacd, python3 |
+| `waechter`, `besucher` | Angriffserkennung, Besucherzahlen | Server |
+| `briefing` | Morgen-Meldung aufs Handy | Server |
+| `praktikumCheck` | liest Antworten auf Bewerbungen aus Gmail (standardmäßig aus) | Server, App-Passwort |
+| `driveSicherung` | tägliche Sicherung deiner Projekte (standardmäßig aus) | Windows |
+
+Chats, Terminal und Remote-Desktop bleiben zusätzlich gesperrt, bis du sie unter Einstellungen → Sicherheit einschaltest.
+
+## config.json
+
+Deine persönlichen Werte (Name, Domain, Pfade, Programme, Module) stehen in `config.json`. Die Datei ist nicht in Git. Ein Beispiel liegt in [config.example.json](config.example.json). Eigene Terminal-Befehle kommen als Liste unter `terminalBefehle` und ersetzen dann die Standardliste.
+
+## Windows-PC mit dem Server verbinden
+
+Die PC-Brücke (`start.bat`) liefert Token-Zahlen und Zwischenablage und öffnet auf Wunsch Ordner und Programme am PC. Sie braucht eine `.env` im Ordner (nicht in Git):
+
+```
+KZ_SERVER=https://kz.example.com
+KZ_SCHLUESSEL=<API-Schlüssel aus setup.js oder Einstellungen → Zugang>
+```
+
+## Windows-App
+
+Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Für Selbst-Updates erzeugst du mit `node scripts/app-veroeffentlichen.js schluessel` deinen eigenen Signaturschlüssel.
+
+## Entwickeln
+
+```
+npm start
+npm test
+```
+
+Aufbau, Datenformate und Regeln für KI-Agenten stehen in [CLAUDE.md](CLAUDE.md).

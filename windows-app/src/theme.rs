@@ -1,0 +1,517 @@
+// Das Aussehen: die Abfahrtstafel der Web-App (web/theme.css) in egui. Anthrazit, ein einziges Signal-Orange für Aktives,
+// Bernstein für Warnungen und die Tafeluhr, eckige Zellen, Haarlinien, gerasterte LED-Balken. Keine Farben außerhalb dieser Datei.
+use crate::sprache::t;
+use eframe::egui::{
+    self, epaint::StrokeKind, Align2, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Margin, Rect, Response, RichText, Sense, Stroke, Theme, ThemePreference, Ui, Vec2,
+};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::{Arc, RwLock};
+
+#[derive(Clone, Copy)]
+pub struct Palette {
+    pub bg: Color32,
+    pub bg2: Color32,
+    pub card: Color32,
+    pub card2: Color32,
+    pub hover: Color32,
+    pub border: Color32,
+    pub border2: Color32,
+    pub text: Color32,
+    pub text2: Color32,
+    pub text3: Color32,
+    pub accent: Color32,
+    pub accent2: Color32,
+    pub on_accent: Color32,
+    pub ok: Color32,
+    pub warn: Color32,
+    pub danger: Color32,
+}
+const fn rgb(h: u32) -> Color32 {
+    Color32::from_rgb((h >> 16) as u8, (h >> 8) as u8, h as u8)
+}
+pub const SCHEMEN: [(&str, &str); 4] = [("dunkel", "Dunkel"), ("schwarz", "Schwarz"), ("hell", "Hell"), ("weiss", "Weiß")];
+pub const AKZENTE: [(&str, &str, Color32); 5] = [
+    ("orange", "Orange", rgb(0xff4a1c)),
+    ("blau", "Blau", rgb(0x3d8bff)),
+    ("gruen", "Grün", rgb(0x22b56b)),
+    ("violett", "Violett", rgb(0x9a6bff)),
+    ("pink", "Pink", rgb(0xf0468f)),
+];
+
+const DUNKEL: Palette = Palette {
+    bg: rgb(0x131517), bg2: rgb(0x0d0f10), card: rgb(0x181b1e), card2: rgb(0x1f2327), hover: rgb(0x272c31),
+    border: rgb(0x2a2f34), border2: rgb(0x3b4248), text: rgb(0xe7e9eb), text2: rgb(0xa4aab0), text3: rgb(0x868d94),
+    accent: rgb(0xff4a1c), accent2: rgb(0xff6a3d), on_accent: rgb(0x170a05), ok: rgb(0x4cc38a), warn: rgb(0xffb224), danger: rgb(0xf2556f),
+};
+const SCHWARZ: Palette = Palette {
+    bg: rgb(0x000000), bg2: rgb(0x000000), card: rgb(0x0a0a0a), card2: rgb(0x131313), hover: rgb(0x1e1e1e),
+    border: rgb(0x222222), border2: rgb(0x363636), text: rgb(0xffffff), ..DUNKEL
+};
+const HELL: Palette = Palette {
+    bg: rgb(0xe9ebee), bg2: rgb(0xdcdfe3), card: rgb(0xf6f7f8), card2: rgb(0xeceef0), hover: rgb(0xe0e3e6),
+    border: rgb(0xcfd3d8), border2: rgb(0xb4bac1), text: rgb(0x15181b), text2: rgb(0x444b53), text3: rgb(0x5d656e),
+    accent: rgb(0xc93a10), accent2: rgb(0xa92f0c), on_accent: rgb(0xffffff), ok: rgb(0x1a7f52), warn: rgb(0x8f5500), danger: rgb(0xbf2748),
+};
+const WEISS: Palette = Palette {
+    bg: rgb(0xffffff), bg2: rgb(0xf5f5f5), card: rgb(0xffffff), card2: rgb(0xf2f2f2), hover: rgb(0xe8e8e8),
+    border: rgb(0xdddddd), border2: rgb(0xbbbbbb), text: rgb(0x000000), text2: rgb(0x333333), text3: rgb(0x5c5c5c), ..HELL
+};
+
+static IST_HELL: AtomicBool = AtomicBool::new(false);
+static AKTUELL: RwLock<Palette> = RwLock::new(DUNKEL);
+static DURCHSICHT_VORSCHAU: AtomicU8 = AtomicU8::new(255);
+
+pub fn ist_hell(theme: &str) -> bool {
+    matches!(theme, "hell" | "weiss")
+}
+
+pub fn palette_fuer(theme: &str, akzent: &str) -> Palette {
+    let hell = ist_hell(theme);
+    let mut pal = match theme {
+        "schwarz" => SCHWARZ,
+        "hell" => HELL,
+        "weiss" => WEISS,
+        _ => DUNKEL,
+    };
+    let (a, a2, auf) = match (akzent, hell) {
+        ("blau", false) => (rgb(0x4c9dff), rgb(0x77b4ff), rgb(0x04101f)),
+        ("gruen", false) => (rgb(0x34d17f), rgb(0x62dd9c), rgb(0x03150b)),
+        ("violett", false) => (rgb(0xa98bff), rgb(0xbda6ff), rgb(0x120a24)),
+        ("pink", false) => (rgb(0xff5fa2), rgb(0xff85b8), rgb(0x220712)),
+        ("blau", true) => (rgb(0x1c5ecc), rgb(0x154aa3), rgb(0xffffff)),
+        ("gruen", true) => (rgb(0x12774a), rgb(0x0d5e3a), rgb(0xffffff)),
+        ("violett", true) => (rgb(0x6a3fd0), rgb(0x5430ad), rgb(0xffffff)),
+        ("pink", true) => (rgb(0xbd1d66), rgb(0x981651), rgb(0xffffff)),
+        (_, false) => (rgb(0xff4a1c), rgb(0xff6a3d), rgb(0x170a05)),
+        (_, true) => (rgb(0xc93a10), rgb(0xa92f0c), rgb(0xffffff)),
+    };
+    pal.accent = a;
+    pal.accent2 = a2;
+    pal.on_accent = auf;
+    pal
+}
+
+pub fn p() -> Palette {
+    *AKTUELL.read().unwrap_or_else(|e| e.into_inner())
+}
+
+pub fn durchsicht_vorschau_setzen(wert: Option<u8>) {
+    DURCHSICHT_VORSCHAU.store(wert.map(|w| w.min(70)).unwrap_or(255), Ordering::Relaxed);
+}
+
+pub fn durchsicht_vorschau() -> Option<u8> {
+    let w = DURCHSICHT_VORSCHAU.load(Ordering::Relaxed);
+    (w <= 70).then_some(w)
+}
+
+// ---------- Farben für KIs, Status, Prioritäten (wie --ki-*, --st-*, --prio-*) ----------
+pub fn ki_farbe(wer: &str) -> Color32 {
+    let hell = IST_HELL.load(Ordering::Relaxed);
+    match (wer, hell) {
+        ("claude", false) => rgb(0xd2926b), ("claude", true) => rgb(0xa65a33),
+        ("codex", false) => rgb(0x4fd1b0), ("codex", true) => rgb(0x0b7f64),
+        ("antigravity", false) => rgb(0x5ea8ff), ("antigravity", true) => rgb(0x2766c4),
+        ("ich", false) => rgb(0xc79bf0), ("ich", true) => rgb(0x8040b8),
+        ("rtk", false) => rgb(0xd6c35c), ("rtk", true) => rgb(0x7f7000),
+        _ => p().text3,
+    }
+}
+/// Eigener Name aus der config.json des Servers (kommt mit /api/alles). 'ich' ist nur der interne Schlüssel für „der Mensch“.
+static BENUTZER: std::sync::RwLock<String> = std::sync::RwLock::new(String::new());
+pub fn benutzer_setzen(name: &str) {
+    if let Ok(mut n) = BENUTZER.write() { *n = name.to_string(); }
+}
+
+pub fn ki_name(wer: &str) -> String {
+    match wer {
+        "claude" => "Claude".into(), "codex" => "Codex".into(), "antigravity" => "Antigravity".into(), "ich" => BENUTZER.read().map(|n| n.clone()).ok().filter(|n| !n.is_empty()).unwrap_or_else(|| "Ich".into()), "" => "–".into(),
+        x => x.to_string(),
+    }
+}
+pub fn status_farbe(s: &str) -> Color32 {
+    let hell = IST_HELL.load(Ordering::Relaxed);
+    match (s, hell) {
+        ("läuft", false) => rgb(0x4cc38a), ("läuft", true) => rgb(0x1a7f52),
+        ("pausiert", false) => rgb(0xffb224), ("pausiert", true) => rgb(0x8f5500),
+        ("wartet", false) => rgb(0xa591f2), ("wartet", true) => rgb(0x6c52d6),
+        ("fertig", false) => rgb(0x5cb0e6), ("fertig", true) => rgb(0x1f6fa8),
+        (_, false) => rgb(0x8a9198), (_, true) => rgb(0x5d656e),
+    }
+}
+pub fn status_name(s: &str) -> &str {
+    match s { "idee" => "Idee", "läuft" => "Läuft", "pausiert" => "Pausiert", "wartet" => "Wartet", "fertig" => "Fertig", x => x }
+}
+pub fn prio_farbe(s: &str) -> Color32 {
+    match s { "hoch" => if IST_HELL.load(Ordering::Relaxed) { rgb(0xbf2748) } else { rgb(0xf2556f) }, "niedrig" => p().text3, _ => p().text2 }
+}
+pub fn prio_name(s: &str) -> &str {
+    match s { "hoch" => "Hoch", "mittel" => "Mittel", "niedrig" => "Niedrig", x => x }
+}
+
+// ---------- Schriften ----------
+pub fn fett() -> FontFamily { FontFamily::Name("Fett".into()) }
+pub fn anzeige() -> FontFamily { FontFamily::Name("Anzeige".into()) } // Unbounded: nur Seitentitel und Wortmarke
+pub fn punkt() -> FontFamily { FontFamily::Name("Punkt".into()) } // Doto: Punktmatrix für Uhr, Gleisnummer, große Zahlen
+pub fn mono() -> FontFamily { FontFamily::Monospace }
+pub fn mono_fett() -> FontFamily { FontFamily::Name("MonoFett".into()) }
+
+fn schriften() -> FontDefinitions {
+    let mut f = FontDefinitions::default(); // die eingebauten bleiben als Auffang für Zeichen, die unsere Schriften nicht haben (Pfeile, Symbole)
+    let dateien: [(&str, &'static [u8]); 6] = [
+        ("Geist", include_bytes!("../assets/Geist-Regular.ttf")),
+        ("GeistFett", include_bytes!("../assets/Geist-SemiBold.ttf")),
+        ("GeistMono", include_bytes!("../assets/GeistMono-Regular.ttf")),
+        ("GeistMonoFett", include_bytes!("../assets/GeistMono-SemiBold.ttf")),
+        ("Unbounded", include_bytes!("../assets/Unbounded-Bold.ttf")),
+        ("Doto", include_bytes!("../assets/Doto-Bold.ttf")),
+    ];
+    for (name, bytes) in dateien {
+        f.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
+    }
+    let mut auffang_prop = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    let mut auffang_mono = f.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
+    // Unsere eingebetteten TTFs enthalten nur Latin; für polnische Sonderzeichen (ą ć ę ł ń ś ź ż) zuerst Windows-Schriften nutzen
+    let mut lade_win = |schluessel: &str, datei: &str| -> Option<String> {
+        let bytes = std::fs::read(format!(r"C:\Windows\Fonts\{datei}")).ok()?;
+        f.font_data.insert(schluessel.into(), Arc::new(FontData::from_owned(bytes)));
+        Some(schluessel.to_string())
+    };
+    let win_prop = lade_win("WinUI", "segoeui.ttf");
+    let win_fett = lade_win("WinUIFett", "seguisb.ttf").or_else(|| win_prop.clone());
+    let win_mono = lade_win("WinMono", "consola.ttf");
+    let win_mono_fett = lade_win("WinMonoFett", "consolab.ttf").or_else(|| win_mono.clone());
+    if let Some(s) = &win_prop { auffang_prop.insert(0, s.clone()); }
+    if let Some(s) = &win_mono { auffang_mono.insert(0, s.clone()); }
+
+    let mit_auffang = |vorn: &[&str], extra: Option<&str>, basis: &[String]| -> Vec<String> {
+        vorn.iter().map(|s| s.to_string()).chain(extra.into_iter().map(str::to_string)).chain(basis.iter().cloned()).collect()
+    };
+    f.families.insert(FontFamily::Proportional, mit_auffang(&["Geist"], None, &auffang_prop));
+    f.families.insert(FontFamily::Monospace, mit_auffang(&["GeistMono"], None, &auffang_mono));
+    f.families.insert(fett(), mit_auffang(&["GeistFett"], win_fett.as_deref(), &auffang_prop));
+    f.families.insert(anzeige(), mit_auffang(&["Unbounded", "GeistFett"], win_fett.as_deref(), &auffang_prop));
+    f.families.insert(mono_fett(), mit_auffang(&["GeistMonoFett"], win_mono_fett.as_deref(), &auffang_mono));
+    f.families.insert(punkt(), mit_auffang(&["Doto", "GeistMono"], None, &auffang_mono));
+    // Pfeile und andere Zeichen, die weder Geist noch die eingebauten Schriften haben (→ ← ✓): Segoe UI Symbol gibt es auf jedem Windows
+    if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\seguisym.ttf") {
+        f.font_data.insert("Symbole".into(), Arc::new(FontData::from_owned(bytes)));
+        for liste in f.families.values_mut() {
+            liste.push("Symbole".into());
+        }
+    }
+    f
+}
+
+pub fn schriften_einrichten(ctx: &egui::Context) {
+    ctx.set_fonts(schriften());
+}
+
+fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
+    let mut v = if dunkel { egui::Visuals::dark() } else { egui::Visuals::light() };
+    let r = CornerRadius::same(3);
+    v.panel_fill = pal.bg;
+    v.window_fill = pal.card;
+    v.window_stroke = Stroke::new(1.0, pal.border2);
+    v.window_corner_radius = CornerRadius::same(4);
+    v.menu_corner_radius = r;
+    v.extreme_bg_color = pal.bg2; // Eingabefelder
+    v.faint_bg_color = pal.card;
+    v.code_bg_color = pal.bg2;
+    v.override_text_color = None;
+    v.hyperlink_color = pal.accent2;
+    v.warn_fg_color = pal.warn;
+    v.error_fg_color = pal.danger;
+    v.selection.bg_fill = pal.accent.gamma_multiply(0.45);
+    v.selection.stroke = Stroke::new(1.0, pal.accent2);
+    v.window_shadow = egui::Shadow::NONE;
+    v.popup_shadow = egui::Shadow::NONE;
+    let w = &mut v.widgets;
+    w.noninteractive.bg_fill = pal.card;
+    w.noninteractive.weak_bg_fill = pal.card;
+    w.noninteractive.bg_stroke = Stroke::new(1.0, pal.border);
+    w.noninteractive.fg_stroke = Stroke::new(1.0, pal.text2);
+    w.inactive.bg_fill = pal.card2;
+    w.inactive.weak_bg_fill = pal.card2;
+    w.inactive.bg_stroke = Stroke::new(1.0, pal.border2);
+    w.inactive.fg_stroke = Stroke::new(1.0, pal.text);
+    w.hovered.bg_fill = pal.hover;
+    w.hovered.weak_bg_fill = pal.hover;
+    w.hovered.bg_stroke = Stroke::new(1.0, pal.text3);
+    w.hovered.fg_stroke = Stroke::new(1.0, pal.text);
+    w.active.bg_fill = pal.hover;
+    w.active.weak_bg_fill = pal.hover;
+    w.active.bg_stroke = Stroke::new(1.0, pal.accent);
+    w.active.fg_stroke = Stroke::new(1.0, pal.text);
+    w.open.bg_fill = pal.hover;
+    w.open.weak_bg_fill = pal.hover;
+    for x in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+        x.corner_radius = r;
+        x.expansion = 0.0;
+    }
+    v
+}
+
+/// Einmal beim Start und wieder, wenn Farbschema oder Signalfarbe wechseln.
+pub fn einrichten(ctx: &egui::Context, theme: &str, akzent: &str) {
+    let hell = ist_hell(theme);
+    let pal = palette_fuer(theme, akzent);
+    IST_HELL.store(hell, Ordering::Relaxed);
+    *AKTUELL.write().unwrap_or_else(|e| e.into_inner()) = pal;
+    ctx.set_visuals_of(if hell { Theme::Light } else { Theme::Dark }, visuals(pal, !hell));
+    ctx.set_theme(if hell { ThemePreference::Light } else { ThemePreference::Dark });
+    ctx.all_styles_mut(|s| {
+        s.spacing.item_spacing = Vec2::new(8.0, 6.0);
+        s.spacing.button_padding = Vec2::new(10.0, 5.0);
+        s.spacing.interact_size.y = 28.0;
+        s.spacing.window_margin = Margin::same(14);
+        s.text_styles.insert(egui::TextStyle::Body, FontId::new(14.0, FontFamily::Proportional));
+        s.text_styles.insert(egui::TextStyle::Button, FontId::new(14.0, FontFamily::Proportional));
+        s.text_styles.insert(egui::TextStyle::Small, FontId::new(12.0, FontFamily::Proportional));
+        s.text_styles.insert(egui::TextStyle::Monospace, FontId::new(13.0, FontFamily::Monospace));
+        s.text_styles.insert(egui::TextStyle::Heading, FontId::new(15.0, fett()));
+    });
+}
+
+// ---------- Textbausteine ----------
+pub fn klein(t: impl Into<String>) -> RichText { RichText::new(t).size(12.0).color(p().text3) }
+pub fn gedaempft(t: impl Into<String>) -> RichText { RichText::new(t).color(p().text2) }
+pub fn fetter(t: impl Into<String>) -> RichText { RichText::new(t).family(fett()) }
+pub fn zahl_text(t: impl Into<String>, groesse: f32) -> RichText { RichText::new(t).family(mono()).size(groesse).color(p().text) }
+pub fn tafel_ziffern(t: impl Into<String>, groesse: f32) -> RichText { RichText::new(t).family(punkt()).size(groesse).color(p().warn) }
+
+// ---------- Bausteine ----------
+/// Karte mit Kopfzeile (Titel links, optional etwas rechts) und Haarlinien-Rahmen. Titel wird übersetzt.
+pub fn karte<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: impl FnOnce(&mut Ui) -> R) -> R {
+    karte_roh(ui, &t(titel), rechts, inhalt)
+}
+/// Karte mit unübersetztem Titel (für Nutzereingaben wie Projektnamen).
+pub fn karte_roh<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: impl FnOnce(&mut Ui) -> R) -> R {
+    let pal = p();
+    egui::Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(CornerRadius::same(4)).inner_margin(Margin::same(14)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(titel).family(fett()).size(15.0));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), rechts);
+        });
+        ui.add_space(6.0);
+        inhalt(ui)
+    }).inner
+}
+
+pub fn linie(ui: &mut Ui) {
+    let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().rect_filled(r, 0.0, p().border);
+}
+
+pub fn leer(ui: &mut Ui, text: &str) {
+    ui.add_space(8.0);
+    ui.label(klein(t(text)));
+    ui.add_space(8.0);
+}
+
+pub fn fehlerbox(ui: &mut Ui, text: &str) {
+    meldungsbox(ui, &t(text), p().danger);
+}
+pub fn hinweisbox(ui: &mut Ui, text: &str) {
+    meldungsbox(ui, &t(text), p().warn);
+}
+fn meldungsbox(ui: &mut Ui, text: &str, f: Color32) {
+    egui::Frame::new().fill(f.gamma_multiply(0.12)).stroke(Stroke::new(1.0, f.gamma_multiply(0.6))).corner_radius(CornerRadius::same(4)).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.label(RichText::new(text).color(p().text));
+    });
+}
+
+/// Hauptaktion: das einzige gefüllte Signal.
+pub fn primaer(ui: &mut Ui, text: &str) -> Response {
+    ui.add(egui::Button::new(RichText::new(t(text)).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::new(1.0, p().accent)))
+}
+pub fn knopf(ui: &mut Ui, text: &str) -> Response {
+    ui.add(egui::Button::new(t(text)))
+}
+pub fn knopf_klein(ui: &mut Ui, text: &str) -> Response {
+    knopf_klein_roh(ui, &t(text))
+}
+pub fn knopf_klein_roh(ui: &mut Ui, text: &str) -> Response {
+    ui.add(egui::Button::new(RichText::new(text).size(12.0)).min_size(Vec2::new(0.0, 22.0)))
+}
+/// Auswahlknopf in einer Gruppe (aktiv = Signal).
+pub fn wahl(ui: &mut Ui, aktiv: bool, text: &str) -> Response {
+    wahl_roh(ui, aktiv, &t(text))
+}
+pub fn wahl_roh(ui: &mut Ui, aktiv: bool, text: &str) -> Response {
+    if aktiv {
+        ui.add(egui::Button::new(RichText::new(text).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::new(1.0, p().accent)))
+    } else {
+        ui.add(egui::Button::new(text))
+    }
+}
+/// Auswahlknopf mit kleinem Farbpunkt links (für die Signalfarben-Wahl).
+pub fn wahl_punkt(ui: &mut Ui, aktiv: bool, farbe: Color32, text: &str) -> Response {
+    let text = t(text);
+    let pal = p();
+    let fg = if aktiv { pal.on_accent } else { pal.text };
+    let font = FontId::new(14.0, if aktiv { fett() } else { FontFamily::Proportional });
+    let galley = ui.painter().layout_no_wrap(text, font, fg);
+    let pad = ui.spacing().button_padding;
+    let breite = pad.x * 2.0 + 16.0 + galley.size().x;
+    let hoehe = ui.spacing().interact_size.y.max(galley.size().y + pad.y * 2.0);
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(breite, hoehe), Sense::click());
+    let pt = ui.painter();
+    let (bg, rand) = if aktiv {
+        (pal.accent, pal.accent)
+    } else if antwort.hovered() {
+        (pal.hover, pal.text3)
+    } else {
+        (pal.card2, pal.border2)
+    };
+    pt.rect_filled(rect, CornerRadius::same(3), bg);
+    pt.rect_stroke(rect, CornerRadius::same(3), Stroke::new(1.0, rand), StrokeKind::Inside);
+    let punkt_mitte = egui::pos2(rect.left() + pad.x + 5.0, rect.center().y);
+    pt.circle_filled(punkt_mitte, 5.0, farbe);
+    if aktiv {
+        pt.circle_stroke(punkt_mitte, 5.0, Stroke::new(1.0, pal.on_accent));
+    }
+    pt.galley(egui::pos2(rect.left() + pad.x + 16.0, rect.center().y - galley.size().y / 2.0), galley, fg);
+    antwort
+}
+
+/// Kleines Etikett mit farbigem Punkt (Status, Priorität, Art).
+pub fn abzeichen(ui: &mut Ui, text: &str, farbe: Color32) {
+    let text = t(text);
+    let galley = ui.painter().layout_no_wrap(text, FontId::new(12.0, FontFamily::Proportional), farbe);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(galley.size().x + 22.0, 20.0), Sense::hover());
+    let pt = ui.painter();
+    pt.rect_stroke(rect, CornerRadius::same(2), Stroke::new(1.0, farbe.gamma_multiply(0.5)), StrokeKind::Inside);
+    pt.circle_filled(egui::pos2(rect.left() + 9.0, rect.center().y), 3.0, farbe);
+    pt.galley(egui::pos2(rect.left() + 16.0, rect.center().y - galley.size().y / 2.0), galley, farbe);
+}
+
+pub fn wer_punkt(ui: &mut Ui, wer: &str) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(10.0, 14.0), Sense::hover());
+    ui.painter().circle_filled(rect.center(), 4.0, ki_farbe(wer));
+}
+
+/// Fortschritt als Raster aus Zellen wie die LED-Zeile einer Anzeigetafel.
+pub fn led_balken(ui: &mut Ui, anteil: f64, breite: f32, farbe: Color32) {
+    let zelle = 5.0;
+    let luecke = 2.0;
+    let n = ((breite + luecke) / (zelle + luecke)).floor().max(1.0) as usize;
+    let an = ((anteil.clamp(0.0, 100.0) / 100.0) * n as f64).round() as usize;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(breite, 10.0), Sense::hover());
+    let pt = ui.painter();
+    for i in 0..n {
+        let x = rect.left() + i as f32 * (zelle + luecke);
+        let r = Rect::from_min_size(egui::pos2(x, rect.top()), Vec2::new(zelle, 10.0));
+        pt.rect_filled(r, 0.0, if i < an { farbe } else { p().border });
+    }
+}
+
+/// Gleisschild der Navigationsleiste: Nummer in Punktmatrix, Name daneben. Aktiv = Orange.
+pub fn gleisschild(ui: &mut Ui, nr: usize, name: &str, aktiv: bool, zahl: usize) -> Response {
+    let pal = p();
+    let (fg, nr_farbe) = if aktiv { (pal.on_accent, pal.on_accent) } else { (pal.text2, pal.warn) };
+    let name_font = FontId::new(13.0, if aktiv { fett() } else { FontFamily::Proportional });
+    let name = if name.is_empty() { String::new() } else { t(name) };
+    let g_name = ui.painter().layout_no_wrap(name, name_font, fg);
+    let g_nr = ui.painter().layout_no_wrap(nr.to_string(), FontId::new(15.0, punkt()), nr_farbe);
+    let breite = 10.0 + g_nr.size().x + 8.0 + g_name.size().x + if zahl > 0 { 26.0 } else { 0.0 } + 12.0;
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(breite, 34.0), Sense::click());
+    let pt = ui.painter();
+    if aktiv {
+        pt.rect_filled(rect, CornerRadius::same(3), pal.accent);
+    } else if antwort.hovered() {
+        pt.rect_filled(rect, CornerRadius::same(3), pal.hover);
+    }
+    let mut x = rect.left() + 10.0;
+    let y = rect.center().y;
+    pt.galley(egui::pos2(x, y - g_nr.size().y / 2.0), g_nr.clone(), nr_farbe);
+    x += g_nr.size().x + 8.0;
+    pt.galley(egui::pos2(x, y - g_name.size().y / 2.0), g_name.clone(), fg);
+    if zahl > 0 {
+        let z = egui::pos2(rect.right() - 16.0, y);
+        pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
+        pt.text(z, Align2::CENTER_CENTER, zahl.min(99).to_string(), FontId::new(11.0, mono()), if aktiv { pal.accent } else { pal.on_accent });
+    }
+    antwort
+}
+
+/// Welcher Fensterknopf in der Titelleiste (Minimieren, Maximieren oder Wiederherstellen, Schließen)
+#[derive(Clone, Copy, PartialEq)]
+pub enum Fensterknopf {
+    Minimieren,
+    Maximieren { maximiert: bool },
+    Schliessen,
+}
+
+/// Fensterknopf der eigenen Titelleiste: 46 × 40 Pixel wie bei Windows, das Zeichen selbst gezeichnet (keine Schrift nötig).
+/// Beim Schließen wird der Hintergrund rot, sonst nur heller.
+pub fn fensterknopf(ui: &mut Ui, art: Fensterknopf, hoehe: f32) -> Response {
+    let pal = p();
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(46.0, hoehe), Sense::click());
+    let rot = art == Fensterknopf::Schliessen;
+    let farbe = if antwort.hovered() && rot { Color32::WHITE } else if antwort.hovered() { pal.text } else { pal.text2 };
+    let pt = ui.painter();
+    if antwort.hovered() {
+        pt.rect_filled(rect, 0.0, if rot { Color32::from_rgb(196, 43, 28) } else { pal.hover });
+    }
+    let m = rect.center();
+    let strich = Stroke::new(1.2, farbe);
+    match art {
+        Fensterknopf::Minimieren => { pt.line_segment([m + Vec2::new(-5.0, 0.5), m + Vec2::new(5.0, 0.5)], strich); }
+        Fensterknopf::Maximieren { maximiert: false } => { pt.rect_stroke(Rect::from_center_size(m, Vec2::splat(10.0)), 0.0, strich, StrokeKind::Inside); }
+        Fensterknopf::Maximieren { maximiert: true } => {
+            // zwei Kästchen hintereinander: das hintere nur als Winkel oben rechts
+            pt.rect_stroke(Rect::from_min_size(m + Vec2::new(-5.0, -2.0), Vec2::splat(8.0)), 0.0, strich, StrokeKind::Inside);
+            pt.line_segment([m + Vec2::new(-2.0, -5.0), m + Vec2::new(5.0, -5.0)], strich);
+            pt.line_segment([m + Vec2::new(5.0, -5.0), m + Vec2::new(5.0, 2.0)], strich);
+        }
+        Fensterknopf::Schliessen => {
+            pt.line_segment([m + Vec2::new(-5.0, -5.0), m + Vec2::new(5.0, 5.0)], strich);
+            pt.line_segment([m + Vec2::new(-5.0, 5.0), m + Vec2::new(5.0, -5.0)], strich);
+        }
+    }
+    antwort
+}
+
+/// Zahnrad der Einstellungen (ganz rechts in der Gleisleiste): selbst gezeichnet, ohne Nummer und Namen; orange, wenn die Seite offen ist.
+pub fn zahnrad(ui: &mut Ui, aktiv: bool) -> Response {
+    let pal = p();
+    let farbe = if aktiv { pal.on_accent } else { pal.text2 };
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(40.0, 34.0), Sense::click());
+    let pt = ui.painter();
+    if aktiv {
+        pt.rect_filled(rect, CornerRadius::same(3), pal.accent);
+    } else if antwort.hovered() {
+        pt.rect_filled(rect, CornerRadius::same(3), pal.hover);
+    }
+    let mitte = rect.center();
+    pt.circle_stroke(mitte, 5.5, Stroke::new(1.8, farbe));
+    pt.circle_filled(mitte, 1.8, farbe);
+    for i in 0..8 {
+        let (s, c) = (i as f32 * std::f32::consts::TAU / 8.0).sin_cos();
+        let richtung = Vec2::new(c, s);
+        pt.line_segment([mitte + richtung * 6.5, mitte + richtung * 9.5], Stroke::new(2.6, farbe));
+    }
+    antwort
+}
+
+/// Zelle der Zugzielzeile unten: LED-Punkt oder Symbol + Text.
+pub fn fuss_zelle(ui: &mut Ui, led: Option<Color32>, text: &str, klickbar: bool) -> Response {
+    let pal = p();
+    let farbe = if klickbar { pal.warn } else { pal.text2 };
+    let g = ui.painter().layout_no_wrap(t(text), FontId::new(12.0, FontFamily::Proportional), farbe);
+    let extra = if led.is_some() { 16.0 } else { 0.0 };
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(g.size().x + extra + 20.0, 26.0), if klickbar { Sense::click() } else { Sense::hover() });
+    let pt = ui.painter();
+    if klickbar && antwort.hovered() {
+        pt.rect_filled(rect, 0.0, pal.hover);
+    }
+    let mut x = rect.left() + 10.0;
+    if let Some(l) = led {
+        pt.circle_filled(egui::pos2(x + 3.0, rect.center().y), 3.5, l);
+        x += 14.0;
+    }
+    pt.galley(egui::pos2(x, rect.center().y - g.size().y / 2.0), g, farbe);
+    antwort
+}

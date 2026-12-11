@@ -1,0 +1,16 @@
+# systemd-User-Dienst auf dem VPS (~/.config/systemd/user/vps-claude.service)
+[Unit]
+Description=VPS-Claude: arbeitet den Eingang der Kommandozentrale ab
+After=kommandozentrale.service
+
+[Service]
+WorkingDirectory=%h/kommandozentrale
+EnvironmentFile=%h/kommandozentrale/.env
+Environment=PATH=%h/.local/opt/node22/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TZ=Europe/Berlin
+ExecStart=%h/.local/opt/node22/bin/node scripts/vps-claude.js
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target

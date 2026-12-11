@@ -1,0 +1,167 @@
+// Dateimanager: dein Google Drive über rclone (Remote „gdrive:“, einrichten mit scripts/drive-einrichten.ps1).
+// Liste, Ansehen/Herunterladen, Hochladen, Ordner anlegen, Umbenennen/Verschieben, Löschen (landet im Drive-Papierkorb).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { route } from './router.js';
+import { protokoll } from './store.js';
+
+const VPS_RCLONE = path.join(os.homedir(), '.local', 'bin', 'rclone');
+const RCLONE = process.env.KZ_RCLONE || (fs.existsSync(VPS_RCLONE) ? VPS_RCLONE : 'rclone');
+const REMOTE = process.env.KZ_DRIVE || 'gdrive:'; // in Tests ein lokaler Ordner
+const MAX_UPLOAD = 2 * 1024 ** 3;
+
+const fehler = (text, status = 400) => Object.assign(new Error(text), { status });
+
+// relativer Pfad im Drive, ohne „..“ und Steuerzeichen; nie mit „-“ am Anfang (wird an REMOTE gehängt)
+export function relPfad(p) {
+  const teile = String(p ?? '').replace(/\\/g, '/').split('/').filter((t) => t && t !== '.');
+  if (teile.some((t) => t === '..' || /[\x00-\x1f]/.test(t))) throw fehler('Ungültiger Pfad');
+  return teile.join('/');
+}
+const ziel = (rel) => (REMOTE.endsWith(':') ? REMOTE + rel : rel ? `${REMOTE}/${rel}` : REMOTE);
+
+// rclone ausführen, Ausgabe sammeln
+function rclone(args, { eingabe, zeit = 120000, prozess } = {}) {
+  return new Promise((ok, nein) => {
+    const p = spawn(RCLONE, args, { windowsHide: true });
+    prozess?.(p);
+    let aus = '', err = '';
+    p.stdout.on('data', (c) => (aus += c));
+    p.stderr.on('data', (c) => (err += c));
+    const t = setTimeout(() => p.kill(), zeit);
+    p.on('error', (e) => { clearTimeout(t); nein(fehler(e.code === 'ENOENT' ? 'rclone ist nicht installiert' : e.message, 503)); });
+    p.on('close', (code) => { clearTimeout(t); code === 0 ? ok(aus) : nein(rcloneFehler(err, code)); });
+    p.stdin.on('error', () => {}); // rclone schließt die Eingabe früh (Fehler) → EPIPE darf den Server nicht beenden
+    if (eingabe) eingabe.pipe(p.stdin); else p.stdin.end();
+  });
+}
+function rcloneFehler(err, code) {
+  if (/didn't find section in config/i.test(err)) return fehler('Google Drive ist noch nicht verbunden (scripts\\drive-einrichten.ps1 am PC starten)', 503);
+  if (/not found|doesn't exist|directory not found|object not found/i.test(err)) return fehler('Nicht gefunden', 404);
+  return fehler(`Google Drive: ${err.trim().split('\n').at(-1) || `rclone Code ${code}`}`, 502);
+}
+
+route('GET', '/api/dateien', async ({ url, json }) => {
+  const rel = relPfad(url.searchParams.get('pfad'));
+  const liste = JSON.parse(await rclone(['lsjson', ziel(rel), '--max-depth', '1']) || '[]');
+  const eintraege = liste.map((x) => ({ name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size, typ: x.MimeType || null, geaendert: x.ModTime || null }))
+    .sort((a, b) => (b.ordner - a.ordner) || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }));
+  return json(200, { pfad: rel, eintraege });
+});
+
+// Ansehen nur für harmlose Typen; alles andere (HTML, SVG, Skripte …) nur als Download, immer in einer Sandbox
+const ANSEHEN = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.heic': 'image/heic',
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
+  '.json': 'text/plain; charset=utf-8', '.csv': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8' };
+
+route('GET', '/api/dateien/laden', ({ url, res, json }) => {
+  const rel = relPfad(url.searchParams.get('pfad'));
+  if (!rel) return json(400, { fehler: 'Keine Datei angegeben' });
+  return sendeDatei(res, rel, url.searchParams.has('inline'), json);
+});
+
+// Was zu einem Pfad im Drive gehört (Ordner? Größe?). Wirft 404, wenn es ihn nicht gibt.
+export async function dateiInfo(rel) {
+  const teile = rel.split('/');
+  const name = teile.pop();
+  const liste = JSON.parse(await rclone(['lsjson', ziel(teile.join('/')), '--max-depth', '1']) || '[]');
+  const x = liste.find((e) => e.Name === name);
+  if (!x) throw fehler('Nicht gefunden', 404);
+  return { name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size };
+}
+
+// Alle Dateien in einem Ordner, auch in Unterordnern (für Freigabe-Links). Halbfertige Uploads zählen nicht.
+export async function dateiListe(rel, max = 1000) {
+  const liste = JSON.parse(await rclone(['lsjson', ziel(rel), '-R', '--files-only']) || '[]');
+  return liste.filter((x) => !x.Name.includes('.kz-upload-'))
+    .sort((a, b) => a.Path.localeCompare(b.Path, 'de', { numeric: true, sensitivity: 'base' })).slice(0, max)
+    .map((x) => ({ rel: x.Path, name: x.Name, groesse: x.Size }));
+}
+
+// Eine Datei aus dem Drive an den Browser schicken (Download oder, bei harmlosen Typen, Ansehen). `json(status, daten)` meldet Fehler.
+export function sendeDatei(res, rel, ansehen, json) {
+  const name = path.posix.basename(rel);
+  const typ = ANSEHEN[path.extname(name).toLowerCase()];
+  const inline = ansehen && typ;
+  const p = spawn(RCLONE, ['cat', ziel(rel)], { windowsHide: true });
+  let err = '';
+  p.stderr.on('data', (c) => (err += c));
+  // erst beim ersten Datenstück antworten, sonst würde ein Fehler als leere 200 enden
+  p.stdout.once('data', (erstes) => {
+    res.writeHead(200, {
+      'content-type': typ || 'application/octet-stream',
+      'content-disposition': `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name)}`,
+      'content-security-policy': 'sandbox', 'cache-control': 'private, no-store',
+    });
+    res.write(erstes);
+    p.stdout.pipe(res, { end: false }); // Ende erst, wenn rclone erfolgreich fertig ist
+  });
+  res.on('close', () => p.kill());
+  return new Promise((ok) => {
+    p.on('error', (e) => { if (!res.headersSent) json(503, { fehler: e.code === 'ENOENT' ? 'rclone ist nicht installiert' : e.message }); ok(); });
+    p.on('close', (code) => {
+      // Fehler mitten im Download: Verbindung abbrechen, damit niemand eine halbe Datei für vollständig hält
+      if (res.headersSent) { if (code === 0) res.end(); else res.destroy(); return ok(); }
+      if (code === 0) { res.writeHead(200, { 'content-type': typ || 'application/octet-stream', 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name)}`, 'content-security-policy': 'sandbox' }); res.end(); } // leere Datei
+      else { const e = rcloneFehler(err, code); json(e.status, { fehler: e.message }); }
+      ok();
+    });
+  });
+}
+
+// Rohdaten im Body: POST /api/dateien/hochladen?pfad=<ordner>&name=<datei>
+route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
+  const ordner = relPfad(url.searchParams.get('pfad'));
+  const name = relPfad(url.searchParams.get('name'));
+  if (!name || name.includes('/')) return json(400, { fehler: 'Ungültiger Dateiname' });
+  const rel = ordner ? `${ordner}/${name}` : name;
+  if (Number(req.headers['content-length']) > MAX_UPLOAD) return json(413, { fehler: 'Datei zu groß (höchstens 2 GB)' });
+  // zu groß oder Verbindung weg: rclone hart beenden, sonst speichert es den halben Teil
+  let n = 0, kind, abgebrochen = false;
+  const abbrechen = () => { abgebrochen = true; kind?.kill('SIGKILL'); };
+  req.on('data', (c) => { if ((n += c.length) > MAX_UPLOAD) { abbrechen(); req.destroy(); } });
+  req.on('aborted', abbrechen);
+  // erst unter Zwischennamen, dann umbenennen: ein Abbruch zerstört nie eine vorhandene Datei gleichen Namens
+  const tmp = `${rel}.kz-upload-${process.pid}-${Date.now()}`;
+  try { await rclone(['rcat', ziel(tmp)], { eingabe: req, zeit: 60 * 60 * 1000, prozess: (p) => (kind = p) }); } catch (e) { if (!abgebrochen) { await rclone(['deletefile', ziel(tmp)]).catch(() => {}); throw e; } }
+  if (abgebrochen) {
+    await rclone(['deletefile', ziel(tmp)]).catch(() => {});
+    return json(413, { fehler: 'Hochladen abgebrochen (zu groß oder Verbindung weg)' });
+  }
+  await rclone(['moveto', ziel(tmp), ziel(rel)]);
+  protokoll({ wer: 'ich', text: `Datei hochgeladen: ${rel}`, art: 'system' });
+  return json(200, { ok: true, pfad: rel, groesse: n });
+});
+
+route('POST', '/api/dateien/ordner', async ({ body, json }) => {
+  const rel = relPfad((await body()).pfad);
+  if (!rel) return json(400, { fehler: 'Name fehlt' });
+  await rclone(['mkdir', ziel(rel)]);
+  return json(200, { ok: true, pfad: rel });
+});
+
+route('POST', '/api/dateien/umbenennen', async ({ body, json }) => {
+  const b = await body();
+  const von = relPfad(b.von), nach = relPfad(b.nach);
+  if (!von || !nach) return json(400, { fehler: 'Pfad fehlt' });
+  if (von === nach) return json(200, { ok: true });
+  // nichts überschreiben
+  // nur „nicht gefunden“ heißt frei; jeder andere Fehler bricht ab. --immutable: vorhandene Dateien nie überschreiben
+  const da = await rclone(['lsjson', ziel(nach), '--max-depth', '0']).then((t) => JSON.parse(t || '[]').length > 0, (e) => { if (e.status === 404) return false; throw e; });
+  if (da) return json(409, { fehler: 'Das Ziel gibt es schon' });
+  await rclone(['moveto', '--immutable', ziel(von), ziel(nach)]);
+  protokoll({ wer: 'ich', text: `Datei umbenannt: ${von} → ${nach}`, art: 'system' });
+  return json(200, { ok: true, pfad: nach });
+});
+
+// Löschen: bei Google Drive landet es im Papierkorb (rclone-Standard), lässt sich also wiederholen
+route('POST', '/api/dateien/loeschen', async ({ body, json }) => {
+  const b = await body();
+  const rel = relPfad(b.pfad);
+  if (!rel) return json(400, { fehler: 'Das ganze Drive löschen geht nicht' });
+  await rclone([b.ordner ? 'purge' : 'deletefile', ziel(rel)]);
+  protokoll({ wer: 'ich', text: `${b.ordner ? 'Ordner' : 'Datei'} gelöscht (Papierkorb): ${rel}`, art: 'system' });
+  return json(200, { ok: true });
+});
