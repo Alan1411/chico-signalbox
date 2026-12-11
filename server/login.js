@@ -207,7 +207,7 @@ route('POST', '/api/logout', async ({ req, res, json }) => {
 });
 
 route('GET', '/api/zugang', async ({ req, json }) => {
-  if (!OEFFENTLICH) return json(200, { lokal: true, sitzungen: [] });
+  if (!LOGIN) return json(200, { lokal: true, sitzungen: [] }); // lokal mit Login gibt es Zugang und API-Schlüssel auch
   if (braucheEntsperrt(req, json)) return; // Zugang verwalten (Schlüssel, Geräte) nur entsperrt
   return json(200, { lokal: false, ich: req.sitzung?.id, sitzungen: zugangLesen().sitzungen.map(oeffentlich) });
 });
