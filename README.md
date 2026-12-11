@@ -66,12 +66,13 @@ Deine persönlichen Werte (Name, Domain, Pfade, Programme, Module) stehen in `co
 
 ## Windows-PC mit dem Server verbinden
 
-Die PC-Brücke (`start.bat`) liefert Token-Zahlen und Zwischenablage und öffnet auf Wunsch Ordner und Programme am PC. Sie braucht eine `.env` im Ordner (nicht in Git):
+Die PC-Brücke liefert Token-Zahlen und Zwischenablage und öffnet auf Wunsch Ordner und Programme am PC. Einrichten (fragt Adresse und API-Schlüssel, prüft beides, schreibt die `.env`, richtet auf Wunsch Autostart ein und startet die Brücke):
 
 ```
-KZ_SERVER=https://kz.example.com
-KZ_SCHLUESSEL=<API-Schlüssel aus setup.js oder Einstellungen → Zugang>
+node scripts/bruecke-einrichten.js
 ```
+
+Den Schlüssel legst du im Browser unter Einstellungen → Zugang an. Später starten mit `start.bat`, beenden mit `stop.bat`. Läuft auf dem PC schon etwas auf Port 4321, schlägt das Skript einen anderen vor (`KZ_PORT` in der `.env`).
 
 ## Windows-App
 
