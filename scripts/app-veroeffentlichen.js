@@ -97,7 +97,7 @@ if (lokal) {
 }
 if (ohneUpload) { console.log('Ohne Upload fertig.'); process.exit(0); }
 if (GITHUB) {
-  lauf('gh', ['release', 'create', `v${version}`, path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
+  lauf('gh', ['release', 'create', `v${version}`, '--repo', 'Alan1411/Kommandozentrale', path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
   process.exit(0);
 }
 if (!ZIEL) { console.error('Kein Server: config.json → vps (benutzer@server) oder KZ_VPS setzen.'); process.exit(1); }
