@@ -13,7 +13,7 @@ use std::process::Stdio;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const REPO: &str = "https://github.com/Alan1411/Kommandozentrale";
+const REPO: &str = "https://github.com/Alan1411/chico-signalbox";
 
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum Schritt {

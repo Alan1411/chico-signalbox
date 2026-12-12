@@ -16,7 +16,7 @@ fn main() {
     // Eigener Build: Updates vom eigenen Server. Öffentlicher Build (auch mit KZ_OEFFENTLICH=1): Updates aus den GitHub-Releases.
     let eigen = std::env::var_os("KZ_OEFFENTLICH").is_none() && std::path::Path::new(lokal).exists();
     let quelle = if eigen { lokal } else { "update-schluessel.txt" };
-    println!("cargo:rustc-env=KZ_UPDATE_QUELLE={}", if eigen { "" } else { "https://github.com/Alan1411/Kommandozentrale/releases/latest/download" });
+    println!("cargo:rustc-env=KZ_UPDATE_QUELLE={}", if eigen { "" } else { "https://github.com/Alan1411/chico-signalbox/releases/latest/download" });
     println!("cargo:rerun-if-env-changed=KZ_OEFFENTLICH");
     bruecken_paket();
     let ziel = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("update-schluessel.txt");

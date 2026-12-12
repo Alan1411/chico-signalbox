@@ -14,7 +14,7 @@ Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone https://github.com/Alan1411/Kommandozentrale chico-signalbox
+git clone https://github.com/Alan1411/chico-signalbox
 cd chico-signalbox
 node setup.js
 ```
