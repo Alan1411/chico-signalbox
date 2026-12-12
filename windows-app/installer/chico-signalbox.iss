@@ -30,10 +30,12 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
+; Englisch vorausgewählt, Deutsch und Polnisch zur Wahl
+LanguageDetectionMethod=none
 
 [Languages]
-Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
 
 [Tasks]

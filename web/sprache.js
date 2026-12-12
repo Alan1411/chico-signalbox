@@ -3,7 +3,7 @@
 // Neuer Text in der Oberfläche = ein Eintrag in sprachen.json: "Deutsch": ["English", "Polski"], veränderliche Teile als {}.
 export const SPRACHEN = [['de', 'Deutsch'], ['en', 'English'], ['pl', 'Polski']];
 const gemerkt = localStorage.getItem('kz-sprache');
-export const SPRACHE = gemerkt === 'en' || gemerkt === 'pl' ? gemerkt : 'de';
+export const SPRACHE = gemerkt === 'de' || gemerkt === 'pl' ? gemerkt : 'en';
 export const LOCALE = { de: 'de-DE', en: 'en-GB', pl: 'pl-PL' }[SPRACHE];
 
 const i = SPRACHE === 'pl' ? 1 : 0;

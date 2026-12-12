@@ -141,7 +141,7 @@ function Darstellung({ e }) {
     if (hintergrund === 'bild') designAnwenden(e); else speichern({ hintergrund: 'bild' });
   };
   return html`<${Abschnitt} titel="Darstellung" geaendert=${geaendert} onSpeichern=${() => speichern({ farben: f }, 'Farben gespeichert')}>
-    <div data-roh>${wahl('🌐', SPRACHEN, e.sprache || 'de', (sprache) => ({ sprache }))}</div>
+    <div data-roh>${wahl('🌐', SPRACHEN, e.sprache || 'en', (sprache) => ({ sprache }))}</div>
     ${wahl('Farbschema', SCHEMEN, e.theme || 'dunkel', (theme) => ({ theme }))}
     ${wahl('Schriftart', SCHRIFTEN, e.schrift || 'tafel', (schrift) => ({ schrift }))}
     ${wahl('Signalfarbe', AKZENTE, e.akzent || 'orange', (akzent) => ({ akzent }))}

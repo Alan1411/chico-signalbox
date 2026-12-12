@@ -1,12 +1,12 @@
 # Chico Signalbox
 
-Eine Web-App für Projekte, Aufgaben und einen Eingang, in den du schreibst, was deine KI (Claude Code, Codex, Antigravity) machen soll. Dazu Token-Verbrauch, Statistiken, Fristen, Zwischenablage und auf Wunsch mehr. Alle Daten liegen als lesbares JSON auf deinem eigenen Rechner oder Server. Kein Tracking.
+A web app for projects, tasks and an inbox where you write what your AI (Claude Code, Codex, Antigravity) should do. Plus token usage, statistics, deadlines, clipboard history and more if you want it. All data is stored as readable JSON on your own computer or server. No tracking.
 
-*English: a self-hosted dashboard for projects, tasks and an inbox for your AI agents. Run `node setup.js --sprache en`, then finish the setup (name, password, 2FA, modules) in your browser. The web and Windows apps are available in German, English and Polish.*
+The web app, the Windows app and the setup are available in English (default), German and Polish.
 
-## Installieren
+## Install
 
-Von Chico. Läuft auf Linux (Ubuntu), Windows und macOS. Du brauchst [Node.js](https://nodejs.org) ab 22.5 und Git. Es gibt keine npm-Pakete.
+By Chico. Runs on Linux (Ubuntu), Windows and macOS. You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm packages.
 
 Ubuntu:
 
@@ -19,94 +19,94 @@ cd chico-signalbox
 node setup.js
 ```
 
-Das Skript kümmert sich nur um das Technische (Port, bei einer Domain auch Dienst, HTTPS und Firewall) und fragt vor jeder Installation. Es zeigt dir am Ende einen Link zur **Ersteinrichtung**. Dort legst du im Browser Name, Passwort, 2FA (QR-Code) und Module fest. Das kannst du jederzeit noch einmal ausführen, deine Daten bleiben.
+The script only handles the technical part (port, and with a domain also the service, HTTPS and firewall) and asks before installing anything. At the end it shows a link to the **first-time setup**. There you set your name, password, 2FA (QR code) and modules in the browser. You can run the script again at any time, your data stays.
 
-### Lokal (nur dein Rechner)
+### Local (your computer only)
 
 ```
 node setup.js --modus lokal
 npm start
 ```
 
-Dann den Link aus dem Terminal öffnen (`http://localhost:4321/einrichtung.html`). 2FA ist freiwillig, Server-Module sind ausgeblendet.
+Then open the link from the terminal (`http://localhost:4321/einrichtung.html`). 2FA is optional, server modules are hidden.
 
-### Mit eigener Domain (Linux-Server)
+### With your own domain (Linux server)
 
-Vorher beim Domain-Anbieter einen A-Eintrag auf den Server setzen. Dann auf dem Server:
+First point an A record at your server. Then on the server:
 
 ```
 node setup.js --modus domain
 ```
 
-Das Skript fragt nach Domain und E-Mail, prüft das DNS und richtet auf Wunsch Caddy (HTTPS), die Firewall (ufw, SSH-Port bleibt offen) und einen systemd-Dienst ein. Am Ende zeigt es `https://deine-domain/einrichtung.html?code=…`. Der Code gilt einmal und schützt davor, dass jemand anderes den Server als Erster einrichtet. Mit Domain ist 2FA Pflicht. Der Server selbst hört nur auf `127.0.0.1`, von außen brauchst du die Ports 22, 80 und 443.
+The script asks for domain and e-mail, checks DNS and, if you want, sets up Caddy (HTTPS), the firewall (ufw, the SSH port stays open) and a systemd service. At the end it shows `https://your-domain/einrichtung.html?code=…`. The code works once and keeps anyone else from setting up your server first. With a domain, 2FA is mandatory. The server itself only listens on `127.0.0.1`; from outside you need ports 22, 80 and 443.
 
-### Windows-App
+### Windows app
 
-Beim ersten Start fragt die App, wie du die Chico Signalbox benutzen willst:
+On first start the app asks how you want to use Chico Signalbox:
 
-- **Lokal, auf diesem PC:** Die App installiert den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, fehlt Node.js, lädt sie es), startet ihn und öffnet die Ersteinrichtung im Browser. Du brauchst dafür weder Git noch Terminal.
-- **Lokal, auf einem anderen Rechner:** Anleitung in der App.
-- **Mit eigener Domain:** Anleitung in der App.
+- **Local, on this PC:** the app installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing), starts it and opens the first-time setup in your browser. No Git or terminal needed.
+- **Local, on another computer:** instructions in the app.
+- **With your own domain:** instructions in the app.
 
-Hast du schon einen Server, gib seine Adresse ein und melde dich mit dem Passwort an.
+If you already have a server, enter its address and sign in with your password. On a PC without a bridge the app then sets one up by itself, with autostart.
 
-Setup-Datei bauen (mit [Inno Setup 6](https://jrsoftware.org/isinfo.php)): erst `cargo build --release` in `windows-app`, dann `powershell -ExecutionPolicy Bypass -File windows-app\installer\bauen.ps1`.
+Build the setup file (with [Inno Setup 6](https://jrsoftware.org/isinfo.php)): first `cargo build --release` in `windows-app`, then `powershell -ExecutionPolicy Bypass -File windows-app\installer\bauen.ps1`.
 
-## Terminal, Remote-Desktop und Handy-Meldungen
+## Updating and removing
 
-Unter **Einstellungen → Sicherheit** (Web und Windows-App). Terminal und Remote-Desktop sind bei einer neuen Installation aus und gehen nur mit eigener Domain auf einem Linux-Server. Einschalten auf eigenes Risiko. Zum Einrichten: in der Windows-App **Einstellungen → Remote-Desktop einrichten**. „Mein PC“ richtet die App selbst ein (Windows Pro) und zeigt dir einen Befehl für den Server; den Server-Desktop installiert `sudo bash scripts/vps-rdp-einrichten.sh --desktop`. Für Meldungen aufs Handy trägst du dort eine [ntfy](https://ntfy.sh)-Adresse ein und abonnierst denselben Kanal in der ntfy-App.
+- **Commands on the server:** `signalbox help | info | health | update | restart | stop | logs | uninstall`.
+- **Update:** on the server run `signalbox update`. It fetches the new version including the Windows app and restarts; the app then tells you about the update. Without your own Linux server the app gets updates from the GitHub releases.
+- **Remove:** on the server `signalbox uninstall` (asks first, also deletes the data). On Windows use "Apps"; the uninstaller stops everything and asks whether the data should go too.
 
-## Module
+Publishing: `node scripts/app-veroeffentlichen.js github "What's new"`. If you distribute your own builds, create your own signing key with `node scripts/app-veroeffentlichen.js schluessel`.
 
-Immer dabei: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest du in der Ersteinrichtung oder in `config.json` unter `module` ein oder aus. Danach den Server neu starten.
+## Terminal, remote desktop and phone notifications
 
-| Modul | Was es macht | Braucht |
+Under **Settings → Security** (web and Windows app). Terminal and remote desktop are off in a new installation and only work with your own domain on a Linux server. Turn them on at your own risk. To set up: in the Windows app **Settings → Set up remote desktop**. The app sets up "My PC" itself (Windows Pro) and shows you a command for the server; `sudo bash scripts/vps-rdp-einrichten.sh --desktop` installs the server desktop. For notifications on your phone, enter an [ntfy](https://ntfy.sh) address there and subscribe to the same channel in the ntfy app.
+
+## Modules
+
+Always on: overview, projects, inbox, settings. Turn everything else on or off in the first-time setup or in `config.json` under `module`, then restart the server.
+
+| Module | What it does | Needs |
 |---|---|---|
-| `laeufe`, `tokens`, `statistik` | KI-Läufe, Token-Verbrauch, Statistiken | |
-| `bewerbungen`, `fristen` | Bewerbungen, Fristen und Abos | |
-| `zwischenablage` | Zwischenablage und Ablage | Windows für den Wächter |
-| `anmeldedaten` | verschlüsselte Passwortliste | |
-| `chats` | Claude auf dem PC fragen. **Claude arbeitet dabei ohne Rückfragen.** | Claude Code |
-| `dateien` | Google Drive, Freigabe-Links | Server, rclone |
-| `rdp`, `terminal` | Remote-Desktop, Server-Terminal | Server, guacd, python3 |
-| `waechter`, `besucher` | Angriffserkennung, Besucherzahlen | Server |
-| `briefing` | Morgen-Meldung aufs Handy | Server |
-| `praktikumCheck` | liest Antworten auf Bewerbungen aus Gmail (standardmäßig aus) | Server, App-Passwort |
-| `driveSicherung` | tägliche Sicherung deiner Projekte (standardmäßig aus) | Windows |
+| `laeufe`, `tokens`, `statistik` | AI runs, token usage, statistics | |
+| `bewerbungen`, `fristen` | job applications, deadlines and subscriptions | |
+| `zwischenablage` | clipboard history and snippets | Windows for the watcher |
+| `anmeldedaten` | encrypted password list | |
+| `chats` | ask Claude on your PC. **Claude works without asking for confirmation.** | Claude Code |
+| `dateien` | Google Drive, share links | server, rclone |
+| `rdp`, `terminal` | remote desktop, server terminal | server, guacd, python3 |
+| `waechter`, `besucher` | attack detection, visitor counts | server |
+| `briefing` | morning message to your phone | server |
+| `praktikumCheck` | reads replies to applications from Gmail (off by default) | server, app password |
+| `driveSicherung` | daily backup of your projects (off by default) | Windows |
 
-Chats, Terminal und Remote-Desktop bleiben zusätzlich gesperrt, bis du sie unter Einstellungen → Sicherheit einschaltest.
+Chats, terminal and remote desktop additionally stay locked until you turn them on under Settings → Security.
 
 ## config.json
 
-Deine persönlichen Werte (Name, Domain, Pfade, Programme, Module) stehen in `config.json`. Die Datei ist nicht in Git. Ein Beispiel liegt in [config.example.json](config.example.json). Eigene Terminal-Befehle kommen als Liste unter `terminalBefehle` und ersetzen dann die Standardliste.
+Your personal values (name, domain, paths, programs, modules) live in `config.json`. The file is not in Git. There is an example in [config.example.json](config.example.json). Your own terminal commands go into a list under `terminalBefehle` and replace the default list.
 
-## Windows-PC mit dem Server verbinden
+## Connecting a Windows PC by hand
 
-Am einfachsten: Windows-App starten, anmelden, „Schlüssel erzeugen“ und „Jetzt einrichten“. Die App bringt die Brücke mit und holt Node.js, falls es fehlt. Ohne die App geht es per Skript:
-
-Die PC-Brücke liefert Token-Zahlen und Zwischenablage und öffnet auf Wunsch Ordner und Programme am PC. Einrichten (fragt Adresse und API-Schlüssel, prüft beides, schreibt die `.env`, richtet auf Wunsch Autostart ein und startet die Brücke):
+The PC bridge sends token counts and the clipboard and, if you want, opens folders and programs on your PC. The Windows app sets it up by itself. Without the app, use the script (asks for address and API key, checks both, writes `.env`, sets up autostart if you want and starts the bridge):
 
 ```
 node scripts/bruecke-einrichten.js
 ```
 
-Den Schlüssel legst du im Browser unter Einstellungen → Zugang an. Später starten mit `start.bat`, beenden mit `stop.bat`. Läuft auf dem PC schon etwas auf Port 4321, schlägt das Skript einen anderen vor (`KZ_PORT` in der `.env`).
+Create the key in the browser under Settings → Access. Start later with `start.bat`, stop with `stop.bat`. If something already uses port 4321 on the PC, the script suggests another one (`KZ_PORT` in `.env`).
 
-## Windows-App
-
-Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Entfernen: auf dem Server `signalbox uninstall` (fragt nach, löscht auch die Daten); unter Windows über „Apps“, der Deinstaller fragt, ob die Daten mit weg sollen.
-
-Updates: auf dem Server `signalbox update` (holt den neuen Stand samt Windows-App und startet neu), die App meldet sich dann selbst. Ohne eigenen Linux-Server holt die App sie aus den GitHub-Releases. Veröffentlichen: `node scripts/app-veroeffentlichen.js github "Was ist neu"`. Wer eigene Builds verteilt, erzeugt mit `node scripts/app-veroeffentlichen.js schluessel` einen eigenen Signaturschlüssel.
-
-## Entwickeln
+## Development
 
 ```
 npm start
 npm test
 ```
 
-Aufbau, Datenformate und Regeln für KI-Agenten stehen in [CLAUDE.md](CLAUDE.md).
+Structure, data formats and rules for AI agents are in [CLAUDE.md](CLAUDE.md) (German).
 
-## Lizenz
+## License
 
-[MIT](LICENSE), © 2026 Chico. Die Bibliotheken und Schriften unter `vendor/` und `windows-app/assets/` haben ihre eigenen Lizenzen ([vendor/lizenzen](vendor/lizenzen), dazu `vendor/*.LICENSE.txt`).
+[MIT](LICENSE), © 2026 Chico. The libraries and fonts under `vendor/` and `windows-app/assets/` have their own licenses ([vendor/lizenzen](vendor/lizenzen), plus `vendor/*.LICENSE.txt`).

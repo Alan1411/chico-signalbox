@@ -97,7 +97,7 @@ function App() {
     if (!s.einstellungen) return;
     designAnwenden(s.einstellungen);
     // andere Sprache: einmal neu laden, dann ist alles übersetzt
-    const sprache = s.einstellungen.sprache || 'de';
+    const sprache = s.einstellungen.sprache || 'en';
     if (sprache !== SPRACHE) { localStorage.setItem('kz-sprache', sprache); location.reload(); }
     for (const [k, v] of Object.entries(s.einstellungen?.farben || {})) if (v) document.documentElement.style.setProperty(`--ki-${k}`, v);
   }, [s.einstellungen]);

@@ -67,7 +67,7 @@ async function ausfuehrenWennJa(text, befehl) {
 
 // ---------- Ablauf ----------
 const alt = { ...KONFIG };
-EN = (arg('sprache') || alt.sprache || (await frage('Sprache / Language (de/en)', 'de'))).toLowerCase().startsWith('en');
+EN = (arg('sprache') || alt.sprache || (await frage('Language / Sprache (en/de)', 'en'))).toLowerCase().startsWith('en');
 sag('\nChico Signalbox einrichten\n', '\nSet up Chico Signalbox\n');
 console.log(`  ✓ Node.js ${process.versions.node}`);
 pruefe([['git', T('für Updates und Projekt-Infos', 'for updates and project info'), 'https://git-scm.com']]);
@@ -190,7 +190,7 @@ async function firewall() {
 let laeuft = false;
 if (process.platform === 'linux') {
   (await import('./scripts/signalbox.js')).befehlAnlegen();
-  sag('\n✓ Später aktualisieren: signalbox update  (nach dem nächsten Anmelden überall)', '\n✓ Update later with: signalbox update  (works anywhere after your next login)');
+  sag('\n✓ Befehl „signalbox“ angelegt (signalbox help), nach dem nächsten Anmelden überall', '\n✓ Command "signalbox" created (signalbox help), works anywhere after your next login');
 }
 if (!domainModus) {
   if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
@@ -223,8 +223,8 @@ if (!domainModus) {
   sag('Module wie Dateien (Google Drive), Praktikum-Check und Sicherung: siehe README.', 'Modules like files (Google Drive), internship check and backup: see the README.');
   zumSchluss();
   // ohne Dienst startet nichts von selbst: sonst zeigt Caddy nur „502“
-  if (!laeuft && process.platform === 'linux') sag(`\n! Der Server läuft noch nicht. Vor dem Öffnen des Links starten:\n\n  cd ${ROOT}\n  nohup npm start > server.log 2>&1 &`,
-    `\n! The server is not running yet. Start it before opening the link:\n\n  cd ${ROOT}\n  nohup npm start > server.log 2>&1 &`);
+  if (!laeuft && process.platform === 'linux') sag(`\n! Der Server läuft noch nicht. Vor dem Öffnen des Links starten:\n\n  node ${ROOT}/scripts/signalbox.js restart`,
+    `\n! The server is not running yet. Start it before opening the link:\n\n  node ${ROOT}/scripts/signalbox.js restart`);
 }
 rl.close();
 process.exit(0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `signalbox update`: neuen Stand von GitHub holen (samt Windows-App, siehe server/app-update.js) und den Server neu starten.
+// Der Befehl `signalbox` auf dem Server: help, info, health, update, restart, stop, logs, uninstall.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { KONFIG } from '../server/konfig.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIENST = 'chico-signalbox';
-const T = (de, en) => (KONFIG.sprache === 'en' ? en : de);
+const T = (de, en) => (KONFIG.sprache === 'de' ? de : en);
 
 // Damit man überall `signalbox update` tippen kann
 export function befehlAnlegen(heim = os.homedir()) {
@@ -81,6 +81,80 @@ async function neuStarten() {
   throw new Error(T('Der Server startet nicht:\n', 'The server does not start:\n') + fs.readFileSync(log, 'utf8').slice(-1500));
 }
 
+const port = () => Number(process.env.KZ_PORT || KONFIG.port || 4321);
+const adresse = () => (KONFIG.modus === 'domain' && KONFIG.domain ? `https://${KONFIG.domain}` : `http://localhost:${port()}`);
+const git = (...args) => spawnSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', timeout: 20000 });
+const antwortet = async (url) => { try { await fetch(url, { signal: AbortSignal.timeout(5000), redirect: 'manual' }); return true; } catch { return false; } };
+
+export function hilfe() {
+  return [
+    ['help', T('diese Übersicht', 'this overview')],
+    ['info', T('Version, Adresse, Ordner', 'version, address, folder')],
+    ['health', T('prüft, ob alles läuft', 'checks that everything works')],
+    ['update', T('neuen Stand holen und neu starten', 'get the latest version and restart')],
+    ['restart', T('Server (neu) starten', 'start or restart the server')],
+    ['stop', T('Server beenden', 'stop the server')],
+    ['logs', T('die letzten Meldungen des Servers', 'latest server messages')],
+    ['uninstall', T('alles löschen, auch die Daten', 'delete everything, including data')],
+  ].map(([b, text]) => `  signalbox ${b.padEnd(10)} ${text}`).join('\n');
+}
+
+export function info() {
+  const paket = fs.readFileSync(path.join(ROOT, 'windows-app', 'Cargo.toml'), 'utf8');
+  return [
+    ['Version', `${/^version = "(.+)"/m.exec(paket)?.[1] || '?'} (${git('log', '-1', '--format=%h, %cs').stdout?.trim() || T('ohne git', 'no git')})`],
+    [T('Adresse', 'Address'), adresse()],
+    ['Port', port()],
+    [T('Ordner', 'Folder'), ROOT],
+    [T('Daten', 'Data'), process.env.KZ_DATA || path.join(ROOT, 'data')],
+    [T('Start', 'Started by'), dienst('is-active') ? `systemd (${DIENST})` : serverProzesse().length ? T('von Hand', 'hand') : T('läuft nicht', 'not running')],
+    ['Node.js', process.versions.node],
+  ].map(([k, v]) => `  ${String(k).padEnd(12)} ${v}`).join('\n');
+}
+
+// Jede Zeile: [ok | warnung | fehler, Text]
+export async function pruefungen() {
+  const [haupt, neben] = process.versions.node.split('.').map(Number);
+  const daten = process.env.KZ_DATA || path.join(ROOT, 'data');
+  const liste = [[haupt * 100 + neben >= 2205 ? 'ok' : 'fehler', `Node.js ${process.versions.node}`]];
+  const laeuft = await antwortet(`http://127.0.0.1:${port()}/login.html`);
+  liste.push([laeuft ? 'ok' : 'fehler', laeuft ? T(`Server antwortet auf Port ${port()}`, `Server answers on port ${port()}`) : T(`Server antwortet nicht auf Port ${port()}: signalbox restart`, `Server does not answer on port ${port()}: signalbox restart`)]);
+  if (KONFIG.modus === 'domain' && KONFIG.domain) {
+    const da = await antwortet(`${adresse()}/login.html`);
+    liste.push([da ? 'ok' : 'fehler', da ? T(`${adresse()} ist erreichbar`, `${adresse()} is reachable`) : T(`${adresse()} ist nicht erreichbar (DNS, Caddy, Firewall)`, `${adresse()} is not reachable (DNS, Caddy, firewall)`)]);
+  }
+  try { fs.accessSync(daten, fs.constants.W_OK); liste.push(['ok', T('Datenordner beschreibbar', 'Data folder is writable')]); }
+  catch { liste.push(['warnung', T('Datenordner fehlt noch oder ist nicht beschreibbar', 'Data folder is missing or not writable')]); }
+  if (process.platform === 'linux' && !dienst('is-enabled')) liste.push(['warnung', T('Startet nach einem Neustart des Servers nicht von selbst', 'Will not start by itself after the server reboots')]);
+  const zurueck = git('fetch', '-q').status === 0 ? Number(git('rev-list', '--count', 'HEAD..@{u}').stdout) : NaN;
+  if (Number.isNaN(zurueck)) liste.push(['warnung', T('Konnte nicht nach Updates sehen', 'Could not check for updates')]);
+  else liste.push(zurueck ? ['warnung', T(`${zurueck} Änderungen verfügbar: signalbox update`, `${zurueck} changes available: signalbox update`)] : ['ok', T('Aktuell', 'Up to date')]);
+  return liste;
+}
+
+async function health() {
+  const liste = await pruefungen();
+  for (const [art, text] of liste) console.log(`  ${{ ok: '✓', warnung: '!', fehler: '✗' }[art]} ${text}`);
+  if (liste.some(([art]) => art === 'fehler')) process.exitCode = 1;
+}
+
+function stop() {
+  if (dienst('is-active')) dienst('stop');
+  for (const pid of serverProzesse()) try { process.kill(pid); } catch { /* schon weg */ }
+  console.log(T('✓ Server beendet.', '✓ Server stopped.'));
+}
+
+async function restart() {
+  await neuStarten();
+  console.log(T('✓ Server läuft.', '✓ Server is running.'));
+}
+
+function logs() {
+  if (dienst('is-active')) return spawnSync('journalctl', ['--user', '-u', DIENST, '-n', '50', '--no-pager'], { stdio: 'inherit' });
+  try { console.log(fs.readFileSync(path.join(ROOT, 'server.log'), 'utf8').split('\n').slice(-50).join('\n')); }
+  catch { console.log(T('Noch keine Meldungen (server.log fehlt).', 'No messages yet (server.log is missing).')); }
+}
+
 async function update() {
   console.log(T('Hole den neuen Stand …', 'Fetching the latest version …'));
   if (spawnSync('git', ['-C', ROOT, 'pull', '--ff-only'], { stdio: 'inherit' }).status !== 0) throw new Error(T('git pull ging nicht, es wurde nichts geändert.', 'git pull failed, nothing was changed.'));
@@ -91,7 +165,8 @@ async function update() {
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
-  const was = { update, uninstall }[process.argv[2]];
-  if (!was) { console.log('signalbox update | uninstall'); process.exit(process.argv[2] ? 1 : 0); }
-  await was().catch((e) => { console.error(`✗ ${e.message}`); process.exit(1); });
+  const befehl = (process.argv[2] || 'help').replace(/^-+/, '');
+  const was = { help: () => console.log(hilfe()), info: () => console.log(info()), health, update, restart, stop, logs, uninstall }[befehl];
+  if (!was) { console.log(hilfe()); process.exit(1); }
+  try { await was(); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 }

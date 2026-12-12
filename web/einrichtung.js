@@ -1,5 +1,6 @@
 // Ersteinrichtung: Name, Passwort, Module, 2FA. Der Server nimmt das nur an, solange es noch kein Passwort gibt.
-const EN = !navigator.language.startsWith('de');
+const status = await fetch('/api/einrichtung/status').then((r) => r.json()).catch(() => ({}));
+const EN = status.sprache !== 'de'; // Englisch ist der Standard
 const TXT = {
   titel: ['Einrichtung', 'Setup'],
   intro: ['Willkommen! Lege hier dein Passwort fest und wähle, was du brauchst. Alles lässt sich später in den Einstellungen ändern.', 'Welcome! Set your password and pick what you need. You can change everything later in Settings.'],
@@ -28,6 +29,7 @@ const TXT = {
 };
 const t = (k) => TXT[k][EN ? 1 : 0];
 document.documentElement.lang = EN ? 'en' : 'de';
+if (EN) document.title = 'Setup · Chico Signalbox';
 const $ = (id) => document.getElementById(id);
 document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
 $('titel').textContent = t('titel');
@@ -35,7 +37,6 @@ $('intro').textContent = t('intro');
 const code = new URLSearchParams(location.search).get('code') || '';
 let geheimnis = '';
 
-const status = await fetch('/api/einrichtung/status').then((r) => r.json()).catch(() => ({}));
 if (!status.noetig) location.replace('/login.html');
 if (status.domain) { $('l-code').hidden = false; $('code').value = code; $('code').required = true; $('zf-wahl').hidden = true; $('zf-an').checked = true; }
 for (const m of status.module || []) {

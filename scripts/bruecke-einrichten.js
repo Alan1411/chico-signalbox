@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENV = path.join(ROOT, '.env');
 const sprache = process.argv.includes('--sprache') ? process.argv[process.argv.indexOf('--sprache') + 1] : '';
-const EN = sprache === 'en';
+const EN = sprache !== 'de';
 const AUTO = process.argv.includes('--auto');
 const T = (de, en) => (EN ? en : de);
 

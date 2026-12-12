@@ -83,7 +83,7 @@ pub struct Design {
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "de".into(), schrift: "tafel".into() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into() }
     }
 }
 
@@ -92,7 +92,7 @@ impl Design {
         if !matches!(self.theme.as_str(), "dunkel" | "schwarz" | "hell" | "weiss") { self.theme = "dunkel".into(); }
         if !matches!(self.akzent.as_str(), "orange" | "blau" | "gruen" | "violett" | "pink") { self.akzent = "orange".into(); }
         self.durchsicht = self.durchsicht.min(70);
-        if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "de".into(); }
+        if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "en".into(); }
         if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
         self
     }

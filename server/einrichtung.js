@@ -34,7 +34,7 @@ let fehlversuche = 0;
 // Module, die die Einrichtung anbietet: ohne die, die zusätzliche Dateien/Zugänge brauchen (Praktikum-Check, Sicherung)
 const wahl = () => Object.entries(MODULE).filter(([, m]) => !m.aus && (OEFFENTLICH || !m.server)).map(([id, m]) => ({ id, name: m.name, server: !!m.server, an: modulAn(id) }));
 
-route('GET', '/api/einrichtung/status', async ({ json }) => json(200, { noetig: noetig(), domain: OEFFENTLICH, module: noetig() ? wahl() : [] }));
+route('GET', '/api/einrichtung/status', async ({ json }) => json(200, { noetig: noetig(), domain: OEFFENTLICH, sprache: KONFIG.sprache, module: noetig() ? wahl() : [] }));
 
 route('POST', '/api/einrichtung/2fa', async ({ json }) => {
   if (!noetig()) return json(403, { fehler: 'Schon eingerichtet' });
@@ -58,7 +58,7 @@ route('POST', '/api/einrichtung', async ({ req, res, body, json }) => {
   const name = String(b.name || '').trim().slice(0, 60) || 'Ich';
 
   // Konfiguration: nur ausgewählte Module und Pfade, alles andere bleibt
-  const k = { ...KONFIG, name, sprache: b.sprache === 'en' ? 'en' : 'de' };
+  const k = { ...KONFIG, name, sprache: b.sprache === 'de' ? 'de' : 'en' };
   k.pfade = {
     projektordner: String(b.projektordner || '').split(';').map((s) => s.trim()).filter(Boolean).slice(0, 20),
     obsidianVault: String(b.vault || '').trim(),

@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 pub const SPRACHEN: [(&str, &str); 3] = [("de", "Deutsch"), ("en", "English"), ("pl", "Polski")];
 const WOERTER_JSON: &str = include_str!("../sprachen.json");
 
-static AKTUELLE_SPRACHE: AtomicU8 = AtomicU8::new(0);
+static AKTUELLE_SPRACHE: AtomicU8 = AtomicU8::new(1); // Englisch ist der Standard
 
 struct Woerterbuch {
     exakt: HashMap<String, [String; 2]>,
@@ -16,9 +16,9 @@ struct Woerterbuch {
 
 fn sprach_index(code: &str) -> u8 {
     match code {
-        "en" => 1,
+        "de" => 0,
         "pl" => 2,
-        _ => 0,
+        _ => 1,
     }
 }
 
@@ -28,9 +28,9 @@ pub fn setzen(code: &str) {
 
 pub fn aktuell() -> &'static str {
     match AKTUELLE_SPRACHE.load(Ordering::Relaxed) {
-        1 => "en",
+        0 => "de",
         2 => "pl",
-        _ => "de",
+        _ => "en",
     }
 }
 

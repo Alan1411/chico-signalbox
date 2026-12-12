@@ -87,8 +87,8 @@ mod tests {
         assert_eq!(zahl(1234567.0), "1.234.567");
         assert_eq!(zahl(-1200.0), "-1.200");
         assert_eq!(zahl(0.0), "0");
-        assert_eq!(kurz(3_400_000.0), "3,4 Mio.");
-        assert_eq!(kurz(12_345.0), "12 Tsd.");
+        assert_eq!(kurz(3_400_000.0), format!("3,4 {}", crate::sprache::t("Mio.")));
+        assert_eq!(kurz(12_345.0), format!("12 {}", crate::sprache::t("Tsd.")));
         assert_eq!(kurz(999.0), "999");
         assert_eq!(prozent(42.4), "42 %");
         assert_eq!(euro(3.5), "3,50 €");

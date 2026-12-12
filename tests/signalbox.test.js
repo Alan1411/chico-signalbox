@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { befehlAnlegen, entfernen, serverProzesse } from '../scripts/signalbox.js';
+import { befehlAnlegen, entfernen, hilfe, info, pruefungen, serverProzesse } from '../scripts/signalbox.js';
 
 test('signalbox findet nur den Server des eigenen Ordners und legt den Befehl an', () => {
   const basis = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-cli-'));
@@ -29,4 +29,13 @@ test('uninstall löscht nur den eigenen Ordner und nur den eigenen Befehl', () =
   entfernen(app, heim);
   assert.ok(!fs.existsSync(app) && fs.existsSync(befehl) && fs.existsSync(anderes));
   fs.rmSync(basis, { recursive: true, force: true });
+});
+
+test('help, info und health', async () => {
+  for (const b of ['help', 'info', 'health', 'update', 'restart', 'stop', 'logs', 'uninstall']) assert.match(hilfe(), new RegExp(`signalbox ${b} `));
+  assert.match(info(), /Version +\d+\.\d+\.\d+/);
+  process.env.KZ_PORT = '1'; // dort läuft nichts
+  const liste = await pruefungen();
+  delete process.env.KZ_PORT;
+  assert.ok(liste.some(([art, text]) => art === 'fehler' && text.includes('signalbox restart')));
 });
