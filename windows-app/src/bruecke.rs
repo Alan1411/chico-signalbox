@@ -88,8 +88,9 @@ pub fn paket_auspacken(ordner: &Path) -> Result<(), String> {
 pub fn paket_aktualisieren() {
     for ordner in ["bruecke", "server"].map(|n| basisordner().join(n)) {
         if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) && paket_auspacken(&ordner).is_ok() {
-            // der lokale Server läuft noch mit dem alten Code: beenden, server_wecken startet ihn gleich neu
-            if ordner.ends_with("server") { prozess_beenden(&ordner.join("server").join("index.js")); }
+            // Server bzw. Brücke laufen noch mit dem alten Code: beenden, server_wecken/wecken starten sie gleich neu
+            let skript = if ordner.ends_with("server") { ordner.join("server").join("index.js") } else { ordner.join("scripts").join("bruecke.js") };
+            prozess_beenden(&skript);
         }
     }
 }
