@@ -80,6 +80,25 @@ fn installieren(basis: &Path, node_quelle: &str, autostart: bool) -> Result<Stri
 }
 
 /// Nichts aus der Umgebung erben, was die config.json überstimmen würde.
+/// Ist der Server auf diesem PC eingerichtet, aber aus, wird er still gestartet (die PC-Funktionen stecken dort im Server).
+pub fn server_wecken(adresse: &str) {
+    let ordner = crate::bruecke::basisordner().join("server");
+    let Ok(konfig) = std::fs::read_to_string(ordner.join("config.json")) else { return };
+    let port = serde_json::from_str::<Value>(&konfig).ok().and_then(|k| k["port"].as_u64()).unwrap_or(4321);
+    if !crate::bruecke::ist_lokal(adresse) || !adresse.trim_end_matches('/').ends_with(&format!(":{port}")) { return; }
+    let adresse = adresse.trim_end_matches('/').to_string();
+    std::thread::spawn(move || {
+        if einrichtung_status(&adresse).is_some() { return; }
+        let Ok(node) = node_besorgen(&crate::bruecke::basisordner(), NODE_QUELLE) else { return };
+        let Ok(datei) = std::fs::File::create(ordner.join("cache/server.log")) else { return };
+        let Ok(fehler) = datei.try_clone() else { return };
+        let mut server = befehl(&node, &[]);
+        server.arg(ordner.join("server").join("index.js")).current_dir(&ordner).stdin(Stdio::null()).stdout(datei).stderr(fehler);
+        sauber(&mut server);
+        let _ = server.spawn();
+    });
+}
+
 fn sauber(c: &mut std::process::Command) {
     for name in ["KZ_PORT", "KZ_HOST", "KZ_LOGIN", "KZ_DATA", "KZ_CONFIG", "KZ_SERVER", "KZ_SCHLUESSEL"] {
         c.env_remove(name);

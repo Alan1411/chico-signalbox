@@ -48,6 +48,25 @@ async function geheim(text) {
 }
 const abbruch = (text) => { console.error(`\n${text}`); process.exit(1); };
 
+// Windows: Verknüpfung im Autostart-Ordner, startet Brücke und Zwischenablage-Wächter ohne Fenster bei jeder Anmeldung
+function autostartAnlegen(port) {
+  const node = process.execPath;
+  const q = (s) => `""${s}""`;
+  const vbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`,
+    `s.Run "${q(node)} ${q(path.join(ROOT, 'scripts', 'bruecke.js'))}", 0`,
+    `s.Run "powershell -NoProfile -STA -ExecutionPolicy Bypass -File ${q(path.join(ROOT, 'scripts', 'zwischenablage.ps1'))} -Port ${port}", 0`];
+  const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico-Signalbox-Bruecke.vbs');
+  fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
+  console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
+}
+
+// die App legt damit den Autostart einer schon eingerichteten Brücke nach
+if (process.argv.includes('--nur-autostart')) {
+  const env = fs.existsSync(ENV) ? fs.readFileSync(ENV, 'utf8') : '';
+  if (env && process.platform === 'win32') autostartAnlegen(Number(/^KZ_PORT=(\d+)/m.exec(env)?.[1] || 4321));
+  process.exit(0);
+}
+
 // bestehende .env lesen (andere Zeilen bleiben)
 const alt = {};
 if (fs.existsSync(ENV)) for (const z of fs.readFileSync(ENV, 'utf8').split(/\r?\n/)) { const m = z.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/); if (m) alt[m[1]] = m[2]; }
@@ -95,13 +114,7 @@ console.log(T(`✓ Gespeichert: ${ENV}`, `✓ Saved: ${ENV}`));
 const node = process.execPath;
 if (process.platform === 'win32') {
   if (AUTO ? process.env.KZ_AUTOSTART === '1' : await jaNein(T('\nBrücke beim Anmelden automatisch starten?', '\nStart the bridge automatically at login?'), false)) {
-    const q = (s) => `""${s}""`;
-    const vbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`,
-      `s.Run "${q(node)} ${q(path.join(ROOT, 'scripts', 'bruecke.js'))}", 0`,
-      `s.Run "powershell -NoProfile -STA -ExecutionPolicy Bypass -File ${q(path.join(ROOT, 'scripts', 'zwischenablage.ps1'))} -Port ${port}", 0`];
-    const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico-Signalbox-Bruecke.vbs');
-    fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
-    console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
+    autostartAnlegen(port);
   }
   if (AUTO ? process.env.KZ_START !== '0' : await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
     // nicht „detached“: dann hätte cmd keine Konsole und jedes PowerShell darin ein eigenes sichtbares Fenster.

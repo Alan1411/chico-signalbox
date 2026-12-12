@@ -21,6 +21,50 @@ pub fn ist_lokal(adresse: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "[::1]")
 }
 
+fn installiert() -> bool {
+    basisordner().join("bruecke/.env").exists()
+}
+
+/// Braucht dieser PC noch eine Brücke? (Server im Netz und noch keine eingerichtet)
+pub fn fehlt(adresse: &str) -> bool {
+    !ist_lokal(adresse) && !installiert()
+}
+
+/// Eingerichtete Brücke starten, falls sie nicht läuft (start.bat prüft das selbst). Ohne Fenster und ohne Browser.
+pub fn wecken() {
+    if installiert() {
+        std::thread::spawn(wecken_jetzt);
+    }
+}
+
+fn autostart_datei() -> PathBuf {
+    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Microsoft\Windows\Start Menu\Programs\Startup\Chico-Signalbox-Bruecke.vbs")
+}
+
+fn wecken_jetzt() {
+    let basis = basisordner();
+    let Ok(node) = node_besorgen(&basis, NODE_QUELLE) else { return };
+    // die Brücke soll bei jeder Windows-Anmeldung mitstarten
+    if !autostart_datei().exists() {
+        let _ = befehl(&node, &["scripts/bruecke-einrichten.js", "--nur-autostart"]).current_dir(basis.join("bruecke")).status();
+    }
+    let _ = befehl(Path::new("cmd.exe"), &["/c", ".\\start.bat"])
+        .current_dir(basis.join("bruecke"))
+        .env("PATH", suchpfad(&node))
+        .env("KZ_OHNE_BROWSER", "1")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
+}
+
+/// start.bat ruft „node“ auf: sein Ordner muss im Suchpfad stehen.
+fn suchpfad(node: &Path) -> std::ffi::OsString {
+    let mut pfade = vec![node.parent().map(Path::to_path_buf).unwrap_or_default()];
+    pfade.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    std::env::join_paths(pfade).unwrap_or_default()
+}
+
 /// Aus den Einstellungen: das Fenster noch einmal zeigen.
 pub static NOCHMAL: AtomicBool = AtomicBool::new(false);
 
@@ -105,12 +149,10 @@ fn einrichten(basis: &Path, node_quelle: &str, server: &str, schluessel: &str, a
     let log = std::env::temp_dir().join("kz-bruecke-einrichten.log");
     let datei = std::fs::File::create(&log).map_err(|e| e.to_string())?;
     let fehler = datei.try_clone().map_err(|e| e.to_string())?;
-    // start.bat ruft „node“ auf: der Ordner muss im Suchpfad der Brücke stehen
-    let mut suchpfad = vec![node.parent().map(Path::to_path_buf).unwrap_or_default()];
-    suchpfad.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
     let status = befehl(&node, &["scripts/bruecke-einrichten.js", "--auto", "--sprache", crate::sprache::aktuell()])
         .current_dir(&ordner)
-        .env("PATH", std::env::join_paths(suchpfad).map_err(|e| e.to_string())?)
+        .env("PATH", suchpfad(&node))
+        .env("KZ_OHNE_BROWSER", "1")
         .env("KZ_SERVER", server)
         .env("KZ_SCHLUESSEL", schluessel)
         .env("KZ_AUTOSTART", if autostart { "1" } else { "0" })
@@ -185,9 +227,7 @@ pub fn rdp_einrichten(basis: &Path, ziel: &str) -> Result<String, String> {
 
     // Brücke neu starten, damit sie den Tunnel aufbaut
     let node = node_besorgen(basis, NODE_QUELLE)?;
-    let mut suchpfad = vec![node.parent().map(Path::to_path_buf).unwrap_or_default()];
-    suchpfad.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
-    let suchpfad = std::env::join_paths(suchpfad).map_err(|e| e.to_string())?;
+    let suchpfad = suchpfad(&node);
     for skript in [".\\stop.bat", ".\\start.bat"] {
         befehl(Path::new("cmd.exe"), &["/c", skript])
             .current_dir(&ordner)
@@ -207,13 +247,20 @@ pub struct Dialog {
     laeuft: Arc<AtomicBool>,
     passwort: String,
     code: String,
-    autostart: bool,
+    /// gleich beim nächsten Zeichnen einrichten, ohne Klick (Schlüssel kam mit der Anmeldung)
+    sofort: bool,
     ergebnis: Arc<Mutex<Option<Result<(), String>>>>,
 }
 
 impl Dialog {
     pub fn neu(adresse: &str) -> Self {
-        Self { offen: !ist_lokal(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default(), passwort: String::new(), code: String::new(), autostart: true, ergebnis: Default::default() }
+        Self { offen: fehlt(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default(), passwort: String::new(), code: String::new(), sofort: false, ergebnis: Default::default() }
+    }
+
+    /// Ohne Nachfrage einrichten; das Fenster zeigt nur, was passiert.
+    pub fn automatisch(&mut self, schluessel: String) {
+        *sperre(&self.schluessel) = Some(schluessel);
+        (self.offen, self.sofort) = (true, true);
     }
 
     pub fn zeige(&mut self, ctx: &egui::Context, api: &Api, toasts: &Toasts, tresor: &Arc<Tresor>, abgemeldet: &Arc<AtomicBool>) {
@@ -221,8 +268,7 @@ impl Dialog {
         if !self.offen { return; }
         let ergebnis = sperre(&self.ergebnis).clone();
         let laeuft = self.laeuft.load(Ordering::Relaxed);
-        let autostart = &mut self.autostart;
-        let mut start = false;
+        let mut start = std::mem::take(&mut self.sofort);
         let schluessel = sperre(&self.schluessel).clone();
         let (mut erzeugen, mut entsperren, mut spaeter, mut nie, mut fertig) = (false, false, false, false, false);
         let (passwort, code) = (&mut self.passwort, &mut self.code);
@@ -259,11 +305,11 @@ impl Dialog {
                     });
                 }
                 Some(_) if matches!(ergebnis, Some(Ok(()))) => {
-                    theme::hinweisbox(ui, "Fertig: Die Brücke läuft. Der Browser öffnet sich gleich.");
+                    theme::hinweisbox(ui, "Fertig: Die Brücke läuft.");
                     fertig = theme::primaer(ui, "Fertig").clicked();
                 }
                 Some(s) => {
-                    ui.checkbox(autostart, t("Brücke beim Anmelden automatisch starten"));
+                    ui.label(theme::klein(t("Sie startet bei jeder Windows-Anmeldung mit.")));
                     if let Some(Err(e)) = &ergebnis { theme::hinweisbox(ui, e); }
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
@@ -284,9 +330,9 @@ impl Dialog {
         if let (true, Some(s)) = (start, schluessel.clone()) {
             self.laeuft.store(true, Ordering::Relaxed);
             *sperre(&self.ergebnis) = None;
-            let (server, autostart, slot, laeuft) = (api.basis.to_string(), self.autostart, self.ergebnis.clone(), self.laeuft.clone());
+            let (server, slot, laeuft) = (api.basis.to_string(), self.ergebnis.clone(), self.laeuft.clone());
             hintergrund(ctx, move || {
-                *sperre(&slot) = Some(einrichten(&basisordner(), NODE_QUELLE, &server, &s, autostart));
+                *sperre(&slot) = Some(einrichten(&basisordner(), NODE_QUELLE, &server, &s, true));
                 laeuft.store(false, Ordering::Relaxed);
             });
         }
@@ -331,6 +377,26 @@ mod tests {
         super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), &w("KZ_TEST_KEY"), false).unwrap();
         assert!(std::fs::read_to_string(basis.join("bruecke/.env")).unwrap().contains(&w("KZ_TEST_KEY")));
         assert!(super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), "falsch", false).is_err());
+    }
+
+    /// Von Hand: cargo test wecken -- --ignored, mit LOCALAPPDATA (leerer Ordner), KZ_TEST_SERVER und KZ_TEST_KEY. Installiert, beendet und weckt die Brücke.
+    #[test]
+    #[ignore]
+    fn wecken_startet_die_gestoppte_bruecke() {
+        let w = |n: &str| std::env::var(n).unwrap();
+        let basis = super::basisordner();
+        super::einrichten(&basis, super::NODE_QUELLE, &w("KZ_TEST_SERVER"), &w("KZ_TEST_KEY"), false).unwrap();
+        let ordner = basis.join("bruecke");
+        let port = std::fs::read_to_string(ordner.join(".env")).unwrap().lines().find_map(|z| z.strip_prefix("KZ_PORT=").map(str::to_string)).unwrap_or("4321".into());
+        let laeuft = || ureq::get(&format!("http://127.0.0.1:{port}/status")).call().ok().and_then(|a| a.into_string().ok()).is_some_and(|s| s.contains("\"bruecke\":true"));
+        let stoppen = || super::befehl(std::path::Path::new("cmd.exe"), &["/c", ".\\stop.bat"]).current_dir(&ordner).output().unwrap();
+        assert!(laeuft(), "nach dem Einrichten");
+        stoppen();
+        assert!(!laeuft(), "nach stop.bat");
+        super::wecken_jetzt();
+        assert!(laeuft(), "nach dem Wecken");
+        assert!(super::autostart_datei().exists(), "Autostart nachgelegt");
+        stoppen();
     }
 
     #[test]

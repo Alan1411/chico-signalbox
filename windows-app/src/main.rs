@@ -93,7 +93,7 @@ struct Anmeldung {
     passwort: String,
     code: String,
     laeuft: Arc<AtomicBool>,
-    ergebnis: Arc<Mutex<Option<Result<String, String>>>>,
+    ergebnis: Arc<Mutex<Option<Result<(String, Option<String>), String>>>>,
 }
 
 struct App {
@@ -158,6 +158,9 @@ impl App {
         #[cfg(debug_assertions)]
         let (server, token) = (std::env::var("KZ_APP_SERVER").unwrap_or(server), std::env::var("KZ_APP_TOKEN").ok().or(token));
         let (wecker, geweckt) = std::sync::mpsc::channel::<()>();
+        // installiert, aber nicht aktiv (PC neu gestartet, Autostart aus): Brücke bzw. lokalen Server still starten
+        bruecke::wecken();
+        einrichten::server_wecken(&server);
         let bruecke = bruecke::Dialog::neu(&server);
         let app = App {
             update_wecker: wecker,
@@ -303,7 +306,8 @@ impl App {
         if let Some(r) = sperre(&self.anmeldung.ergebnis).take() {
             self.anmeldung.laeuft.store(false, Ordering::Relaxed);
             match r {
-                Ok(token) => {
+                Ok((token, bruecke_schluessel)) => {
+                    if let Some(s) = bruecke_schluessel { self.bruecke.automatisch(s); }
                     speicher::server_speichern(&self.anmeldung.server);
                     speicher::token_speichern(&token);
                     self.api.token_setzen(Some(token));
@@ -351,7 +355,7 @@ impl App {
                         }
                         let (api, pw, code, slot, c) = (self.api.clone(), self.anmeldung.passwort.clone(), self.anmeldung.code.trim().to_string(), self.anmeldung.ergebnis.clone(), ctx.clone());
                         hintergrund(ctx, move || {
-                            *sperre(&slot) = Some(api.login(&pw, &code).map_err(|e| e.to_string()));
+                            *sperre(&slot) = Some(api.login(&pw, &code, bruecke::fehlt(&api.basis)).map_err(|e| e.to_string()));
                             c.request_repaint();
                         });
                     }
@@ -707,7 +711,7 @@ impl App {
             anderes => { *sperre(&self.update) = anderes; return; }
         };
         *sperre(&self.update) = UpdateInfo::Laedt(manifest.version.clone());
-        let (basis, upd, toasts) = (self.api.basis.to_string(), self.update.clone(), self.toasts.clone());
+        let (upd, toasts) = (self.update.clone(), self.toasts.clone());
         hintergrund(ctx, move || {
             // bei Erfolg startet sich die neue Version selbst und diese hier beendet sich
             if let Err(e) = update::installieren(&manifest) {

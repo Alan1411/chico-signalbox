@@ -163,7 +163,7 @@ route('POST', '/api/login', async ({ req, res, body, json }) => {
   const ip = clientIp(req);
   const gesperrt = () => json(429, { fehler: 'Zu viele Fehlversuche. Bitte 15 Minuten warten.' });
   if (sperreFuer(ip)) return gesperrt();
-  const { passwort, code, name, art = 'browser', dauerhaft: dauerhaftWunsch } = await body(4096);
+  const { passwort, code, name, art = 'browser', dauerhaft: dauerhaftWunsch, bruecke } = await body(4096);
   const dauerhaft = dauerhaftWunsch === true && erlaubt('dauerhaft');
   // noch einmal nach dem Einlesen: viele gleichzeitig begonnene Anfragen sollen nicht an der Sperre vorbei
   // (ab hier läuft alles synchron bis fehlversuch(), es kann sich nichts dazwischenschieben)
@@ -190,7 +190,15 @@ route('POST', '/api/login', async ({ req, res, body, json }) => {
       if (s) dauerhaftEntsperren(s.id);
       protokoll({ wer: 'ich', text: `App angemeldet und dauerhaft entsperrt (${ip})`, art: 'system' });
     }
-    return json(200, { ok: true, token });
+    // Die App auf einem PC ohne Brücke bekommt deren Schlüssel gleich mit: Passwort + 2FA sind gerade geprüft (wie beim Entsperren).
+    // Nur, wenn noch keine Brücke verbunden ist, damit keine laufende verdrängt wird.
+    let brueckeSchluessel;
+    // (pc.js erst hier laden: pc.js importiert selbst login.js)
+    if (bruecke === true && !(await import('./pc.js')).brueckeStatus().verbunden) {
+      brueckeSchluessel = zugangAendern((z) => sitzungAnlegen(z, { name: 'PC-Brücke', art: 'schluessel' }));
+      protokoll({ wer: 'ich', text: `Schlüssel für die PC-Brücke angelegt (${ip})`, art: 'system' });
+    }
+    return json(200, { ok: true, token, brueckeSchluessel });
   }
   res.setHeader('set-cookie', cookie(token, LAUFZEIT.browser / 1000));
   return json(200, { ok: true });

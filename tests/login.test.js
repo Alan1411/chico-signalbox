@@ -132,8 +132,10 @@ test('Server mit KZ_HOST: ohne Login nichts, mit Login alles, Code nur einmal', 
 
     // Einmal-Link für die App: nur App-Sitzungen, nur eigene Seiten als Ziel, nur einmal einlösbar
     const appCode = totp(geheimnis, Math.floor(Date.now() / 30000) + 1); // nächster Zeitschritt (der aktuelle ist verbraucht)
-    const app = await anfrage(port, '/api/login', { methode: 'POST', body: { passwort: 'richtig-richtig', code: appCode, art: 'app' } });
+    const app = await anfrage(port, '/api/login', { methode: 'POST', body: { passwort: 'richtig-richtig', code: appCode, art: 'app', bruecke: true } });
     assert.equal(app.status, 200, JSON.stringify(app.json));
+    // noch keine Brücke verbunden: die App bekommt ihren Schlüssel gleich mit, und er geht
+    assert.equal((await anfrage(port, '/api/alles', { headers: { authorization: `Bearer ${app.json.brueckeSchluessel}` } })).status, 200);
     const appAuth = { authorization: `Bearer ${app.json.token}` };
     assert.equal((await anfrage(port, '/api/zugang/weblink', { methode: 'POST', body: { ziel: '/#/rdp' }, headers: { cookie } })).status, 403);
     assert.equal((await anfrage(port, '/api/zugang/weblink', { methode: 'POST', body: { ziel: 'https://boese.example' }, headers: appAuth })).status, 400);

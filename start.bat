@@ -30,4 +30,4 @@ for /l %%i in (1,1,30) do (
 )
 echo Start fehlgeschlagen. Details in cache\%LOG%-fehler.log & pause & exit /b 1
 :bereit
-if defined KZ_SERVER (start "" %KZ_SERVER%) else (start "" http://localhost:%KZ_PORT%)
+if not defined KZ_OHNE_BROWSER if defined KZ_SERVER (start "" %KZ_SERVER%) else (start "" http://localhost:%KZ_PORT%)

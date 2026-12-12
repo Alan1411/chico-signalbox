@@ -112,11 +112,13 @@ impl Api {
         Ok(j.get("ergebnis").cloned().unwrap_or(Value::Null))
     }
     /// Anmelden; gibt das Token der App-Sitzung zurück.
-    pub fn login(&self, passwort: &str, code: &str) -> Result<String, Fehler> {
+    /// Ergebnis: Token und, wenn angefragt und noch keine Brücke läuft, der Schlüssel für die PC-Brücke.
+    pub fn login(&self, passwort: &str, code: &str, bruecke: bool) -> Result<(String, Option<String>), Fehler> {
         let name = format!("Windows-App ({})", std::env::var("COMPUTERNAME").unwrap_or_else(|_| "PC".into()));
         // „dauerhaft“: Wer sich in der App mit Passwort + 2FA anmeldet, soll Terminal & Co. nicht noch einmal entsperren müssen (der Server setzt das nur für App-Sitzungen)
-        let j = self.post("/api/login", &json!({ "passwort": passwort, "code": code, "art": "app", "name": name, "dauerhaft": true }))?;
-        j.get("token").and_then(Value::as_str).map(str::to_string).ok_or_else(|| Fehler::Text(crate::sprache::t("Der Server hat kein Token geschickt")))
+        let j = self.post("/api/login", &json!({ "passwort": passwort, "code": code, "art": "app", "name": name, "dauerhaft": true, "bruecke": bruecke }))?;
+        let schluessel = j.get("brueckeSchluessel").and_then(Value::as_str).map(str::to_string);
+        j.get("token").and_then(Value::as_str).map(|t| (t.to_string(), schluessel)).ok_or_else(|| Fehler::Text(crate::sprache::t("Der Server hat kein Token geschickt")))
     }
 
     /// Live-Ereignisse. Läuft endlos in einem eigenen Thread und ruft `bei` mit (Ereignisname, JSON) auf.
