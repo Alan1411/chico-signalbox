@@ -41,10 +41,19 @@ code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
 .gleis.aktiv { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .gleis.aktiv .nr { border-color: color-mix(in srgb, var(--on-accent) 55%, transparent); color: var(--on-accent); }
 .gleis.aktiv .name { display: inline; }
-/* Beschriftung, soweit sie in eine Zeile passt: ab 1560 px Nummer und Name, ab 1900 px zusätzlich das Symbol; darunter nur Nummer und Symbol, die aktive trägt ihren Namen */
-@media (min-width: 1560px) { .gleis .name { display: inline; } .gleis .icon { display: none; } .gleis.aktiv .icon { display: inline-grid; } }
-@media (min-width: 1900px) { .gleis .icon { display: inline-grid; } }
-@media (max-width: 1100px) { .gleis .nr { display: none; } .gleise { padding: 0 var(--s2); } }
+/* Die Leiste passt immer in eine Zeile, ohne Scrollen: alle Gleise teilen sich die Breite (Symbol, ab 1300 px mit Namen darunter),
+   die aktive Seite trägt ihren Namen immer, das Zahnrad bleibt rechts stehen. Die Nummern stehen nur noch oben auf der Tafel. */
+.gleise { overflow: hidden; }
+.gleise .gleis { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; height: 50px; padding: 0 2px; }
+.gleise .gleis .nr { display: none; }
+.gleise .gleis .icon { display: inline-grid; }
+.gleise .gleis .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 1.2; }
+.gleise .gleis.aktiv { flex: 0 0 auto; padding: 0 12px; }
+.gleise .gleis.zahnrad { flex: 0 0 56px; }
+.gleise .gleis.zahnrad .name { display: none; }
+.gleise .gleis .zahl { position: absolute; top: 3px; right: 3px; }
+@media (min-width: 1300px) { .gleise .gleis .name { display: block; } }
+@media (max-width: 1100px) { .gleise { padding: 0 var(--s2); } }
 /* Fristen & Abos: Tafelzeilen, Datum in Bernstein (überfällig rot, später und erledigt gedämpft) */
 .fr-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s2); font-size: 13px; }
 .fr-gruppe { margin-top: var(--s4); }
