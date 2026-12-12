@@ -23,17 +23,20 @@ pub struct Dialog {
     pub offen: bool,
     schluessel: Arc<Mutex<Option<String>>>,
     laeuft: Arc<AtomicBool>,
+    passwort: String,
+    code: String,
 }
 
 impl Dialog {
     pub fn neu(adresse: &str) -> Self {
-        Self { offen: !ist_lokal(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default() }
+        Self { offen: !ist_lokal(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default(), passwort: String::new(), code: String::new() }
     }
 
     pub fn zeige(&mut self, ctx: &egui::Context, api: &Api, toasts: &Toasts, tresor: &Arc<Tresor>, abgemeldet: &Arc<AtomicBool>) {
         if !self.offen { return; }
         let schluessel = sperre(&self.schluessel).clone();
-        let (mut erzeugen, mut spaeter, mut nie, mut fertig) = (false, false, false, false);
+        let (mut erzeugen, mut entsperren, mut spaeter, mut nie, mut fertig) = (false, false, false, false, false);
+        let (passwort, code) = (&mut self.passwort, &mut self.code);
         let basis = api.basis.to_string();
         egui::Window::new(t("PC-Brücke einrichten?")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
             ui.set_max_width(520.0);
@@ -51,8 +54,17 @@ impl Dialog {
             ui.add_space(8.0);
             match &schluessel {
                 None => {
+                    let offen = tresor.offen();
+                    if !offen {
+                        ui.label(t("Für den Schlüssel einmal entsperren: Login-Passwort und ein frischer 2FA-Code."));
+                        ui.add(egui::TextEdit::singleline(passwort).password(true).hint_text(t("Login-Passwort")).desired_width(f32::INFINITY));
+                        ui.add(egui::TextEdit::singleline(code).hint_text(t("2FA-Code (6 Ziffern)")).desired_width(f32::INFINITY).char_limit(8));
+                        ui.add_space(4.0);
+                    }
                     ui.horizontal(|ui| {
-                        if ui.add_enabled(!self.laeuft.load(Ordering::Relaxed), egui::Button::new(t("Schlüssel erzeugen"))).clicked() { erzeugen = true; }
+                        if !offen {
+                            entsperren = theme::primaer(ui, "Entsperren").clicked() && !passwort.is_empty() && !code.trim().is_empty();
+                        } else if ui.add_enabled(!self.laeuft.load(Ordering::Relaxed), egui::Button::new(t("Schlüssel erzeugen"))).clicked() { erzeugen = true; }
                         spaeter = theme::knopf(ui, "Später").clicked();
                         nie = theme::knopf(ui, "Nicht mehr fragen").clicked();
                     });
@@ -73,6 +85,17 @@ impl Dialog {
                 }
             }
         });
+        if entsperren {
+            let body = json!({ "passwort": std::mem::take(&mut self.passwort), "code": std::mem::take(&mut self.code).trim(), "dauerhaft": true });
+            let (api, toasts, tresor, abgemeldet) = (api.clone(), toasts.clone(), tresor.clone(), abgemeldet.clone());
+            hintergrund(ctx, move || match api.post("/api/entsperren", &body) {
+                Ok(j) => {
+                    tresor.entsperrt.store(true, Ordering::Relaxed);
+                    tresor.dauerhaft.store(j.get("dauerhaft").and_then(|v| v.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                }
+                Err(e) => behandeln(e, &toasts, &tresor, &abgemeldet),
+            });
+        }
         if erzeugen {
             self.laeuft.store(true, Ordering::Relaxed);
             let (api, toasts, tresor, abgemeldet, slot, laeuft) = (api.clone(), toasts.clone(), tresor.clone(), abgemeldet.clone(), self.schluessel.clone(), self.laeuft.clone());
