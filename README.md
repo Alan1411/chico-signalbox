@@ -52,7 +52,7 @@ Hast du schon einen Server, gib seine Adresse ein und melde dich mit dem Passwor
 
 ## Terminal, Remote-Desktop und Handy-Meldungen
 
-Unter **Einstellungen → Sicherheit** (Web und Windows-App). Terminal und Remote-Desktop sind bei einer neuen Installation aus und gehen nur mit eigener Domain auf einem Linux-Server. Einschalten auf eigenes Risiko. Für Meldungen aufs Handy trägst du dort eine [ntfy](https://ntfy.sh)-Adresse ein und abonnierst denselben Kanal in der ntfy-App.
+Unter **Einstellungen → Sicherheit** (Web und Windows-App). Terminal und Remote-Desktop sind bei einer neuen Installation aus und gehen nur mit eigener Domain auf einem Linux-Server. Einschalten auf eigenes Risiko. Zum Einrichten: in der Windows-App **Einstellungen → Remote-Desktop einrichten**. „Mein PC“ richtet die App selbst ein (Windows Pro) und zeigt dir einen Befehl für den Server; den Server-Desktop installiert `sudo bash scripts/vps-rdp-einrichten.sh --desktop`. Für Meldungen aufs Handy trägst du dort eine [ntfy](https://ntfy.sh)-Adresse ein und abonnierst denselben Kanal in der ntfy-App.
 
 ## Module
 

@@ -5,6 +5,7 @@ import { Fehler } from '../komponenten.js';
 import { t } from '../sprache.js';
 
 const RISIKO = 'Auf eigenes Risiko: Wer in dein Konto kommt, kann damit Befehle auf deinem Server ausführen und deinen PC fernsteuern. Wirklich einschalten?';
+const DESKTOP = 'sudo bash ~/kommandozentrale/scripts/vps-rdp-einrichten.sh --desktop';
 const neuerKanal = () => `https://ntfy.sh/kz-${[...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 
 const SCHALTER = [
@@ -39,6 +40,10 @@ export function Sicherheit() {
       <label class="feld">Windows-App muss sich neu anmelden nach
         <select value=${s.appStunden} onChange=${(e) => setze({ appStunden: Number(e.target.value) })}>${DAUER.map(([w, n]) => html`<option value=${w} selected=${w === s.appStunden}>${n}</option>`)}</select></label>
       ${!fern && html`<p class="muted klein">Terminal und Remote-Desktop gibt es nur mit eigener Domain auf einem Linux-Server.</p>`}
+      ${fern && html`<div class="feld">Server-Desktop einrichten
+        <code style="word-break:break-all">${DESKTOP}</code>
+        <div class="zeile"><button type="button" class="knopf" onClick=${() => navigator.clipboard.writeText(DESKTOP).then(() => toast('Kopiert'))}>Befehl kopieren</button></div>
+        <span class="muted klein">Auf dem Server ausführen. „Mein PC“ richtest du in der Windows-App unter Einstellungen ein.</span></div>`}
       <label class="feld">Meldungen aufs Handy (ntfy-Adresse)
         <input type="url" placeholder="https://ntfy.sh/dein-geheimer-kanal" value=${kanal} onInput=${(e) => setNtfy(e.target.value)} /></label>
       <p class="muted klein">Installiere die App „ntfy“ am Handy und abonniere denselben Kanal. Wer den Namen kennt, kann mitlesen, deshalb einen langen Zufallsnamen nehmen.</p>

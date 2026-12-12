@@ -73,12 +73,12 @@ test('Zugriffs-Alarm: nur mit Anmeldung, mit Pause, Text nennt Gerät und IP, ni
   assert.ok(zugriffMelden(req, 'Remote-Desktop geöffnet', { schluessel: 'rdp|s-1|pc', pause: 60e3, zusatz: 'Mein PC', ip: '203.0.113.7' }));
   // gleicher Schlüssel innerhalb der Pause: nichts; anderer Schlüssel: Meldung; ohne Pause: immer
   assert.equal(zugriffMelden(req, 'Remote-Desktop geöffnet', { schluessel: 'rdp|s-1|pc', pause: 60e3, ip: '203.0.113.7' }), null);
-  assert.ok(zugriffMelden(req, 'Remote-Desktop geöffnet', { schluessel: 'rdp|s-1|vps', pause: 60e3, zusatz: 'VPS-Desktop', ip: '203.0.113.7' }));
+  assert.ok(zugriffMelden(req, 'Remote-Desktop geöffnet', { schluessel: 'rdp|s-1|vps', pause: 60e3, zusatz: 'Server-Desktop', ip: '203.0.113.7' }));
   assert.ok(zugriffMelden(req, 'Anmeldedaten gelöscht', { ip: '203.0.113.7' }));
   assert.ok(zugriffMelden(req, 'Anmeldedaten gelöscht', { ip: '203.0.113.7' }));
   assert.deepEqual(meldungen().map((m) => [m.titel, m.text, m.art]), [
     ['Remote-Desktop geöffnet', 'Mein PC · Windows-App (PC-Test) · IP 203.0.113.7', 'info'],
-    ['Remote-Desktop geöffnet', 'VPS-Desktop · Windows-App (PC-Test) · IP 203.0.113.7', 'info'],
+    ['Remote-Desktop geöffnet', 'Server-Desktop · Windows-App (PC-Test) · IP 203.0.113.7', 'info'],
     ['Anmeldedaten gelöscht', 'Windows-App (PC-Test) · IP 203.0.113.7', 'info'],
     ['Anmeldedaten gelöscht', 'Windows-App (PC-Test) · IP 203.0.113.7', 'info'],
   ]);

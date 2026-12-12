@@ -1,4 +1,4 @@
-// Remote-Desktop: „Mein PC“ und „VPS-Desktop“ (web/seiten/rdp.js). Nur nach dem Entsperren. Der Desktop erscheint in der Seite,
+// Remote-Desktop: „Mein PC“ und „Server-Desktop“ (web/seiten/rdp.js). Nur nach dem Entsperren. Der Desktop erscheint in der Seite,
 // Maus und Tastatur gehen an den Rechner, wenn das Bild den Fokus hat (Klick ins Bild). Zwischenablage: nur Text.
 use crate::app::{sperre, Kontext};
 use crate::rdp::{anzeigen, Sitzung};
@@ -11,7 +11,7 @@ use serde_json::Value;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-const ZIELE: [(&str, &str); 2] = [("pc", "Mein PC"), ("vps", "VPS-Desktop")];
+const ZIELE: [(&str, &str); 2] = [("pc", "Mein PC"), ("vps", "Server-Desktop")];
 
 #[derive(Default)]
 pub struct Zustand {
@@ -100,7 +100,7 @@ fn inhalt(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 None => "Status wird geprüft …",
                 Some(s) if s.get("guacd").and_then(Value::as_bool) != Some(true) => "guacd läuft nicht",
                 Some(s) if s.get(*id).and_then(Value::as_bool) == Some(true) => "Erreichbar",
-                _ => if *id == "pc" { "PC aus oder RDP/PC-Brücke nicht an" } else { "VPS-Desktop aus oder xrdp nicht an" },
+                _ => if *id == "pc" { "PC aus oder RDP/PC-Brücke nicht an" } else { "Server-Desktop aus oder xrdp nicht an" },
             };
             theme::karte(&mut sp[i], name, |_| {}, |ui| {
                 theme::abzeichen(ui, if bereit { "Bereit" } else { "Nicht verbunden" }, if bereit { theme::p().ok } else { theme::p().text3 });

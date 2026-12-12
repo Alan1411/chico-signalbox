@@ -128,7 +128,7 @@ export function tunnel(req, socket, head, url) {
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n${sub ? 'Sec-WebSocket-Protocol: guacamole\r\n' : ''}\r\n`);
   socket.setNoDelay(true);
   const guacd = net.createConnection(GUACD_ZIEL);
-  const name = ziel === 'pc' ? 'Mein PC' : 'VPS-Desktop';
+  const name = ziel === 'pc' ? 'Mein PC' : 'Server-Desktop';
   let phase = 'args', beendet = false;
   const eintrag = { sid: req.sitzung?.id, schliessen: (grund) => fehler(grund || 'Anmeldung widerrufen', 0x301) };
   offen.add(eintrag);
@@ -152,7 +152,7 @@ export function tunnel(req, socket, head, url) {
     const close = Buffer.alloc(2); close.writeUInt16BE(closeCode);
     ende(close);
   }
-  const nichtErreichbar = () => fehler(ziel === 'pc' ? 'Der PC ist nicht erreichbar (PC-Brücke/RDP aus?)' : 'Der VPS-Desktop ist nicht erreichbar (xrdp aus?)');
+  const nichtErreichbar = () => fehler(ziel === 'pc' ? 'Der PC ist nicht erreichbar (PC-Brücke/RDP aus?)' : 'Der Server-Desktop ist nicht erreichbar (xrdp aus?)');
   const breite = begrenzen(url.searchParams.get('breite'), 1280, 320, 3840);
   const hoehe = begrenzen(url.searchParams.get('hoehe'), 720, 240, 2160);
   const dpi = begrenzen(url.searchParams.get('dpi'), 96, 72, 300);

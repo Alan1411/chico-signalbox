@@ -126,6 +126,81 @@ fn einrichten(basis: &Path, node_quelle: &str, server: &str, schluessel: &str, a
     Err(ausgabe.lines().rev().find(|z| !z.trim().is_empty()).unwrap_or("?").to_string())
 }
 
+/// „benutzer@server“, sonst nichts (landet als Argument bei ssh.exe und in der .env).
+pub fn ssh_ziel_gueltig(z: &str) -> bool {
+    let gut = |t: &str| !t.is_empty() && !t.starts_with('-') && t.chars().all(|c| c.is_ascii_alphanumeric() || "._-:".contains(c));
+    z.split_once('@').is_some_and(|(b, h)| gut(b) && gut(h))
+}
+
+/// Zeilen der .env ersetzen oder anhängen, alles andere bleibt.
+fn env_setzen(datei: &Path, paare: &[(&str, &str)]) -> std::io::Result<()> {
+    let alt = std::fs::read_to_string(datei)?;
+    let mut zeilen: Vec<String> = alt.lines().filter(|z| !paare.iter().any(|(k, _)| z.split_once('=').is_some_and(|(n, _)| n == *k))).map(str::to_string).collect();
+    zeilen.extend(paare.iter().map(|(k, v)| format!("{k}={v}")));
+    std::fs::write(datei, zeilen.join("\n") + "\n")
+}
+
+fn reg_wert(schluessel: &str, name: &str) -> String {
+    let aus = befehl(Path::new("reg.exe"), &["query", schluessel, "/v", name]).output();
+    aus.map(|o| String::from_utf8_lossy(&o.stdout).split_whitespace().last().unwrap_or("").to_string()).unwrap_or_default()
+}
+
+/// Diesen PC für „Mein PC“ vorbereiten: Remotedesktop einschalten (Windows fragt nach Administratorrechten),
+/// Tunnel-Schlüssel erzeugen, der PC-Brücke das Ziel nennen und sie neu starten. Ergebnis: der öffentliche Schlüssel.
+/// Die Windows-Firewall bleibt zu: der Tunnel verbindet sich nur mit 127.0.0.1.
+pub fn rdp_einrichten(basis: &Path, ziel: &str) -> Result<String, String> {
+    let fehler = |e: std::io::Error| e.to_string();
+    if !ssh_ziel_gueltig(ziel) {
+        return Err(crate::sprache::t("Das SSH-Ziel muss so aussehen: benutzer@server"));
+    }
+    let ordner = basis.join("bruecke");
+    let env = ordner.join(".env");
+    if !env.is_file() {
+        return Err(crate::sprache::t("Richte zuerst die PC-Brücke ein."));
+    }
+    if reg_wert(r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "EditionID").starts_with("Core") {
+        return Err(crate::sprache::t("Windows Home kann nicht per Remotedesktop gesteuert werden. Dafür braucht es Windows Pro."));
+    }
+    let an = || reg_wert(r"HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server", "fDenyTSConnections") == "0x0";
+    if !an() {
+        let innen = "Set-ItemProperty -Path ''HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server'' -Name fDenyTSConnections -Value 0; Start-Service TermService";
+        let aussen = format!("Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile','-Command','\"{innen}\"'");
+        let _ = befehl(Path::new("powershell.exe"), &["-NoProfile", "-Command", &aussen]).status();
+        if !an() {
+            return Err(crate::sprache::t("Remotedesktop wurde nicht eingeschaltet (Administratorrechte abgelehnt?)."));
+        }
+    }
+    let heim = std::env::var_os("USERPROFILE").map(PathBuf::from).ok_or("USERPROFILE fehlt")?;
+    std::fs::create_dir_all(heim.join(".ssh")).map_err(fehler)?;
+    let schluessel = heim.join(".ssh").join("kz_rdp_tunnel");
+    let pfad = schluessel.to_string_lossy().into_owned();
+    if !schluessel.is_file() {
+        let s = befehl(Path::new("ssh-keygen.exe"), &["-q", "-t", "ed25519", "-N", "", "-C", "kz-rdp-tunnel PC", "-f", &pfad]).status().map_err(fehler)?;
+        if !s.success() {
+            return Err("ssh-keygen".into());
+        }
+    }
+    let oeffentlich = std::fs::read_to_string(format!("{pfad}.pub")).map_err(fehler)?.trim().to_string();
+    env_setzen(&env, &[("KZ_RDP_TUNNEL", ziel), ("KZ_RDP_SCHLUESSEL", &pfad)]).map_err(fehler)?;
+
+    // Brücke neu starten, damit sie den Tunnel aufbaut
+    let node = node_besorgen(basis, NODE_QUELLE)?;
+    let mut suchpfad = vec![node.parent().map(Path::to_path_buf).unwrap_or_default()];
+    suchpfad.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    let suchpfad = std::env::join_paths(suchpfad).map_err(|e| e.to_string())?;
+    for skript in [".\\stop.bat", ".\\start.bat"] {
+        befehl(Path::new("cmd.exe"), &["/c", skript])
+            .current_dir(&ordner)
+            .env("PATH", &suchpfad)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .map_err(fehler)?;
+    }
+    Ok(oeffentlich)
+}
+
 pub struct Dialog {
     pub offen: bool,
     schluessel: Arc<Mutex<Option<String>>>,
@@ -256,6 +331,19 @@ mod tests {
         super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), &w("KZ_TEST_KEY"), false).unwrap();
         assert!(std::fs::read_to_string(basis.join("bruecke/.env")).unwrap().contains(&w("KZ_TEST_KEY")));
         assert!(super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), "falsch", false).is_err());
+    }
+
+    #[test]
+    fn ssh_ziel_und_env() {
+        assert!(super::ssh_ziel_gueltig("chico@kz.example.com"));
+        for falsch in ["server", "-oProxyCommand=x@h", "a@h x", "a@", "a@h;rm"] {
+            assert!(!super::ssh_ziel_gueltig(falsch), "{falsch}");
+        }
+        let datei = std::env::temp_dir().join("kz-env-test");
+        std::fs::write(&datei, "KZ_SERVER=x\nKZ_RDP_TUNNEL=alt\n").unwrap();
+        super::env_setzen(&datei, &[("KZ_RDP_TUNNEL", "neu")]).unwrap();
+        assert_eq!(std::fs::read_to_string(&datei).unwrap(), "KZ_SERVER=x\nKZ_RDP_TUNNEL=neu\n");
+        let _ = std::fs::remove_file(datei);
     }
 
     #[test]

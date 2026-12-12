@@ -5,7 +5,7 @@ import { api } from '../util.js';
 import { Fehler } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 
-const ZIELE = { pc: 'Mein PC', vps: 'VPS-Desktop' };
+const ZIELE = { pc: 'Mein PC', vps: 'Server-Desktop' };
 const FELDER = { username: 'Benutzername', password: 'Passwort', domain: 'Domäne (bei Bedarf)' };
 const begrenzen = (n, min, max) => Math.max(min, Math.min(max, Math.round(n)));
 
@@ -41,7 +41,7 @@ function RemoteDesktopInhalt() {
       ${Object.entries(ZIELE).map(([id, name]) => {
         const bereit = status?.guacd && status[id];
         const hinweis = !status ? 'Status wird geprüft …' : !status.guacd ? 'guacd läuft nicht' : status[id] ? 'Erreichbar' :
-          id === 'pc' ? 'PC aus oder RDP/PC-Brücke nicht an' : 'VPS-Desktop aus oder xrdp nicht an';
+          id === 'pc' ? 'PC aus oder RDP/PC-Brücke nicht an' : 'Server-Desktop aus oder xrdp nicht an';
         return html`<article class="karte rdp-ziel" key=${id}>
           <h2><${Icon} n="desktop" g=${24} /> ${name}</h2>
           <span class="abzeichen punkt" style=${{ '--f': bereit ? 'var(--ok)' : 'var(--text-2)' }}>${bereit ? 'Bereit' : 'Nicht verbunden'}</span>

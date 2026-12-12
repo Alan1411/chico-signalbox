@@ -28,6 +28,10 @@ pub struct Zustand {
     sicherheit_angefordert: bool,
     ntfy_entwurf: Option<String>,
     risiko_fragen: bool,
+    // Remote-Desktop einrichten
+    ssh_ziel: Option<String>,
+    rdp_ergebnis: Arc<Mutex<Option<Result<String, String>>>>,
+    rdp_laeuft: Arc<AtomicBool>,
     // Zugang
     zugang: Arc<Mutex<Option<Value>>>,
     zugang_angefordert: bool,
@@ -63,6 +67,11 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
 
     tresor::gate(ui, k, "Sicherheit", "Terminal, Remote-Desktop, Handy-Meldungen und die Windows-App ein- oder ausschalten.", |ui, k| sicherheit(ui, k, z));
     ui.add_space(10.0);
+
+    if !crate::bruecke::ist_lokal(&k.api.basis) {
+        remotedesktop(ui, k, z);
+        ui.add_space(10.0);
+    }
 
     // PC-Brücke und VPS-Claude
     if let Some(b) = k.d.bruecke.as_ref().filter(|b| b.get("lokal").and_then(Value::as_bool) != Some(true)) {
@@ -335,6 +344,49 @@ fn sicherheit(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 k.aufruf(|a| a.post("/api/sicherheit/ntfy-test", &json!({})), move |_| toasts.zeige(t("Testmeldung geschickt")));
             }
         });
+    });
+}
+
+const PFAD_SKRIPT: &str = "sudo bash ~/kommandozentrale/scripts/vps-rdp-einrichten.sh";
+
+fn befehlszeile(ui: &mut Ui, befehl: &str) {
+    ui.add(egui::Label::new(RichText::new(befehl).family(theme::mono())).wrap());
+    if theme::knopf_klein(ui, "Kopieren").clicked() { ui.ctx().copy_text(befehl.to_string()); }
+}
+
+fn remotedesktop(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    theme::karte(ui, "Remote-Desktop einrichten", |_| {}, |ui| {
+        ui.label(theme::klein(t("Vorher unter Sicherheit einschalten. Auf eigenes Risiko.")));
+        ui.add_space(6.0);
+        ui.label(RichText::new(t("Mein PC")).family(theme::fett()));
+        let host = k.api.basis.split("://").nth(1).unwrap_or("").split(['/', ':']).next().unwrap_or("").to_string();
+        let mut ziel = z.ssh_ziel.clone().unwrap_or_else(|| format!("benutzer@{host}"));
+        ui.label(theme::klein(t("SSH-Anmeldung auf deinem Server (benutzer@server)")));
+        if ui.add(egui::TextEdit::singleline(&mut ziel).desired_width(320.0)).changed() { z.ssh_ziel = Some(ziel.clone()); }
+        let laeuft = z.rdp_laeuft.load(Ordering::Relaxed);
+        if ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Richte ein …" } else { "Mein PC einrichten" }))).clicked() {
+            z.rdp_laeuft.store(true, Ordering::Relaxed);
+            *sperre(&z.rdp_ergebnis) = None;
+            let (slot, l) = (z.rdp_ergebnis.clone(), z.rdp_laeuft.clone());
+            let ziel = ziel.trim().to_string();
+            crate::app::hintergrund(&k.ctx, move || {
+                *sperre(&slot) = Some(crate::bruecke::rdp_einrichten(&crate::bruecke::basisordner(), &ziel));
+                l.store(false, Ordering::Relaxed);
+            });
+        }
+        ui.label(theme::klein(t("Schaltet den Remotedesktop an diesem PC ein (Windows fragt nach Administratorrechten) und verbindet die PC-Brücke mit dem Server.")));
+        match sperre(&z.rdp_ergebnis).clone() {
+            Some(Ok(schluessel)) => {
+                theme::hinweisbox(ui, "PC ist vorbereitet. Führe jetzt noch diesen Befehl einmal auf dem Server aus:");
+                befehlszeile(ui, &format!("{PFAD_SKRIPT} '{schluessel}'"));
+            }
+            Some(Err(e)) => theme::fehlerbox(ui, &e),
+            None => {}
+        }
+        ui.add_space(10.0);
+        ui.label(RichText::new(t("Server-Desktop")).family(theme::fett()));
+        ui.label(theme::klein(t("Diesen Befehl auf dem Server ausführen. Er installiert eine Desktop-Oberfläche, die nur über die Kommandozentrale erreichbar ist.")));
+        befehlszeile(ui, &format!("{PFAD_SKRIPT} --desktop"));
     });
 }
 
