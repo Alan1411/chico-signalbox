@@ -92,3 +92,7 @@ npm test
 ```
 
 Aufbau, Datenformate und Regeln für KI-Agenten stehen in [CLAUDE.md](CLAUDE.md).
+
+## Lizenz
+
+[MIT](LICENSE), © 2026 Chico. Die Bibliotheken und Schriften unter `vendor/` und `windows-app/assets/` haben ihre eigenen Lizenzen.
