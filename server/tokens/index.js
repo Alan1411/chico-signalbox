@@ -134,9 +134,20 @@ function eigeneAntwort(projekte) {
   return ergebnis;
 }
 
+// Die Einstellungen kommen vom Server: läuft der woanders (Linux), stehen dort seine Ordner, die es am PC nicht gibt
+// Ersetzt wird nur der Standard-Ordner eines anderen Rechners; selbst eingestellte Ordner bleiben (mit Fehlermeldung)
+export function pcPfade(pfade = {}) {
+  const standard = { claudeLogs: '.claude/projects', codexLogs: '.codex/sessions', agyLogs: '.gemini/antigravity-cli' };
+  return Object.fromEntries(Object.entries(standard).map(([k, ende]) => {
+    const p = pfade[k];
+    const fremd = p && !fs.existsSync(p) && p.replace(/\\/g, '/').replace(/\/+$/, '').endsWith(`/${ende}`);
+    return [k, fremd ? path.join(os.homedir(), ...ende.split('/')) : p];
+  }));
+}
+
 // Paket, das die PC-Brücke hochlädt (Projekt-Zuordnung mit den Projekten vom VPS)
 export async function pcPaket(pfade, projekte) {
-  await scannen(pfade);
+  await scannen(pcPfade(pfade));
   ergebnisSchluessel = '';
   return eigeneAntwort(projekte);
 }
