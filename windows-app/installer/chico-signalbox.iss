@@ -12,6 +12,8 @@
 AppId={{6E1B0C7A-3A55-4F0E-9B1D-2C7F4A8E5D31}
 AppName=Chico Signalbox
 AppVersion={#Version}
+; Name in der App-Liste ohne Version: die zeigt Windows schon darunter
+UninstallDisplayName=Chico Signalbox
 AppPublisher=Chico
 DefaultDirName={localappdata}\Programs\Chico Signalbox
 DefaultGroupName=Chico Signalbox
