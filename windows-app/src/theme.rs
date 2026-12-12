@@ -60,6 +60,21 @@ const WEISS: Palette = Palette {
 static IST_HELL: AtomicBool = AtomicBool::new(false);
 static AKTUELL: RwLock<Palette> = RwLock::new(DUNKEL);
 static DURCHSICHT_VORSCHAU: AtomicU8 = AtomicU8::new(255);
+static DURCHSICHT: AtomicU8 = AtomicU8::new(0);
+
+pub fn durchsicht_merken(wert: u8) {
+    DURCHSICHT.store(wert.min(70), Ordering::Relaxed);
+}
+
+/// Glas: Hintergründe werden durchsichtig (Flächen weniger als der Grund), Schrift und Fenster-Popups bleiben deckend.
+fn glas(mut pal: Palette, durchsicht: u8) -> Palette {
+    let d = f32::from(durchsicht.min(70)) / 100.0;
+    pal.bg = pal.bg.gamma_multiply(1.0 - d);
+    pal.bg2 = pal.bg2.gamma_multiply(1.0 - d * 0.7);
+    pal.card = pal.card.gamma_multiply(1.0 - d * 0.7);
+    pal.card2 = pal.card2.gamma_multiply(1.0 - d * 0.5);
+    pal
+}
 
 pub fn ist_hell(theme: &str) -> bool {
     matches!(theme, "hell" | "weiss")
@@ -254,10 +269,13 @@ fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
 /// Einmal beim Start und wieder, wenn Farbschema oder Signalfarbe wechseln.
 pub fn einrichten(ctx: &egui::Context, theme: &str, akzent: &str) {
     let hell = ist_hell(theme);
-    let pal = palette_fuer(theme, akzent);
+    let fest = palette_fuer(theme, akzent);
+    let pal = glas(fest, DURCHSICHT.load(Ordering::Relaxed));
     IST_HELL.store(hell, Ordering::Relaxed);
     *AKTUELL.write().unwrap_or_else(|e| e.into_inner()) = pal;
-    ctx.set_visuals_of(if hell { Theme::Light } else { Theme::Dark }, visuals(pal, !hell));
+    let mut v = visuals(pal, !hell);
+    v.window_fill = fest.card; // Popups und Menüs deckend, sonst liest man sie nicht
+    ctx.set_visuals_of(if hell { Theme::Light } else { Theme::Dark }, v);
     ctx.set_theme(if hell { ThemePreference::Light } else { ThemePreference::Dark });
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = Vec2::new(8.0, 6.0);

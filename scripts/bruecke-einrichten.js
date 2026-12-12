@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // PC-Brücke einrichten / Set up the PC bridge.
 //   node scripts/bruecke-einrichten.js [--sprache de|en]
+//   --auto: ohne Fragen (Windows-App), Werte aus KZ_SERVER, KZ_SCHLUESSEL und KZ_AUTOSTART=1
 // Verbindet diesen PC mit deiner Kommandozentrale (lokal oder auf dem Server): Adresse und API-Schlüssel prüfen,
 // in .env speichern, auf Wunsch Autostart einrichten und die Brücke starten. Mehrfach ausführbar.
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import readline from 'node:readline';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENV = path.join(ROOT, '.env');
 const sprache = process.argv.includes('--sprache') ? process.argv[process.argv.indexOf('--sprache') + 1] : '';
 const EN = sprache === 'en';
+const AUTO = process.argv.includes('--auto');
 const T = (de, en) => (EN ? en : de);
 
 const TTY = !!process.stdin.isTTY;
@@ -56,9 +58,9 @@ console.log(T('\nPC-Brücke einrichten\n', '\nSet up the PC bridge\n'));
 console.log(T('Du brauchst die Adresse deiner Kommandozentrale und einen API-Schlüssel\n(im Browser: Einstellungen → Zugang → neuen Schlüssel anlegen, oder bei der Einrichtung auf dem Server).\n',
   'You need the address of your Kommandozentrale and an API key\n(in the browser: Settings → Access → create a new key, or during setup on the server).\n'));
 
-let server = (await frage(T('Adresse (z. B. https://kz.example.com oder http://localhost:4400)', 'Address (e.g. https://kz.example.com or http://localhost:4400)'), alt.KZ_SERVER || '')).replace(/\/+$/, '');
+let server = (AUTO ? process.env.KZ_SERVER || '' : await frage(T('Adresse (z. B. https://kz.example.com oder http://localhost:4400)', 'Address (e.g. https://kz.example.com or http://localhost:4400)'), alt.KZ_SERVER || '')).replace(/\/+$/, '');
 if (!/^https?:\/\/[^\s/]+/.test(server)) abbruch(T('Das ist keine gültige Adresse (mit http:// oder https://).', 'That is not a valid address (with http:// or https://).'));
-let schluessel = await geheim(T(`API-Schlüssel${alt.KZ_SCHLUESSEL ? ' (leer = bisherigen behalten)' : ''}`, `API key${alt.KZ_SCHLUESSEL ? ' (empty = keep the current one)' : ''}`));
+let schluessel = AUTO ? process.env.KZ_SCHLUESSEL : await geheim(T(`API-Schlüssel${alt.KZ_SCHLUESSEL ? ' (leer = bisherigen behalten)' : ''}`, `API key${alt.KZ_SCHLUESSEL ? ' (empty = keep the current one)' : ''}`));
 if (!schluessel) schluessel = alt.KZ_SCHLUESSEL || '';
 if (!schluessel) abbruch(T('Ohne Schlüssel geht es nicht.', 'It does not work without a key.'));
 
@@ -74,7 +76,10 @@ try {
 
 // Die Brücke lauscht lokal für den Zwischenablage-Wächter; läuft dort schon etwas anderes, anderen Port nehmen
 let port = Number(alt.KZ_PORT || 4321);
-if (!(await frei(port)) && !alt.KZ_PORT) {
+if (AUTO && alt.KZ_SERVER && process.platform === 'win32') spawnSync('cmd.exe', ['/c', '.\\stop.bat'], { cwd: ROOT, stdio: 'ignore', windowsHide: true });
+if (AUTO) {
+  if (!alt.KZ_SERVER) while (port < 4330 && !(await frei(port))) port++;
+} else if (!(await frei(port)) && !alt.KZ_PORT) {
   const vorschlag = [4322, 4323, 4324, 4325].find((p) => p !== port) || 4322;
   console.log(T(`Port ${port} ist auf diesem PC schon belegt (vielleicht läuft hier schon eine Kommandozentrale).`, `Port ${port} is already in use on this PC (maybe another Kommandozentrale is running).`));
   port = Number(await frage(T('Anderer Port für die Brücke', 'Other port for the bridge'), String(vorschlag)));
@@ -89,7 +94,7 @@ console.log(T(`✓ Gespeichert: ${ENV}`, `✓ Saved: ${ENV}`));
 
 const node = process.execPath;
 if (process.platform === 'win32') {
-  if (await jaNein(T('\nBrücke beim Anmelden automatisch starten?', '\nStart the bridge automatically at login?'), false)) {
+  if (AUTO ? process.env.KZ_AUTOSTART === '1' : await jaNein(T('\nBrücke beim Anmelden automatisch starten?', '\nStart the bridge automatically at login?'), false)) {
     const q = (s) => `""${s}""`;
     const vbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`,
       `s.Run "${q(node)} scripts\\bruecke.js", 0`,
@@ -98,8 +103,8 @@ if (process.platform === 'win32') {
     fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
     console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
   }
-  if (await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
-    spawn('cmd.exe', ['/c', 'start.bat'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true }).unref();
+  if (AUTO || await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
+    spawn('cmd.exe', ['/c', '.\\start.bat'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true }).unref();
     console.log(T('✓ Gestartet (start.bat). Beenden mit stop.bat. Log: cache\\bruecke.log', '✓ Started (start.bat). Stop with stop.bat. Log: cache\\bruecke.log'));
   } else console.log(T('Später starten: start.bat doppelklicken.', 'Start later: double-click start.bat.'));
 } else {

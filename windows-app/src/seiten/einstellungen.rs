@@ -64,6 +64,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 theme::abzeichen(ui, if verbunden { "verbunden" } else { "nicht verbunden" }, if verbunden { theme::p().ok } else { theme::p().text3 });
                 ui.label(theme::klein(if verbunden { t(&format!("{} seit {}", txt(b, "name"), datum_zeit(&txt(b, "seit")))) } else { t("Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).") }));
                 ui.label(theme::klein(t("Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC.")));
+                if theme::knopf(ui, "PC-Brücke einrichten").clicked() { crate::bruecke::NOCHMAL.store(true, std::sync::atomic::Ordering::Relaxed); }
             });
             theme::karte(&mut sp[1], "VPS-Claude", |_| {}, |ui| {
                 let modus = e.get("vpsClaude").and_then(Value::as_str).unwrap_or("pcAus").to_string();

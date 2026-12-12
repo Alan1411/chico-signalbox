@@ -8,11 +8,12 @@
 // über `ViewportCommand::StartDrag`. Schlägt etwas hier fehl, bleibt die normale Windows-Titelleiste einfach stehen.
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows_sys::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMSBT_AUTO, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetWindowLongW, GetWindowRect, IsZoomed, SetLayeredWindowAttributes, SetWindowLongW, SetWindowPos, GWL_EXSTYLE, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT,
-    LWA_ALPHA, NCCALCSIZE_PARAMS, SM_CXFRAME, SM_CXPADDEDBORDER, SM_CYFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_NCCALCSIZE, WM_NCHITTEST, WS_EX_LAYERED,
+    GetWindowRect, IsZoomed, SetWindowPos, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT,
+    NCCALCSIZE_PARAMS, SM_CXFRAME, SM_CXPADDEDBORDER, SM_CYFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_NCCALCSIZE, WM_NCHITTEST,
 };
 
 const KENNUNG: usize = 0x4B5A; // „KZ“, die Kennung dieser Unterklasse
@@ -33,29 +34,18 @@ pub fn titelleiste_ausblenden(frame: &eframe::Frame) -> bool {
     true
 }
 
-/// Setzt die Fenster-Durchsicht (0..=70 %) über WS_EX_LAYERED + LWA_ALPHA. 0 stellt ein normales Fenster wieder her.
+/// Durchsicht als Glas: Windows zeichnet hinter das Fenster den weichgezeichneten Desktop (Acrylic, ab Windows 11 22H2),
+/// die App malt ihren Hintergrund halb durchsichtig (theme.rs), die Schrift bleibt deckend. 0 = normales Fenster.
 pub fn durchsicht_setzen(frame: &eframe::Frame, durchsicht: u8) -> bool {
     let Ok(handle) = frame.window_handle() else { return false };
     let RawWindowHandle::Win32(w) = handle.as_raw() else { return false };
     let hwnd = w.hwnd.get() as HWND;
-    let d = durchsicht.min(70);
-    // SAFETY: hwnd gehört zu dieser App; GWL_EXSTYLE / SetLayeredWindowAttributes gelten fensterweit.
+    let art: i32 = if durchsicht == 0 { DWMSBT_AUTO } else { DWMSBT_TRANSIENTWINDOW };
+    // SAFETY: hwnd gehört zu dieser App; der Aufruf liest nur den übergebenen Wert. Ältere Windows lehnen die Art ab (dann ohne Weichzeichner).
     unsafe {
-        let ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
-        if d == 0 {
-            if (ex & WS_EX_LAYERED) != 0 {
-                SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
-                SetWindowLongW(hwnd, GWL_EXSTYLE, (ex & !WS_EX_LAYERED) as i32);
-                SetWindowPos(hwnd, std::ptr::null_mut(), 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-            }
-            return true;
-        }
-        if (ex & WS_EX_LAYERED) == 0 {
-            SetWindowLongW(hwnd, GWL_EXSTYLE, (ex | WS_EX_LAYERED) as i32);
-        }
-        let alpha = ((100 - d) as f32 * 255.0 / 100.0).round() as u8;
-        SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA) != 0
+        DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE as u32, (&art as *const i32).cast(), size_of::<i32>() as u32);
     }
+    true
 }
 
 unsafe extern "system" fn fenster_prozedur(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM, _kennung: usize, _daten: usize) -> LRESULT {

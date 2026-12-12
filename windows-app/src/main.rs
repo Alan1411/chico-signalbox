@@ -405,6 +405,10 @@ impl App {
 }
 
 impl eframe::App for App {
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        if self.durchsicht_angewandt == 0 { visuals.panel_fill.to_normalized_gamma_f32() } else { [0.0; 4] }
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         if !self.fenster_bereit {
@@ -434,6 +438,8 @@ impl eframe::App for App {
         let wunsch_durchsicht = theme::durchsicht_vorschau().unwrap_or(self.design.durchsicht);
         if wunsch_durchsicht != self.durchsicht_angewandt && fenster::durchsicht_setzen(frame, wunsch_durchsicht) {
             self.durchsicht_angewandt = wunsch_durchsicht;
+            theme::durchsicht_merken(wunsch_durchsicht);
+            theme::einrichten(&ctx, &self.design.theme, &self.design.akzent);
         }
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
@@ -691,10 +697,22 @@ fn fenster_icon() -> egui::IconData {
     }
 }
 
+/// Nur DirectX 12 über DirectComposition kann durch das Fenster sehen lassen; OpenGL bleibt als Ersatz.
+fn glas_faehig() -> eframe::WgpuConfiguration {
+    use eframe::{egui_wgpu::WgpuSetup, wgpu};
+    let mut c = eframe::WgpuConfiguration::default();
+    if let WgpuSetup::CreateNew(neu) = &mut c.wgpu_setup {
+        neu.instance_descriptor.backends = wgpu::Backends::from_env().unwrap_or(wgpu::Backends::DX12 | wgpu::Backends::GL);
+        neu.instance_descriptor.backend_options.dx12.presentation_system = wgpu::Dx12SwapchainKind::DxgiFromVisual;
+    }
+    c
+}
+
 fn main() -> eframe::Result {
     let optionen = eframe::NativeOptions {
         // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
-        viewport: egui::ViewportBuilder::default().with_title("Kommandozentrale").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())),
+        viewport: egui::ViewportBuilder::default().with_title("Kommandozentrale").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true),
+        wgpu_options: glas_faehig(),
         ..Default::default()
     };
     eframe::run_native("Kommandozentrale", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
