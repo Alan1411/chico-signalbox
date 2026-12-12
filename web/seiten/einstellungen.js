@@ -4,7 +4,7 @@ import { useStore, aktion, api, toast, KIS, WER, werName, datum, datumZeit, zahl
 import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 import { SPRACHEN } from '../sprache.js';
-import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden } from '../design.js';
+import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
 
 // Abmelden braucht kein Entsperren (und steht deshalb auch im Entsperr-Fenster zur Verfügung)
@@ -143,6 +143,7 @@ function Darstellung({ e }) {
   return html`<${Abschnitt} titel="Darstellung" geaendert=${geaendert} onSpeichern=${() => speichern({ farben: f }, 'Farben gespeichert')}>
     <div data-roh>${wahl('🌐', SPRACHEN, e.sprache || 'de', (sprache) => ({ sprache }))}</div>
     ${wahl('Farbschema', SCHEMEN, e.theme || 'dunkel', (theme) => ({ theme }))}
+    ${wahl('Schriftart', SCHRIFTEN, e.schrift || 'tafel', (schrift) => ({ schrift }))}
     ${wahl('Signalfarbe', AKZENTE, e.akzent || 'orange', (akzent) => ({ akzent }))}
     ${wahl('Hintergrund', HINTERGRUENDE, hintergrund, (h) => ({ hintergrund: h }))}
     ${hintergrund === 'bild' && html`<div class="zeile" style="margin-bottom:12px"><label class="knopf klein"><${Icon} n="upload" /> Bild wählen<input type="file" accept="image/*" hidden onChange=${bildWaehlen} /></label>

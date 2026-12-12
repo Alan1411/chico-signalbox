@@ -6,7 +6,7 @@ import { protokoll } from './store.js';
 import { OEFFENTLICH, passwortHash, clientIp, sperreFuer, falscheAnmeldung, passwortOk, totpPruefen, zugangAendern, zugangLesen } from './login.js';
 import { IDLE, istEntsperrt, istDauerhaft, entsperren, dauerhaftEntsperren, sperren, abgelaufene, entsperrteIds, braucheEntsperrt } from './tresor.js';
 import { sicherheit, speichern, abgelaufen, erlaubt, STUNDEN } from './sicherheit.js';
-import { zugriffMelden } from './meldungen.js';
+import { zugriffMelden, pushen } from './meldungen.js';
 import { bus } from './router.js';
 
 const ohneSchluessel = (req) => req.sitzung && req.sitzung.art !== 'schluessel';
@@ -75,9 +75,10 @@ function sitzungVorhanden(sid) {
 
 // Sicherheits-Schalter (sicherheit.js): lesen und ändern nur entsperrt, nie mit API-Schlüssel
 const sicht = () => sicherheit();
+const mitSchluessel = (req, json) => req.sitzung?.art === 'schluessel' && (json(403, { fehler: 'Nicht mit einem API-Schlüssel' }), true);
 route('GET', '/api/sicherheit', ({ req, json }) => braucheEntsperrt(req, json) || json(200, sicht()));
 route('POST', '/api/sicherheit', async ({ req, body, json }) => {
-  if (braucheEntsperrt(req, json)) return;
+  if (mitSchluessel(req, json) || braucheEntsperrt(req, json)) return;
   const neu = await body(4096);
   const s = sicherheit();
   for (const k of ['hello', 'fern', 'dauerhaft']) if (typeof neu[k] === 'boolean') s[k] = neu[k];
@@ -85,12 +86,23 @@ route('POST', '/api/sicherheit', async ({ req, body, json }) => {
     if (!STUNDEN.includes(neu.appStunden)) return json(400, { fehler: 'Diese Dauer gibt es nicht' });
     s.appStunden = neu.appStunden;
   }
+  if (typeof neu.ntfy === 'string') {
+    const z = neu.ntfy.trim();
+    if (z && !/^https:\/\/[^\/\s?#]+\/[A-Za-z0-9_-]{1,64}$/.test(z)) return json(400, { fehler: 'Die ntfy-Adresse muss so aussehen: https://ntfy.sh/dein-geheimer-kanal' });
+    s.ntfy = z;
+  }
   speichern(s);
   // Terminal und Remote-Desktop abgeschaltet: offene Verbindungen sofort schließen
   if (neu.fern === false) bus.dispatchEvent(Object.assign(new Event('gesperrt'), { ids: entsperrteIds(), grund: 'Ausgeschaltet' }));
   protokoll({ wer: 'ich', text: `Sicherheits-Einstellung geändert: ${Object.keys(neu).join(', ')}`, art: 'system' });
   if (OEFFENTLICH) zugriffMelden(req, 'Sicherheits-Einstellung geändert', { schluessel: 'sicherheit', ip: clientIp(req) });
   return json(200, sicht());
+});
+
+route('POST', '/api/sicherheit/ntfy-test', async ({ req, json }) => {
+  if (mitSchluessel(req, json) || braucheEntsperrt(req, json)) return;
+  const fehler = await pushen({ titel: 'Testmeldung', text: 'Die Kommandozentrale erreicht dein Handy.', art: 'info' });
+  return fehler ? json(400, { fehler }) : json(200, { ok: true });
 });
 
 // Aufsicht: Leerlauf lässt die Sperre zufallen, abgemeldete oder widerrufene Sitzungen verlieren sie sofort

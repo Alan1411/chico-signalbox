@@ -50,6 +50,10 @@ Beim ersten Start fragt die App, wie du die Kommandozentrale benutzen willst:
 
 Hast du schon einen Server, gib seine Adresse ein und melde dich mit dem Passwort an.
 
+## Terminal, Remote-Desktop und Handy-Meldungen
+
+Unter **Einstellungen → Sicherheit** (Web und Windows-App). Terminal und Remote-Desktop sind bei einer neuen Installation aus und gehen nur mit eigener Domain auf einem Linux-Server. Einschalten auf eigenes Risiko. Für Meldungen aufs Handy trägst du dort eine [ntfy](https://ntfy.sh)-Adresse ein und abonnierst denselben Kanal in der ntfy-App.
+
 ## Module
 
 Immer dabei: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest du in der Ersteinrichtung oder in `config.json` unter `module` ein oder aus. Danach den Server neu starten.

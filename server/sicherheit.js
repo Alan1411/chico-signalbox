@@ -8,7 +8,7 @@ import { DATA } from './store.js';
 
 const AN = !!process.env.KZ_HOST;
 const DATEI = path.join(DATA, 'sicherheit.json');
-const NEU = { hello: false, fern: false, dauerhaft: false, appStunden: 24 };
+const NEU = { hello: false, fern: false, dauerhaft: false, appStunden: 24, ntfy: '' };
 const BESTAND = { hello: true, fern: true, dauerhaft: true, appStunden: 0 };
 export const STUNDEN = [0, 1, 8, 24, 168]; // 0 = Windows-App läuft nicht extra ab (nur 90 Tage ohne Nutzung)
 

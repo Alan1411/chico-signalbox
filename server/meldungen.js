@@ -3,20 +3,23 @@
 // Auslöser: Eingang erledigt (aktionen.js), kz melden, Token-Limit 80/100 %, PC-Brücke länger weg (pc.js).
 import { KONFIG } from './konfig.js';
 import { aendern, lesen, id, jetzt } from './store.js';
+import { sicherheit } from './sicherheit.js';
 
 const MAX = 200;
-// Zusätzlich echte Push-Mitteilung über die App „ntfy“ (KZ_NTFY = https://ntfy.sh/<geheimer-kanal>),
-// weil iOS die eigene App im Hintergrund nur selten weckt. Als JSON, damit Umlaute im Titel gehen.
-const NTFY = process.env.KZ_NTFY || '';
+// Zusätzlich echte Push-Mitteilung über die App „ntfy“: Kanal aus Einstellungen → Sicherheit, sonst KZ_NTFY aus der .env.
+const kanal = () => sicherheit().ntfy || process.env.KZ_NTFY || '';
 const SYMBOL = { eingang: 'white_check_mark', frage: 'question', limit: 'warning', pc: 'computer', info: 'bell', angriff: 'rotating_light' };
-function pushen(m) {
-  if (!NTFY) return;
+/** Gibt null zurück, wenn ntfy die Meldung angenommen hat, sonst den Grund. */
+export async function pushen(m) {
+  const ziel = kanal();
+  if (!ziel) return 'Kein ntfy-Kanal eingetragen';
   try {
-    const u = new URL(NTFY);
-    fetch(u.origin, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ topic: u.pathname.slice(1), title: m.titel, message: m.text || m.titel, tags: [SYMBOL[m.art] || 'bell'], click: 'kommando://meldungen' }) }) // öffnet die App „Kommando“
-      .catch((e) => console.error('ntfy:', e.message));
-  } catch (e) { console.error('ntfy:', e.message); }
+    const u = new URL(ziel);
+    const r = await fetch(u.origin, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ topic: u.pathname.slice(1), title: m.titel, message: m.text || m.titel, tags: [SYMBOL[m.art] || 'bell'] }) });
+    if (!r.ok) throw new Error(`Antwort ${r.status}`);
+    return null;
+  } catch (e) { console.error('ntfy:', e.message); return `ntfy: ${e.message}`; }
 }
 const NAME = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity', get ich() { return KONFIG.name || 'Ich'; } };
 export const werName = (w) => NAME[w] || w || 'Jemand';

@@ -23,6 +23,11 @@ pub struct Zustand {
     pfade: Option<Vec<String>>,
     durchsicht_entwurf: Option<u8>,
     durchsicht_server: u8,
+    // Sicherheit
+    sicherheit: Arc<Mutex<Option<Value>>>,
+    sicherheit_angefordert: bool,
+    ntfy_entwurf: Option<String>,
+    risiko_fragen: bool,
     // Zugang
     zugang: Arc<Mutex<Option<Value>>>,
     zugang_angefordert: bool,
@@ -54,6 +59,9 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     ui.add_space(10.0);
 
     tresor::gate(ui, k, "Zugang", "Hier legst du API-Schlüssel an und meldest Geräte ab.", |ui, k| zugang(ui, k, z));
+    ui.add_space(10.0);
+
+    tresor::gate(ui, k, "Sicherheit", "Terminal, Remote-Desktop, Handy-Meldungen und die Windows-App ein- oder ausschalten.", |ui, k| sicherheit(ui, k, z));
     ui.add_space(10.0);
 
     // PC-Brücke und VPS-Claude
@@ -102,6 +110,15 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 for (id, name) in theme::SCHEMEN {
                     if theme::wahl(ui, design.theme == id, name).clicked() && design.theme != id {
                         patch(k, json!({ "theme": id }), name);
+                    }
+                }
+            });
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Schriftart"));
+                for (id, name) in theme::SCHRIFTEN {
+                    if theme::wahl(ui, design.schrift == id, name).clicked() && design.schrift != id {
+                        patch(k, json!({ "schrift": id }), name);
                     }
                 }
             });
@@ -259,6 +276,63 @@ fn zugang(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                     k.aufruf(move |a| a.post("/api/zugang/widerrufen", &body), move |_| { if let Ok(d) = api.get("/api/zugang") { *sperre(&zugang_slot) = Some(d); } });
                 }
                 ui.end_row();
+            }
+        });
+    });
+}
+
+fn sicherheit(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    if !z.sicherheit_angefordert {
+        z.sicherheit_angefordert = true;
+        let slot = z.sicherheit.clone();
+        k.aufruf(|a| a.get("/api/sicherheit"), move |j| *sperre(&slot) = Some(j));
+    }
+    let Some(s) = sperre(&z.sicherheit).clone() else {
+        ui.label(theme::klein(t("Lade …")));
+        if theme::knopf_klein(ui, "Neu laden").clicked() { z.sicherheit_angefordert = false; }
+        return;
+    };
+    let setze = |k: &Kontext, slot: Arc<Mutex<Option<Value>>>, patch: Value| {
+        let toasts = k.toasts.clone();
+        k.aufruf(move |a| a.post("/api/sicherheit", &patch), move |j| { *sperre(&slot) = Some(j); toasts.zeige(t("Gespeichert")); });
+    };
+    let an = |name: &str| s.get(name).and_then(Value::as_bool) == Some(true);
+    theme::karte(ui, "Sicherheit", |_| {}, |ui| {
+        let mut fern = an("fern") || z.risiko_fragen;
+        if ui.checkbox(&mut fern, t("Terminal und Remote-Desktop (auf eigenes Risiko)")).changed() {
+            if fern { z.risiko_fragen = true; } else { z.risiko_fragen = false; setze(k, z.sicherheit.clone(), json!({ "fern": false })); }
+        }
+        if z.risiko_fragen {
+            theme::hinweisbox(ui, "Auf eigenes Risiko: Wer in dein Konto kommt, kann damit Befehle auf deinem Server ausführen und deinen PC fernsteuern. Wirklich einschalten?");
+            ui.horizontal(|ui| {
+                if theme::primaer(ui, "Ja, auf eigenes Risiko").clicked() { z.risiko_fragen = false; setze(k, z.sicherheit.clone(), json!({ "fern": true })); }
+                if theme::knopf(ui, "Abbrechen").clicked() { z.risiko_fragen = false; }
+            });
+        }
+        ui.label(theme::klein(t("Gibt es nur mit eigener Domain auf einem Linux-Server.")));
+        for (name, text) in [("hello", "Hello Claude und Chats"), ("dauerhaft", "Windows-App dauerhaft entsperrt")] {
+            let mut wert = an(name);
+            if ui.checkbox(&mut wert, t(text)).changed() { setze(k, z.sicherheit.clone(), json!({ name: wert })); }
+        }
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(t("Windows-App muss sich neu anmelden nach"));
+            let stunden = s.get("appStunden").and_then(Value::as_u64).unwrap_or(24);
+            for (h, name) in [(0, "nie"), (1, "1 Stunde"), (8, "8 Stunden"), (24, "1 Tag"), (168, "7 Tage")] {
+                if theme::wahl(ui, stunden == h, name).clicked() && stunden != h { setze(k, z.sicherheit.clone(), json!({ "appStunden": h })); }
+            }
+        });
+        ui.add_space(8.0);
+        ui.label(t("Meldungen aufs Handy (ntfy-Adresse)"));
+        let gespeichert = txt(&s, "ntfy");
+        let mut kanal = z.ntfy_entwurf.clone().unwrap_or_else(|| gespeichert.clone());
+        if ui.add(egui::TextEdit::singleline(&mut kanal).hint_text("https://ntfy.sh/dein-geheimer-kanal").desired_width(420.0)).changed() { z.ntfy_entwurf = Some(kanal.clone()); }
+        ui.label(theme::klein(t("Installiere die App „ntfy“ am Handy und abonniere denselben Kanal. Wer den Namen kennt, kann mitlesen, deshalb einen langen Zufallsnamen nehmen.")));
+        ui.horizontal_wrapped(|ui| {
+            if theme::primaer(ui, "Speichern").clicked() { setze(k, z.sicherheit.clone(), json!({ "ntfy": kanal.trim() })); z.ntfy_entwurf = None; }
+            if theme::knopf(ui, "Test schicken").clicked() && !gespeichert.is_empty() {
+                let toasts = k.toasts.clone();
+                k.aufruf(|a| a.post("/api/sicherheit/ntfy-test", &json!({})), move |_| toasts.zeige(t("Testmeldung geschickt")));
             }
         });
     });

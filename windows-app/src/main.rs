@@ -147,7 +147,7 @@ impl App {
     fn neu(cc: &eframe::CreationContext<'_>) -> Self {
         let design = speicher::design_lesen();
         sprache::setzen(&design.sprache);
-        theme::schriften_einrichten(&cc.egui_ctx);
+        theme::schriften_einrichten(&cc.egui_ctx, &design.schrift);
         theme::einrichten(&cc.egui_ctx, &design.theme, &design.akzent);
         update::aufraeumen();
         bruecke::paket_aktualisieren();
@@ -453,9 +453,11 @@ impl eframe::App for App {
                     let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent;
                     let sprache_neu = neu.sprache != self.design.sprache;
                     let durchsicht_neu = neu.durchsicht != self.design.durchsicht;
+                    let schrift_neu = neu.schrift != self.design.schrift;
                     self.design = neu;
                     speicher::design_speichern(&self.design);
                     if farbe_neu { theme::einrichten(&ctx, &self.design.theme, &self.design.akzent); }
+                    if schrift_neu { theme::schriften_einrichten(&ctx, &self.design.schrift); }
                     if sprache_neu { sprache::setzen(&self.design.sprache); }
                     if durchsicht_neu { theme::durchsicht_vorschau_setzen(None); }
                 }

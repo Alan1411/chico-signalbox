@@ -3,13 +3,15 @@
 export const SCHEMEN = [['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['hell', 'Hell'], ['weiss', 'Weiß']];
 export const AKZENTE = [['orange', 'Orange', '#ff4a1c'], ['blau', 'Blau', '#3d8bff'], ['gruen', 'Grün', '#22b56b'], ['violett', 'Violett', '#9a6bff'], ['pink', 'Pink', '#f0468f']];
 export const HINTERGRUENDE = [['ton', 'Einfarbig'], ['verlauf', 'Farbverlauf'], ['raster', 'Raster'], ['bild', 'Eigenes Bild']];
+export const SCHRIFTEN = [['tafel', 'Tafel'], ['system', 'System'], ['verdana', 'Verdana'], ['serif', 'Serifen'], ['mono', 'Schreibmaschine']];
 export const istHell = (theme) => theme === 'hell' || theme === 'weiss';
 
 export function designAnwenden(e) {
   const h = document.documentElement;
-  const d = { theme: e?.theme || 'dunkel', akzent: e?.akzent || 'orange', hintergrund: e?.hintergrund || 'ton', durchsicht: Math.min(70, Math.max(0, Number(e?.durchsicht) || 0)) };
+  const d = { theme: e?.theme || 'dunkel', akzent: e?.akzent || 'orange', hintergrund: e?.hintergrund || 'ton', durchsicht: Math.min(70, Math.max(0, Number(e?.durchsicht) || 0)), schrift: e?.schrift || 'tafel' };
   h.dataset.theme = d.theme;
   h.dataset.akzent = d.akzent;
+  h.dataset.schrift = d.schrift;
   h.dataset.hintergrund = d.hintergrund;
   h.toggleAttribute('data-glas', d.durchsicht > 0);
   h.style.setProperty('--deck', `${100 - d.durchsicht}%`);

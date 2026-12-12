@@ -170,7 +170,9 @@ pub fn punkt() -> FontFamily { FontFamily::Name("Punkt".into()) } // Doto: Punkt
 pub fn mono() -> FontFamily { FontFamily::Monospace }
 pub fn mono_fett() -> FontFamily { FontFamily::Name("MonoFett".into()) }
 
-fn schriften() -> FontDefinitions {
+pub const SCHRIFTEN: [(&str, &str); 5] = [("tafel", "Tafel"), ("system", "System"), ("verdana", "Verdana"), ("serif", "Serifen"), ("mono", "Schreibmaschine")];
+
+fn schriften(wahl: &str) -> FontDefinitions {
     let mut f = FontDefinitions::default(); // die eingebauten bleiben als Auffang für Zeichen, die unsere Schriften nicht haben (Pfeile, Symbole)
     let dateien: [(&str, &'static [u8]); 6] = [
         ("Geist", include_bytes!("../assets/Geist-Regular.ttf")),
@@ -207,6 +209,19 @@ fn schriften() -> FontDefinitions {
     f.families.insert(anzeige(), mit_auffang(&["Unbounded", "GeistFett"], win_fett.as_deref(), &auffang_prop));
     f.families.insert(mono_fett(), mit_auffang(&["GeistMonoFett"], win_mono_fett.as_deref(), &auffang_mono));
     f.families.insert(punkt(), mit_auffang(&["Doto", "GeistMono"], None, &auffang_mono));
+    // Gewählte Schrift (Einstellungen → Darstellung) vor die Standardschrift setzen
+    let eigene = match wahl {
+        "system" => win_prop.clone().zip(win_fett.clone()),
+        "verdana" => lade_win("Verdana", "verdana.ttf").zip(lade_win("VerdanaFett", "verdanab.ttf")),
+        "serif" => lade_win("Georgia", "georgia.ttf").zip(lade_win("GeorgiaFett", "georgiab.ttf")),
+        "mono" => Some(("GeistMono".to_string(), "GeistMonoFett".to_string())),
+        _ => None,
+    };
+    if let Some((normal, dick)) = eigene {
+        for (familie, name) in [(FontFamily::Proportional, &normal), (fett(), &dick), (anzeige(), &dick)] {
+            f.families.entry(familie).or_default().insert(0, name.clone());
+        }
+    }
     // Pfeile und andere Zeichen, die weder Geist noch die eingebauten Schriften haben (→ ← ✓): Segoe UI Symbol gibt es auf jedem Windows
     if let Ok(bytes) = std::fs::read(r"C:\Windows\Fonts\seguisym.ttf") {
         f.font_data.insert("Symbole".into(), Arc::new(FontData::from_owned(bytes)));
@@ -217,8 +232,8 @@ fn schriften() -> FontDefinitions {
     f
 }
 
-pub fn schriften_einrichten(ctx: &egui::Context) {
-    ctx.set_fonts(schriften());
+pub fn schriften_einrichten(ctx: &egui::Context, wahl: &str) {
+    ctx.set_fonts(schriften(wahl));
 }
 
 fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {

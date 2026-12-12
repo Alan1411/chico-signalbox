@@ -78,11 +78,12 @@ pub struct Design {
     pub akzent: String,
     pub durchsicht: u8,
     pub sprache: String,
+    pub schrift: String,
 }
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "de".into() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "de".into(), schrift: "tafel".into() }
     }
 }
 
@@ -92,6 +93,7 @@ impl Design {
         if !matches!(self.akzent.as_str(), "orange" | "blau" | "gruen" | "violett" | "pink") { self.akzent = "orange".into(); }
         self.durchsicht = self.durchsicht.min(70);
         if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "de".into(); }
+        if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
         self
     }
 
@@ -102,6 +104,7 @@ impl Design {
             akzent: s("akzent"),
             durchsicht: e.get("durchsicht").and_then(Value::as_f64).unwrap_or(0.0).round().clamp(0.0, 70.0) as u8,
             sprache: s("sprache"),
+            schrift: s("schrift"),
         }
         .bereinigt()
     }

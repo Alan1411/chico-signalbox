@@ -122,3 +122,9 @@
 /* Durchsicht: Flächen lassen den Hintergrund durchscheinen, --deck ist ihre Deckkraft */
 :root[data-glas] :is(.kopf, .gleise, .fuss, .dock, .spalte, .bw-jetzt) { background: color-mix(in srgb, var(--bg-2) var(--deck), transparent); backdrop-filter: blur(10px); }
 :root[data-glas] :is(.karte, .kachel, .projekt-karten, .lauf-quelle, .lauf-karte) { background: color-mix(in srgb, var(--card) var(--deck), transparent); backdrop-filter: blur(10px); }
+
+/* Schriftart (Einstellungen → Darstellung). Nur Schriften, die das Gerät schon hat; die Punktmatrix-Ziffern bleiben. */
+:root[data-schrift="system"] { --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --display: var(--font); }
+:root[data-schrift="verdana"] { --font: Verdana, "DejaVu Sans", sans-serif; --display: var(--font); }
+:root[data-schrift="serif"] { --font: Georgia, "DejaVu Serif", serif; --display: var(--font); }
+:root[data-schrift="mono"] { --font: "Geist Mono", "Cascadia Mono", Consolas, monospace; --display: var(--font); }

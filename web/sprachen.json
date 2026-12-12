@@ -3914,5 +3914,22 @@
  "Ausführen": [
   "Run",
   "Wykonaj"
- ]
+ ],
+  "Schriftart": ["Font", "Czcionka"],
+  "Tafel": ["Board", "Tablica"],
+  "Serifen": ["Serif", "Szeryfowa"],
+  "Schreibmaschine": ["Typewriter", "Maszynowa"],
+  "Auf eigenes Risiko: Wer in dein Konto kommt, kann damit Befehle auf deinem Server ausführen und deinen PC fernsteuern. Wirklich einschalten?": ["At your own risk: whoever gets into your account can run commands on your server and control your PC. Really enable?", "Na własne ryzyko: kto dostanie się na twoje konto, może wykonywać polecenia na serwerze i sterować twoim komputerem. Na pewno włączyć?"],
+  "Auf eigenes Risiko. Immer erst nach dem Entsperren mit Passwort und 2FA-Code.": ["At your own risk. Always only after unlocking with password and 2FA code.", "Na własne ryzyko. Zawsze dopiero po odblokowaniu hasłem i kodem 2FA."],
+  "Terminal und Remote-Desktop (auf eigenes Risiko)": ["Terminal and remote desktop (at your own risk)", "Terminal i pulpit zdalny (na własne ryzyko)"],
+  "Ja, auf eigenes Risiko": ["Yes, at my own risk", "Tak, na własne ryzyko"],
+  "Gibt es nur mit eigener Domain auf einem Linux-Server.": ["Only available with your own domain on a Linux server.", "Dostępne tylko z własną domeną na serwerze Linux."],
+  "Terminal und Remote-Desktop gibt es nur mit eigener Domain auf einem Linux-Server.": ["Terminal and remote desktop are only available with your own domain on a Linux server.", "Terminal i pulpit zdalny są dostępne tylko z własną domeną na serwerze Linux."],
+  "Meldungen aufs Handy (ntfy-Adresse)": ["Phone notifications (ntfy address)", "Powiadomienia na telefon (adres ntfy)"],
+  "Installiere die App „ntfy“ am Handy und abonniere denselben Kanal. Wer den Namen kennt, kann mitlesen, deshalb einen langen Zufallsnamen nehmen.": ["Install the “ntfy” app on your phone and subscribe to the same channel. Anyone who knows the name can read along, so use a long random one.", "Zainstaluj aplikację „ntfy” w telefonie i zasubskrybuj ten sam kanał. Kto zna nazwę, może czytać, więc użyj długiej losowej."],
+  "Zufälligen Kanal erzeugen": ["Generate random channel", "Wygeneruj losowy kanał"],
+  "Test schicken": ["Send test", "Wyślij test"],
+  "Testmeldung geschickt": ["Test notification sent", "Wysłano powiadomienie testowe"],
+  "Neu laden": ["Reload", "Wczytaj ponownie"],
+  "Terminal, Remote-Desktop, Handy-Meldungen und die Windows-App ein- oder ausschalten.": ["Turn terminal, remote desktop, phone notifications and the Windows app on or off.", "Włącz lub wyłącz terminal, pulpit zdalny, powiadomienia i aplikację Windows."]
 }

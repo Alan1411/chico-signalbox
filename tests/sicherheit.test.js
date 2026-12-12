@@ -33,7 +33,7 @@ async function starten(t, sitzungen) {
 
 test('neue Installation: alles aus', async (t) => {
   const { datei, anfrage } = await starten(t, []);
-  assert.deepEqual(datei(), { hello: false, fern: false, dauerhaft: false, appStunden: 24 });
+  assert.deepEqual(datei(), { hello: false, fern: false, dauerhaft: false, appStunden: 24, ntfy: '' });
   assert.equal((await anfrage('/h/' + 'x'.repeat(43) + '?text=hallo')).text.includes('"chat"'), false, 'Geheim-Link gibt es nicht mehr');
 });
 
@@ -48,6 +48,9 @@ test('bestehende Installation: alles an, Chats nie mit API-Schlüssel, Windows-A
   assert.equal((await anfrage('/api/sicherheit', 'key', { fern: false })).status, 403);
   assert.equal((await anfrage('/api/sicherheit', 'win', { fern: false })).status, 403, 'nicht entsperrt');
   assert.equal((await anfrage('/api/alles', 'win')).status, 200);
+  assert.equal((await anfrage('/api/sicherheit', 'key', { ntfy: 'https://ntfy.sh/fremd' })).status, 403, 'Alarme nie mit API-Schlüssel umleiten');
+  assert.equal((await anfrage('/api/sicherheit/ntfy-test', 'key', {})).status, 403);
+  assert.equal((await anfrage('/api/sicherheit', 'win', { ntfy: 'https://ntfy.sh/fremd' })).status, 403, 'nicht entsperrt');
   fs.writeFileSync(path.join(ordner, 'sicherheit.json'), JSON.stringify({ ...datei(), hello: false, appStunden: 1 }));
   assert.equal((await anfrage('/api/alles', 'win')).status, 401, 'nach 1 Stunde neu anmelden');
   assert.equal((await anfrage('/api/alles', 'key')).status, 200, 'API-Schlüssel laufen nicht ab');
