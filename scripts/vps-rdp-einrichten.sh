@@ -10,13 +10,18 @@ BENUTZER="${SUDO_USER:?Bitte mit sudo als normaler Benutzer starten}"
 DESKTOP=0; SCHLUESSEL=""
 for a in "$@"; do case "$a" in --desktop) DESKTOP=1 ;; *) SCHLUESSEL="$a" ;; esac; done
 
-command -v docker >/dev/null || { apt-get update -q; apt-get install -y -q docker.io; }
-docker pull -q guacamole/guacd:1.5.5
-docker rm -f guacd >/dev/null 2>&1 || true
-docker run -d --name guacd --restart unless-stopped --network host guacamole/guacd:1.5.5 \
-  /opt/guacamole/sbin/guacd -b 127.0.0.1 -l 4822 -f >/dev/null
-sleep 2
-ss -ltn | grep -q '127.0.0.1:4822' && echo "guacd läuft auf 127.0.0.1:4822" || { echo "guacd startet nicht"; docker logs guacd | tail -5; exit 1; }
+# Läuft guacd schon (z. B. für eine zweite Installation auf diesem Server), bleibt er, wie er ist
+if ss -ltn | grep -q '127.0.0.1:4822'; then
+  echo "guacd läuft schon auf 127.0.0.1:4822"
+else
+  command -v docker >/dev/null || { apt-get update -q; apt-get install -y -q docker.io; }
+  docker pull -q guacamole/guacd:1.5.5
+  docker rm -f guacd >/dev/null 2>&1 || true
+  docker run -d --name guacd --restart unless-stopped --network host guacamole/guacd:1.5.5 \
+    /opt/guacamole/sbin/guacd -b 127.0.0.1 -l 4822 -f >/dev/null
+  sleep 2
+  ss -ltn | grep -q '127.0.0.1:4822' && echo "guacd läuft auf 127.0.0.1:4822" || { echo "guacd startet nicht"; docker logs guacd | tail -5; exit 1; }
+fi
 
 HEIM="$(getent passwd "$BENUTZER" | cut -d: -f6)"
 if [ "$DESKTOP" = 1 ]; then
@@ -34,7 +39,10 @@ fi
 if [[ "$SCHLUESSEL" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+\ kz-rdp-tunnel ]]; then
   AK="$HEIM/.ssh/authorized_keys"
   install -d -m 700 -o "$BENUTZER" -g "$(id -gn "$BENUTZER")" "$HEIM/.ssh"
-  touch "$AK"; sed -i '/kz-rdp-tunnel/d' "$AK"
+  touch "$AK"
+  KOERPER="$(echo "$SCHLUESSEL" | cut -d' ' -f2)"
+  grep -vF "$KOERPER" "$AK" > "$AK.neu" || true
+  mv "$AK.neu" "$AK"
   echo "restrict,port-forwarding,permitlisten=\"127.0.0.1:13389\",permitopen=\"127.0.0.1:9\",command=\"/bin/false\" $SCHLUESSEL" >> "$AK"
   chown "$BENUTZER": "$AK"; chmod 600 "$AK"
   echo "Tunnel-Schlüssel für $BENUTZER eingetragen (nur Port 13389, keine Shell)."
