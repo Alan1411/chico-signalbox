@@ -14,7 +14,7 @@ Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone <URL-dieses-Repos> kommandozentrale
+git clone https://github.com/Alan1411/Kommandozentrale kommandozentrale
 cd kommandozentrale
 node setup.js
 ```
@@ -42,7 +42,13 @@ Das Skript fragt nach Domain und E-Mail, prüft das DNS und richtet auf Wunsch C
 
 ### Windows-App
 
-Starte die App und gib die Server-Adresse ein. Ist der Server noch nicht eingerichtet, öffne die Adresse zuerst im Browser und schließe die Ersteinrichtung ab. Danach meldest du dich in der App mit dem Passwort an.
+Beim ersten Start fragt die App, wie du die Kommandozentrale benutzen willst:
+
+- **Lokal, auf diesem PC:** Die App installiert den Server selbst (nach `%LOCALAPPDATA%\Kommandozentrale\server`, fehlt Node.js, lädt sie es), startet ihn und öffnet die Ersteinrichtung im Browser. Du brauchst dafür weder Git noch Terminal.
+- **Lokal, auf einem anderen Rechner:** Anleitung in der App.
+- **Mit eigener Domain:** Anleitung in der App.
+
+Hast du schon einen Server, gib seine Adresse ein und melde dich mit dem Passwort an.
 
 ## Module
 

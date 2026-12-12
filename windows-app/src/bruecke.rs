@@ -25,14 +25,14 @@ pub fn ist_lokal(adresse: &str) -> bool {
 pub static NOCHMAL: AtomicBool = AtomicBool::new(false);
 
 const PAKET: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/bruecke-paket.rs"));
-const NODE_QUELLE: &str = "https://nodejs.org/dist/latest-v22.x";
+pub const NODE_QUELLE: &str = "https://nodejs.org/dist/latest-v22.x";
 
-fn basisordner() -> PathBuf {
+pub fn basisordner() -> PathBuf {
     PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Kommandozentrale")
 }
 
 /// Brücken-Dateien aus der exe schreiben. `.env`, `config.json`, `data` und `cache` daneben bleiben unberührt.
-fn paket_auspacken(ordner: &Path) -> Result<(), String> {
+pub fn paket_auspacken(ordner: &Path) -> Result<(), String> {
     for (name, inhalt) in PAKET {
         let ziel = ordner.join(name);
         std::fs::create_dir_all(ziel.parent().unwrap_or(ordner)).and_then(|_| std::fs::write(&ziel, inhalt)).map_err(|e| format!("{name}: {e}"))?;
@@ -40,15 +40,26 @@ fn paket_auspacken(ordner: &Path) -> Result<(), String> {
     std::fs::write(ordner.join("VERSION"), crate::update::VERSION).map_err(|e| e.to_string())
 }
 
-/// Nach einem App-Update: eine schon eingerichtete Brücke bekommt die neuen Dateien (wirkt beim nächsten Start).
+/// Nach einem App-Update: schon eingerichtete Brücke und Server bekommen die neuen Dateien (wirkt beim nächsten Start).
 pub fn paket_aktualisieren() {
-    let ordner = basisordner().join("bruecke");
-    if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) {
-        let _ = paket_auspacken(&ordner);
+    for ordner in ["bruecke", "server"].map(|n| basisordner().join(n)) {
+        if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) {
+            let _ = paket_auspacken(&ordner);
+        }
     }
 }
 
-fn befehl(programm: &Path, argumente: &[&str]) -> std::process::Command {
+/// Vorhandenes Node.js nehmen, sonst das selbst geladene, sonst laden.
+pub fn node_besorgen(basis: &Path, quelle: &str) -> Result<PathBuf, String> {
+    let eigenes = basis.join("node/node.exe");
+    if let Some(n) = node_pfad(Path::new("node")).or_else(|| node_pfad(&eigenes)) {
+        return Ok(n);
+    }
+    node_laden(quelle, &eigenes)?;
+    Ok(eigenes)
+}
+
+pub fn befehl(programm: &Path, argumente: &[&str]) -> std::process::Command {
     let mut c = std::process::Command::new(programm);
     c.args(argumente);
     #[cfg(windows)]
@@ -56,12 +67,12 @@ fn befehl(programm: &Path, argumente: &[&str]) -> std::process::Command {
     c
 }
 
-/// Vollständiger Pfad eines Node.js ab Version 22, sonst None.
+/// Vollständiger Pfad eines Node.js ab Version 22.5, sonst None.
 fn node_pfad(programm: &Path) -> Option<PathBuf> {
-    let a = befehl(programm, &["-p", "process.versions.node.split('.')[0] + '\\n' + process.execPath"]).output().ok()?;
+    let a = befehl(programm, &["-p", "const [a, b] = process.versions.node.split('.').map(Number); (a * 100 + b) + '\\n' + process.execPath"]).output().ok()?;
     let text = String::from_utf8_lossy(&a.stdout);
     let mut zeilen = text.lines();
-    (zeilen.next()?.trim().parse::<u32>().ok()? >= 22).then(|| PathBuf::from(zeilen.next().unwrap_or_default().trim()))
+    (zeilen.next()?.trim().parse::<u32>().ok()? >= 2205).then(|| PathBuf::from(zeilen.next().unwrap_or_default().trim()))
 }
 
 /// node.exe laden und gegen SHASUMS256.txt prüfen.
@@ -87,14 +98,7 @@ fn node_laden(quelle: &str, ziel: &Path) -> Result<(), String> {
 
 /// Brücke auspacken, `.env` schreiben, auf Wunsch Autostart einrichten und starten. Der Schlüssel geht per Umgebung, nie als Argument.
 fn einrichten(basis: &Path, node_quelle: &str, server: &str, schluessel: &str, autostart: bool) -> Result<(), String> {
-    let node = match node_pfad(Path::new("node")).or_else(|| node_pfad(&basis.join("node/node.exe"))) {
-        Some(n) => n,
-        None => {
-            let ziel = basis.join("node/node.exe");
-            node_laden(node_quelle, &ziel)?;
-            ziel
-        }
-    };
+    let node = node_besorgen(basis, node_quelle)?;
     let ordner = basis.join("bruecke");
     paket_auspacken(&ordner)?;
     // Ausgabe in eine Datei: eine Pipe hielte die gestartete Brücke offen.

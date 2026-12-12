@@ -4,17 +4,26 @@ const TXT = {
   titel: ['Einrichtung', 'Setup'],
   intro: ['Willkommen! Lege hier dein Passwort fest und wähle, was du brauchst. Alles lässt sich später in den Einstellungen ändern.', 'Welcome! Set your password and pick what you need. You can change everything later in Settings.'],
   code: ['Einmal-Code (steht im Terminal bei setup.js)', 'One-time code (shown in the terminal by setup.js)'],
+  konto: ['Dein Konto', 'Your account'],
   name: ['Dein Name', 'Your name'],
   pw: ['Passwort (mindestens 12 Zeichen)', 'Password (at least 12 characters)'],
   pw2: ['Passwort wiederholen', 'Repeat password'],
-  pfad: ['Ordner mit deinen Projekten (mehrere mit ; trennen, leer = keiner)', 'Folders with your projects (separate with ;, empty = none)'],
-  vault: ['Obsidian-Vault (leer = keiner)', 'Obsidian vault (empty = none)'],
-  module: ['Module (Übersicht, Projekte, Eingang und Einstellungen sind immer dabei)', 'Modules (overview, projects, inbox and settings are always on)'],
+  zeigen: ['Passwort anzeigen', 'Show password'],
+  zuKurz: ['Noch {n} Zeichen', '{n} more characters'],
+  ungleich: ['Die Passwörter stimmen nicht überein.', 'The passwords do not match.'],
+  passt: ['Passwort passt.', 'Password is good.'],
+  ordner: ['Ordner (kannst du leer lassen)', 'Folders (optional)'],
+  pfad: ['Ordner mit deinen Projekten, mehrere mit ; trennen', 'Folders with your projects, separate with ;'],
+  vault: ['Obsidian-Vault', 'Obsidian vault'],
+  modulkopf: ['Was brauchst du?', 'What do you need?'],
+  module: ['Übersicht, Projekte, Eingang und Einstellungen sind immer dabei.', 'Overview, projects, inbox and settings are always on.'],
+  zfkopf: ['Zweiter Faktor (2FA)', 'Second factor (2FA)'],
   zfan: ['2FA einrichten (empfohlen)', 'Set up 2FA (recommended)'],
+  zfhilfe: ['Zusätzlich zum Passwort fragt die Anmeldung dann einen Code aus einer Authenticator-App ab. Scanne dafür den QR-Code und tippe den Code ein.', 'Signing in then also asks for a code from an authenticator app. Scan the QR code and type the code.'],
   zfcode: ['6-stelliger Code aus der Authenticator-App', '6-digit code from the authenticator app'],
   los: ['Einrichten', 'Set up'],
   key: ['oder Schlüssel eintippen', 'or type the key'],
-  chats: ['Achtung: Chats lassen Claude auf dem PC ohne Rückfragen arbeiten.', 'Warning: chats let Claude work on the PC without asking.'],
+  chats: ['Claude arbeitet dabei ohne Rückfragen auf dem PC.', 'Claude then works on the PC without asking.'],
   neustart: ['Fertig. Wächter, Besucher oder Briefing starten erst nach einem Neustart des Servers.', 'Done. Guard, visitors and briefing start after the server restarts.'],
 };
 const t = (k) => TXT[k][EN ? 1 : 0];
@@ -35,7 +44,8 @@ for (const m of status.module || []) {
   l.innerHTML = '<input type="checkbox"><span></span>';
   l.firstChild.checked = m.an;
   l.firstChild.dataset.id = m.id;
-  l.lastChild.textContent = m.name[EN ? 1 : 0] + (m.id === 'chats' ? ` – ${t('chats')}` : '');
+  l.lastChild.textContent = m.name[EN ? 1 : 0];
+  if (m.id === 'chats') l.lastChild.append(Object.assign(document.createElement('small'), { textContent: t('chats') }));
   $('module').append(l);
 }
 
@@ -57,10 +67,21 @@ async function zweiFaktorZeigen() {
 $('zf-an').addEventListener('change', () => { if ($('zf-an').checked) zweiFaktorZeigen(); else { $('zf-feld').hidden = true; $('zfcode').required = false; } });
 if (status.domain) zweiFaktorZeigen();
 
+function pwPruefen() {
+  const a = $('pw').value, b = $('pw2').value;
+  const fehlt = 12 - a.length;
+  const text = !a ? '' : fehlt > 0 ? t('zuKurz').replace('{n}', fehlt) : !b ? '' : a !== b ? t('ungleich') : t('passt');
+  $('pwinfo').textContent = text;
+  $('pwinfo').className = 'klein' + (text === t('passt') ? ' gut' : ' schlecht');
+}
+$('pw').addEventListener('input', pwPruefen);
+$('pw2').addEventListener('input', pwPruefen);
+$('pwzeigen').addEventListener('change', () => { for (const id of ['pw', 'pw2']) $(id).type = $('pwzeigen').checked ? 'text' : 'password'; });
+
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('fehler').textContent = '';
-  if ($('pw').value !== $('pw2').value) { $('fehler').textContent = EN ? 'The passwords do not match.' : 'Die Passwörter stimmen nicht überein.'; return; }
+  if ($('pw').value !== $('pw2').value) { $('fehler').textContent = t('ungleich'); return; }
   $('knopf').disabled = true;
   try {
     const module = Object.fromEntries([...document.querySelectorAll('#module input')].map((i) => [i.dataset.id, i.checked]));

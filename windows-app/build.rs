@@ -25,11 +25,11 @@ fn main() {
     println!("cargo:rerun-if-changed=update-schluessel.txt");
 }
 
-/// Die Dateien der PC-Brücke in die exe einbetten, damit auf dem PC kein heruntergeladener Ordner nötig ist.
+/// Die Dateien von Server und PC-Brücke in die exe einbetten, damit auf dem PC kein heruntergeladener Ordner nötig ist.
 fn bruecken_paket() {
     let wurzel = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).parent().unwrap().to_path_buf();
-    let mut dateien: Vec<String> = ["kz.js", "package.json", "start.bat", "stop.bat"].map(String::from).to_vec();
-    for (ordner, tief, endung) in [("server", true, ""), ("scripts", false, ""), ("web", false, ".js")] {
+    let mut dateien: Vec<String> = ["kz.js", "package.json", "start.bat", "stop.bat", "setup.js", "config.example.json", "LICENSE"].map(String::from).to_vec();
+    for (ordner, tief, endung) in [("server", true, ""), ("scripts", false, ""), ("web", true, ""), ("vendor", true, "")] {
         let mut offen = vec![wurzel.join(ordner)];
         println!("cargo:rerun-if-changed=../{ordner}");
         while let Some(o) = offen.pop() {

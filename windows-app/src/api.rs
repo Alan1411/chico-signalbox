@@ -55,7 +55,8 @@ fn fehler_aus(code: u16, antwort: ureq::Response, login_route: bool) -> Fehler {
 
 impl Api {
     pub fn neu(basis: &str, token: Option<String>) -> Self {
-        Api { basis: Arc::new(basis.trim_end_matches('/').to_string()), token: Arc::new(Mutex::new(token)), agent: agent(Some(Duration::from_secs(30))) }
+        // „localhost“ versucht unter Windows erst ::1 und wartet dort Sekunden; der Server hört nur auf 127.0.0.1
+        Api { basis: Arc::new(basis.trim_end_matches('/').replacen("http://localhost:", "http://127.0.0.1:", 1)), token: Arc::new(Mutex::new(token)), agent: agent(Some(Duration::from_secs(30))) }
     }
     pub fn token(&self) -> Option<String> {
         self.token.lock().unwrap_or_else(|e| e.into_inner()).clone()

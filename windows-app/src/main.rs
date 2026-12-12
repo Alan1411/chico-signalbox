@@ -6,6 +6,7 @@ mod api;
 mod app;
 mod bewerbungen_modell;
 mod bruecke;
+mod einrichten;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
@@ -96,6 +97,7 @@ struct Anmeldung {
 }
 
 struct App {
+    assistent: einrichten::Assistent,
     api: Api,
     geteilt: Geteilt,
     toasts: Toasts,
@@ -159,6 +161,18 @@ impl App {
         let bruecke = bruecke::Dialog::neu(&server);
         let app = App {
             update_wecker: wecker,
+            // beim allerersten Start (noch kein Server gemerkt) gleich den Assistenten zeigen
+            assistent: {
+                let mut a = einrichten::Assistent::default();
+                if server.is_empty() { a.schritt = einrichten::Schritt::Wahl; }
+                // nur zum Testen (Debug-Build): KZ_APP_ASSISTENT=wahl|domain|lokal|netz|pc
+                #[cfg(debug_assertions)]
+                if let Ok(s) = std::env::var("KZ_APP_ASSISTENT") {
+                    use einrichten::Schritt::*;
+                    a.schritt = match s.as_str() { "domain" => Domain, "lokal" => Lokal, "netz" => Netz, "pc" => DieserPc, _ => Wahl };
+                }
+                a
+            },
             api: Api::neu(&server, token.clone()),
             geteilt: Arc::new(Mutex::new(Daten::default())),
             toasts: Toasts::default(),
@@ -301,13 +315,23 @@ impl App {
             }
         }
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg)).show(ui, |ui| {
-            ui.add_space((ui.available_height() * 0.18).max(20.0));
+            ui.add_space((ui.available_height() * if self.assistent.schritt == einrichten::Schritt::Zu { 0.18 } else { 0.03 }).max(20.0));
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new("KOMMANDOZENTRALE").family(theme::anzeige()).size(22.0));
                 ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 28.0));
                 ui.add_space(14.0);
                 Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(Margin::same(20)).show(ui, |ui| {
                     ui.set_width(360.0);
+                    if self.assistent.schritt != einrichten::Schritt::Zu {
+                        // Anleitungen sind länger als das Fenster: scrollen
+                        egui::ScrollArea::vertical().max_height((ui.available_height() - 40.0).max(200.0)).show(ui, |ui| {
+                            ui.set_width(360.0);
+                            ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                                if let Some(adresse) = self.assistent.zeige(ui) { self.anmeldung.server = adresse; }
+                            });
+                        });
+                        return;
+                    }
                     ui.label(theme::klein(t("Server")));
                     let server_neu = !self.gestartet;
                     ui.add_enabled(server_neu, egui::TextEdit::singleline(&mut self.anmeldung.server).hint_text("https://kz.example.com").desired_width(f32::INFINITY));
@@ -333,6 +357,7 @@ impl App {
                     }
                     ui.add_space(4.0);
                     ui.label(theme::klein(t("Dein Login auf deinem Server (Passwort + Code aus der 2FA-App).")));
+                    if !self.gestartet && theme::knopf(ui, "Neu hier? Einrichten").clicked() { self.assistent.schritt = einrichten::Schritt::Wahl; }
                     let upd = match &*sperre(&self.update) { UpdateInfo::Verfuegbar(m) => Some(format!("Update {} installieren", m.version)), _ => None };
                     if let Some(text) = upd {
                         ui.add_space(6.0);

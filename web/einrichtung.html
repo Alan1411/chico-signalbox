@@ -8,56 +8,89 @@
   <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); }
-    form { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
-    h1 { margin: 0; font: 700 15px/1.2 var(--display); letter-spacing: .01em; display: flex; gap: 10px; align-items: center; }
-    h1 img { width: 24px; height: 24px; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); padding: 32px 16px 48px; }
+    main { width: 100%; max-width: 620px; margin: 0 auto; }
+    header { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+    header img { width: 40px; height: 40px; flex: none; }
+    header p { margin: 0; color: var(--text-3); font-size: 13px; }
+    h1 { margin: 0; font: 700 clamp(18px, 5vw, 24px)/1.2 var(--display); }
+    #intro { color: var(--text-2); margin: 0 0 24px; }
+    form { display: grid; gap: 16px; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; display: grid; gap: 14px; min-width: 0; counter-increment: schritt; }
+    form { counter-reset: schritt; }
+    h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    h2::before { content: counter(schritt); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); font: 700 14px/1 var(--mono); }
+    .zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: grid; gap: 6px; color: var(--text-2); font-size: 13px; min-width: 0; align-content: start; }
+    input:not([type=checkbox]) { width: 100%; font: 15px var(--font); color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 11px 12px; }
+    input:not([type=checkbox]):focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 1px var(--accent); }
+    input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    #code, #zfcode { font-family: var(--mono); letter-spacing: .25em; font-size: 18px; }
+    .schalter { display: flex; gap: 10px; align-items: center; color: var(--text); font-size: 14px; cursor: pointer; }
+    #module { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+    .modul { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-size: 14px; cursor: pointer; }
+    .modul:hover { background: var(--hover); }
+    .modul:has(input:checked) { border-color: var(--accent); }
+    .modul small { display: block; color: var(--warn); font-size: 12px; }
+    .modul input { margin-top: 2px; }
+    #zf-feld { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: center; }
+    canvas { background: #fff; border-radius: var(--r-sm); width: 100%; max-width: 220px; aspect-ratio: 1; image-rendering: pixelated; justify-self: center; }
+    .klein { font-size: 12px; color: var(--text-3); margin: 0; overflow-wrap: anywhere; }
+    #pwinfo.gut { color: var(--ok); }
+    #pwinfo.schlecht { color: var(--warn); }
+    button { font: 600 16px var(--font); color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-sm); padding: 14px; cursor: pointer; }
     button:hover:not(:disabled) { background: var(--accent-2); }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; }
-    label[hidden] { display: none; }
-    label { display: grid; gap: 6px; color: var(--text-2); font-size: 13px; }
-    input { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 10px 12px; }
-    input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    #code { font-family: var(--mono); letter-spacing: .3em; font-size: 18px; }
-    button { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-sm); padding: 11px; cursor: pointer; }
     button:disabled { opacity: .6; cursor: wait; }
-    #fehler { color: var(--danger); min-height: 1.5em; margin: 0; font-size: 14px; }
-    .reihe { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: stretch; width: 100%; max-width: 720px; }
-    .reihe > * { flex: 1 1 300px; max-width: 360px; }
-      fieldset { border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 10px 12px; display: grid; gap: 6px; margin: 0; }
-    legend { color: var(--text-2); font-size: 13px; padding: 0 6px; }
-    .modul { display: flex; gap: 8px; align-items: center; color: var(--text); }
-    .modul input { width: auto; }
-    canvas { background: #fff; padding: 8px; border-radius: 6px; width: 200px; height: 200px; image-rendering: pixelated; }
-    .klein { font-size: 12px; color: var(--text-2); margin: 0; word-break: break-all; }
-    .fertig { color: var(--text); }
+    #fehler { color: var(--danger); margin: 0; text-align: center; }
+    #fehler:empty { display: none; }
+    #ok { text-align: center; margin: 0; color: var(--ok); }
   </style>
 </head>
 <body>
-  <div class="reihe">
-  <form id="form">
-    <h1><img src="/favicon.svg" alt="">Kommandozentrale · <span id="titel"></span></h1>
-    <p class="klein" id="intro"></p>
-    <label id="l-code" hidden><span data-t="code"></span><input id="code" autocomplete="off" spellcheck="false"></label>
-    <label><span data-t="name"></span><input id="name" autocomplete="name" required></label>
-    <label><span data-t="pw"></span><input id="pw" type="password" autocomplete="new-password" minlength="12" required></label>
-    <label><span data-t="pw2"></span><input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
-    <label><span data-t="pfad"></span><input id="pfad" placeholder="~/Documents/GitHub"></label>
-    <label><span data-t="vault"></span><input id="vault"></label>
-    <fieldset id="module"><legend data-t="module"></legend></fieldset>
-    <fieldset id="zf"><legend>2FA</legend>
-      <label class="modul" id="zf-wahl"><input type="checkbox" id="zf-an"><span data-t="zfan"></span></label>
-      <div id="zf-feld" hidden style="display:grid;gap:8px;justify-items:start">
-        <canvas id="qr" width="1" height="1"></canvas>
-        <p class="klein" id="schluessel"></p>
-        <label style="width:100%"><span data-t="zfcode"></span><input id="zfcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-      </div>
-    </fieldset>
-    <button id="knopf" data-t="los"></button>
-    <p id="fehler" role="alert"></p>
-    <p id="ok" class="fertig" hidden></p>
-  </form>
-  </div>
+  <main>
+    <header><img src="/favicon.svg" alt=""><div><p>Kommandozentrale</p><h1 id="titel"></h1></div></header>
+    <p id="intro"></p>
+    <form id="form">
+      <section>
+        <h2 data-t="konto"></h2>
+        <label id="l-code" hidden><span data-t="code"></span><input id="code" autocomplete="off" spellcheck="false"></label>
+        <label><span data-t="name"></span><input id="name" autocomplete="name" required></label>
+        <div class="zwei">
+          <label><span data-t="pw"></span><input id="pw" type="password" autocomplete="new-password" minlength="12" required></label>
+          <label><span data-t="pw2"></span><input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
+        </div>
+        <p class="klein" id="pwinfo" aria-live="polite"></p>
+        <label class="schalter"><input type="checkbox" id="pwzeigen"><span data-t="zeigen"></span></label>
+      </section>
+      <section>
+        <h2 data-t="zfkopf"></h2>
+        <label class="schalter" id="zf-wahl"><input type="checkbox" id="zf-an"><span data-t="zfan"></span></label>
+        <p class="klein" data-t="zfhilfe"></p>
+        <div id="zf-feld" hidden>
+          <canvas id="qr" width="1" height="1"></canvas>
+          <div style="display:grid;gap:10px;min-width:0">
+            <label><span data-t="zfcode"></span><input id="zfcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+            <p class="klein" id="schluessel"></p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2 data-t="modulkopf"></h2>
+        <p class="klein" data-t="module"></p>
+        <div id="module"></div>
+      </section>
+      <section>
+        <h2 data-t="ordner"></h2>
+        <label><span data-t="pfad"></span><input id="pfad" placeholder="~/Documents/GitHub"></label>
+        <label><span data-t="vault"></span><input id="vault" placeholder="~/Documents/Obsidian"></label>
+      </section>
+      <p id="fehler" role="alert"></p>
+      <button id="knopf" data-t="los"></button>
+      <p id="ok" hidden></p>
+    </form>
+  </main>
   <script type="module" src="/design.js"></script>
   <script src="/vendor/qr.js"></script>
   <script type="module" src="/einrichtung.js"></script>
