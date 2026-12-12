@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 // Update-Server der Windows-App: ohne Login lesbar, liefert nur die Datei aus latest.json, nichts anderes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,4 +90,32 @@ test('Neue latest.json: offene Apps werden sofort benachrichtigt (Ereignis „up
   await kam;
   clearTimeout(wach);
   if (vorher === undefined) delete process.env.KZ_APP_UPDATES; else process.env.KZ_APP_UPDATES = vorher;
+});
+
+test('git pull holt die exe aus dem Zweig app-update', async () => {
+  const { ausGitHolen } = await import('../server/app-update.js');
+  const basis = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-git-'));
+  const [quelle, server, ziel] = ['quelle', 'server', 'ziel'].map((n) => path.join(basis, n));
+  const git = (ordner, ...args) => execFileSync('git', ['-C', ordner, '-c', 'user.name=t', '-c', 'user.email=t@t.invalid', ...args], { stdio: 'pipe' });
+  const veroeffentlichen = (version) => {
+    fs.writeFileSync(path.join(quelle, 'latest.json'), JSON.stringify({ version, datei: `chico-signalbox-${version}.exe` }));
+    fs.writeFileSync(path.join(quelle, `chico-signalbox-${version}.exe`), `exe ${version}`);
+    git(quelle, 'checkout', '-q', '--orphan', `neu-${version}`);
+    git(quelle, 'add', '-A'); git(quelle, 'commit', '-qm', version); git(quelle, 'branch', '-qM', 'app-update');
+    fs.rmSync(path.join(quelle, `chico-signalbox-${version}.exe`));
+  };
+  fs.mkdirSync(quelle);
+  git(quelle, 'init', '-qb', 'main');
+  git(quelle, 'commit', '-qm', 'leer', '--allow-empty');
+  execFileSync('git', ['clone', '-q', quelle, server], { stdio: 'pipe' });
+  assert.equal(await ausGitHolen(server, ziel), false);
+  for (const version of ['1.0.0', '1.0.1']) {
+    veroeffentlichen(version);
+    git(server, 'fetch', '-q'); // macht auch `git pull`
+    assert.equal(await ausGitHolen(server, ziel), true);
+    assert.equal(fs.readFileSync(path.join(ziel, `chico-signalbox-${version}.exe`), 'utf8'), `exe ${version}`);
+  }
+  assert.ok(!fs.existsSync(path.join(ziel, 'chico-signalbox-1.0.0.exe')));
+  assert.equal(await ausGitHolen(server, ziel), false);
+  fs.rmSync(basis, { recursive: true, force: true });
 });

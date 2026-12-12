@@ -3,7 +3,8 @@
 //   node scripts/app-veroeffentlichen.js "Was ist neu"       bauen, signieren, hochladen (Version steht in windows-app/Cargo.toml)
 //   node scripts/app-veroeffentlichen.js "Was ist neu" --ohne-upload    nur bauen und signieren
 //   node scripts/app-veroeffentlichen.js github schluessel | github "Was ist neu"
-//       öffentliche Version: eigener Schlüssel, Update als GitHub-Release (alle öffentlichen Apps installieren es; braucht `gh auth login`)
+//       öffentliche Version: eigener Schlüssel. Das Update kommt in den Zweig app-update (jeder Server holt es mit `git pull`
+//       und meldet es seinen Apps) und zusätzlich als GitHub-Release (braucht `gh auth login`). KZ_UPDATE_REPO = anderes Repo zum Testen.
 //   Zum Testen: --exe <datei> nimmt eine fertige exe statt zu bauen (z. B. einen Debug-Build), --lokal <ordner> kopiert
 //   dorthin statt auf den VPS (z. B. in den Update-Ordner eines lokalen Testservers), --version <x.y.z> überschreibt die Version.
 // Signiert wird nicht die Datei selbst, sondern "kommandozentrale-app <version> <sha256>": so kann niemand eine alte,
@@ -97,7 +98,15 @@ if (lokal) {
 }
 if (ohneUpload) { console.log('Ohne Upload fertig.'); process.exit(0); }
 if (GITHUB) {
-  lauf('gh', ['release', 'create', `v${version}`, '--repo', 'Alan1411/chico-signalbox', path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
+  const repo = process.env.KZ_UPDATE_REPO || 'https://github.com/Alan1411/chico-signalbox';
+  // Zweig mit genau einem Commit (wird ersetzt): so wächst das Repo nicht mit jeder exe
+  const zweig = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-update-'));
+  for (const f of [datei, 'latest.json']) fs.copyFileSync(path.join(stufe, f), path.join(zweig, f));
+  const g = (...args) => lauf('git', ['-C', zweig, '-c', 'core.autocrlf=false', '-c', 'user.name=Chico Signalbox', '-c', 'user.email=update@invalid', ...args]);
+  g('init', '-q'); g('add', '-A'); g('commit', '-qm', `App ${version}`); g('push', '-qf', repo, 'HEAD:refs/heads/app-update');
+  fs.rmSync(zweig, { recursive: true, force: true });
+  if (!process.env.KZ_UPDATE_REPO) lauf('gh', ['release', 'create', `v${version}`, '--repo', 'Alan1411/chico-signalbox', path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
+  console.log(`Veröffentlicht: Version ${version}. Auf dem Server: signalbox update`);
   process.exit(0);
 }
 if (!ZIEL) { console.error('Kein Server: config.json → vps (benutzer@server) oder KZ_VPS setzen.'); process.exit(1); }

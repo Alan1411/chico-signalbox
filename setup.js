@@ -188,6 +188,10 @@ async function firewall() {
 }
 
 let laeuft = false;
+if (process.platform === 'linux') {
+  (await import('./scripts/signalbox.js')).befehlAnlegen();
+  sag('\n✓ Später aktualisieren: signalbox update  (nach dem nächsten Anmelden überall)', '\n✓ Update later with: signalbox update  (works anywhere after your next login)');
+}
 if (!domainModus) {
   if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
     if (process.platform === 'win32') {

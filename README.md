@@ -94,7 +94,7 @@ Den Schlüssel legst du im Browser unter Einstellungen → Zugang an. Später st
 
 ## Windows-App
 
-Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Die öffentliche Exe holt sich Updates aus den GitHub-Releases (veröffentlichen: `node scripts/app-veroeffentlichen.js github "Was ist neu"`). Wer Updates lieber vom eigenen Server will, erzeugt mit `node scripts/app-veroeffentlichen.js schluessel` einen eigenen Signaturschlüssel.
+Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Updates: auf dem Server `signalbox update` (holt den neuen Stand samt Windows-App und startet neu), die App meldet sich dann selbst. Ohne eigenen Linux-Server holt die App sie aus den GitHub-Releases. Veröffentlichen: `node scripts/app-veroeffentlichen.js github "Was ist neu"`. Wer eigene Builds verteilt, erzeugt mit `node scripts/app-veroeffentlichen.js schluessel` einen eigenen Signaturschlüssel.
 
 ## Entwickeln
 

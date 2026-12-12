@@ -11,7 +11,7 @@ use std::time::Duration;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const SCHLUESSEL: &str = include_str!(concat!(env!("OUT_DIR"), "/update-schluessel.txt")); // leer = keine Updates (siehe build.rs)
-/// Leer: Updates vom eigenen Server. Sonst (öffentlicher Build) die GitHub-Releases.
+/// Immer zuerst der eigene Server. Öffentlicher Build: hat der nichts Neueres, noch die GitHub-Releases (nicht leer).
 const QUELLE: &str = env!("KZ_UPDATE_QUELLE");
 const MAX_BYTES: u64 = 200 * 1024 * 1024;
 
@@ -24,6 +24,9 @@ pub struct Manifest {
     pub signatur: String,
     pub groesse: u64,
     pub hinweis: String,
+    /// Woher die exe kommt (setzt `pruefen`, steht nicht in latest.json)
+    #[serde(skip)]
+    pub url: String,
 }
 
 fn teile(v: &str) -> Vec<u64> {
@@ -58,8 +61,17 @@ fn agent() -> ureq::Agent {
 /// Gibt es eine neuere Version? (ohne Anmeldung, der Server verlangt dafür keine)
 pub fn pruefen(basis: &str) -> Result<Option<Manifest>, String> {
     if SCHLUESSEL.trim().is_empty() || basis.is_empty() { return Ok(None); }
-    let url = if QUELLE.is_empty() { format!("{}/api/app/neueste", basis.trim_end_matches('/')) } else { format!("{QUELLE}/latest.json") };
-    match agent().get(&url).call() {
+    let basis = basis.trim_end_matches('/');
+    let server = nachsehen(&format!("{basis}/api/app/neueste")).map(|m| m.map(|mut m| { m.url = format!("{basis}/api/app/datei/{}", m.datei); m }));
+    if QUELLE.is_empty() || matches!(server, Ok(Some(_))) { return server; }
+    match nachsehen(&format!("{QUELLE}/latest.json")) {
+        Ok(Some(mut m)) => { m.url = format!("{QUELLE}/{}", m.datei); Ok(Some(m)) }
+        _ => server, // GitHub ist nur der Ersatzweg
+    }
+}
+
+fn nachsehen(url: &str) -> Result<Option<Manifest>, String> {
+    match agent().get(url).call() {
         Ok(a) => {
             let m: Manifest = a.into_json().map_err(|e| format!("Antwort nicht lesbar: {e}"))?;
             Ok(ist_neuer(&m.version, VERSION).then_some(m))
@@ -82,13 +94,12 @@ pub fn aufraeumen() {
 
 /// Neue Version laden, prüfen, an die Stelle der laufenden exe setzen und starten. Kehrt nur bei einem Fehler zurück.
 /// Windows erlaubt es, eine laufende exe umzubenennen, aber nicht, sie zu überschreiben: daher alt/neu tauschen.
-pub fn installieren(basis: &str, m: &Manifest) -> Result<(), String> {
+pub fn installieren(m: &Manifest) -> Result<(), String> {
     if !ist_neuer(&m.version, VERSION) {
         return Err("Das ist nicht neuer als die laufende Version".into());
     }
-    let url = if QUELLE.is_empty() { format!("{}/api/app/datei/{}", basis.trim_end_matches('/'), m.datei) } else { format!("{QUELLE}/{}", m.datei) };
     let mut bytes = Vec::new();
-    agent().get(&url).call().map_err(|e| format!("Download fehlgeschlagen: {e}"))?.into_reader().take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Download abgebrochen: {e}"))?;
+    agent().get(&m.url).call().map_err(|e| format!("Download fehlgeschlagen: {e}"))?.into_reader().take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Download abgebrochen: {e}"))?;
     if bytes.len() as u64 > MAX_BYTES {
         return Err("Die Datei ist größer als erlaubt".into());
     }

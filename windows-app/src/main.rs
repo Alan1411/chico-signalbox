@@ -209,7 +209,7 @@ impl App {
             let basis = if basis.is_empty() { speicher::server_lesen() } else { basis.clone() };
             if let Ok(Some(m)) = update::pruefen(&basis) {
                 #[cfg(debug_assertions)]
-                if std::env::var("KZ_APP_AUTOUPDATE").is_ok() { dev::protokoll("Update gefunden, installiere"); let e = update::installieren(&basis, &m); dev::protokoll(&format!("Update fehlgeschlagen: {e:?}")); } // nur zum Testen des Update-Wegs
+                if std::env::var("KZ_APP_AUTOUPDATE").is_ok() { dev::protokoll("Update gefunden, installiere"); let e = update::installieren(&m); dev::protokoll(&format!("Update fehlgeschlagen: {e:?}")); } // nur zum Testen des Update-Wegs
                 // jede Version einmal: Symbol in der Taskleiste blinkt, falls die App gerade nicht vorne ist
                 if gemeldet != m.version {
                     gemeldet = m.version.clone();
@@ -710,7 +710,7 @@ impl App {
         let (basis, upd, toasts) = (self.api.basis.to_string(), self.update.clone(), self.toasts.clone());
         hintergrund(ctx, move || {
             // bei Erfolg startet sich die neue Version selbst und diese hier beendet sich
-            if let Err(e) = update::installieren(&basis, &manifest) {
+            if let Err(e) = update::installieren(&manifest) {
                 toasts.fehler(e);
                 *sperre(&upd) = UpdateInfo::Verfuegbar(manifest);
             }
