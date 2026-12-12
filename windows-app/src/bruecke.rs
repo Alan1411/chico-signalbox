@@ -1,5 +1,6 @@
 // Erklärfenster zur PC-Brücke: erscheint einmal nach der ersten Anmeldung an einem Server im Netz (nicht bei localhost).
-// Es erzeugt den API-Schlüssel und richtet die Brücke selbst ein (scripts/bruecke-einrichten.js --auto). Die Brücke ist ein Node-Skript.
+// Es erzeugt den API-Schlüssel und richtet die Brücke selbst ein (scripts/bruecke-einrichten.js --auto). Die Brücke ist ein Node-Skript; ihre Dateien stecken in der exe,
+// fehlt Node.js, wird node.exe von nodejs.org geholt (Prüfsumme wird verglichen).
 use crate::api::Api;
 use crate::app::{behandeln, hintergrund, sperre, Toasts};
 use crate::sprache::t;
@@ -23,41 +24,89 @@ pub fn ist_lokal(adresse: &str) -> bool {
 /// Aus den Einstellungen: das Fenster noch einmal zeigen.
 pub static NOCHMAL: AtomicBool = AtomicBool::new(false);
 
-fn passt(ordner: &Path) -> bool {
-    ordner.join("scripts/bruecke-einrichten.js").is_file()
+const PAKET: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/bruecke-paket.rs"));
+const NODE_QUELLE: &str = "https://nodejs.org/dist/latest-v22.x";
+
+fn basisordner() -> PathBuf {
+    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Kommandozentrale")
 }
 
-/// Den Kommandozentrale-Ordner an den üblichen Stellen suchen (neben der exe, im Benutzerordner).
-fn ordner_suchen() -> Option<PathBuf> {
-    if let Some(p) = std::env::current_exe().ok().and_then(|e| e.ancestors().skip(1).find(|p| passt(p)).map(Path::to_path_buf)) {
-        return Some(p);
+/// Brücken-Dateien aus der exe schreiben. `.env`, `config.json`, `data` und `cache` daneben bleiben unberührt.
+fn paket_auspacken(ordner: &Path) -> Result<(), String> {
+    for (name, inhalt) in PAKET {
+        let ziel = ordner.join(name);
+        std::fs::create_dir_all(ziel.parent().unwrap_or(ordner)).and_then(|_| std::fs::write(&ziel, inhalt)).map_err(|e| format!("{name}: {e}"))?;
     }
-    let heim = PathBuf::from(std::env::var_os("USERPROFILE")?);
-    ["Kommandozentrale", "Documents/Kommandozentrale", "Documents/GitHub/Kommandozentrale", "Downloads/Kommandozentrale", "Downloads/Kommandozentrale-main", "Downloads/Kommandozentrale-main/Kommandozentrale-main"]
-        .iter().map(|r| heim.join(r)).find(|p| passt(p))
+    std::fs::write(ordner.join("VERSION"), crate::update::VERSION).map_err(|e| e.to_string())
 }
 
-fn node(argumente: &[&str]) -> std::process::Command {
-    let mut c = std::process::Command::new("node");
+/// Nach einem App-Update: eine schon eingerichtete Brücke bekommt die neuen Dateien (wirkt beim nächsten Start).
+pub fn paket_aktualisieren() {
+    let ordner = basisordner().join("bruecke");
+    if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) {
+        let _ = paket_auspacken(&ordner);
+    }
+}
+
+fn befehl(programm: &Path, argumente: &[&str]) -> std::process::Command {
+    let mut c = std::process::Command::new(programm);
     c.args(argumente);
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000); // ohne Konsolenfenster
     c
 }
 
-/// Schreibt .env, richtet auf Wunsch den Autostart ein und startet die Brücke. Der Schlüssel geht per Umgebung, nie als Argument.
-fn einrichten(ordner: &Path, server: &str, schluessel: &str, autostart: bool) -> Result<(), String> {
-    let version = node(&["--version"]).output().ok().map(|a| String::from_utf8_lossy(&a.stdout).into_owned()).unwrap_or_default();
-    if version.trim().trim_start_matches('v').split('.').next().and_then(|v| v.parse::<u32>().ok()).unwrap_or(0) < 22 {
-        return Err(t("Node.js 22 oder neuer fehlt. Installieren und noch einmal klicken.").into());
+/// Vollständiger Pfad eines Node.js ab Version 22, sonst None.
+fn node_pfad(programm: &Path) -> Option<PathBuf> {
+    let a = befehl(programm, &["-p", "process.versions.node.split('.')[0] + '\\n' + process.execPath"]).output().ok()?;
+    let text = String::from_utf8_lossy(&a.stdout);
+    let mut zeilen = text.lines();
+    (zeilen.next()?.trim().parse::<u32>().ok()? >= 22).then(|| PathBuf::from(zeilen.next().unwrap_or_default().trim()))
+}
+
+/// node.exe laden und gegen SHASUMS256.txt prüfen.
+fn node_laden(quelle: &str, ziel: &Path) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let fehler = |e: &dyn std::fmt::Display| format!("{} {e}", t("Node.js konnte nicht geladen werden:"));
+    let holen = |name: &str| -> Result<Vec<u8>, String> {
+        let mut bytes = Vec::new();
+        ureq::get(&format!("{quelle}/{name}")).call().map_err(|e| fehler(&e))?.into_reader().take(300 * 1024 * 1024).read_to_end(&mut bytes).map_err(|e| fehler(&e))?;
+        Ok(bytes)
+    };
+    let summen = String::from_utf8_lossy(&holen("SHASUMS256.txt")?).into_owned();
+    let soll = summen.lines().find_map(|z| z.strip_suffix("  win-x64/node.exe")).ok_or_else(|| fehler(&"SHASUMS256.txt"))?;
+    let exe = holen("win-x64/node.exe")?;
+    let ist: String = Sha256::digest(&exe).iter().map(|b| format!("{b:02x}")).collect();
+    if ist != soll.to_lowercase() {
+        return Err(fehler(&t("Prüfsumme stimmt nicht.")));
     }
+    let halb = ziel.with_extension("neu");
+    std::fs::create_dir_all(ziel.parent().unwrap_or(ziel)).and_then(|_| std::fs::write(&halb, &exe)).and_then(|_| std::fs::rename(&halb, ziel)).map_err(|e| fehler(&e))
+}
+
+/// Brücke auspacken, `.env` schreiben, auf Wunsch Autostart einrichten und starten. Der Schlüssel geht per Umgebung, nie als Argument.
+fn einrichten(basis: &Path, node_quelle: &str, server: &str, schluessel: &str, autostart: bool) -> Result<(), String> {
+    let node = match node_pfad(Path::new("node")).or_else(|| node_pfad(&basis.join("node/node.exe"))) {
+        Some(n) => n,
+        None => {
+            let ziel = basis.join("node/node.exe");
+            node_laden(node_quelle, &ziel)?;
+            ziel
+        }
+    };
+    let ordner = basis.join("bruecke");
+    paket_auspacken(&ordner)?;
     // Ausgabe in eine Datei: eine Pipe hielte die gestartete Brücke offen.
     let log = std::env::temp_dir().join("kz-bruecke-einrichten.log");
     let datei = std::fs::File::create(&log).map_err(|e| e.to_string())?;
     let fehler = datei.try_clone().map_err(|e| e.to_string())?;
-    let sprache = crate::sprache::aktuell();
-    let status = node(&["scripts/bruecke-einrichten.js", "--auto", "--sprache", sprache])
-        .current_dir(ordner)
+    // start.bat ruft „node“ auf: der Ordner muss im Suchpfad der Brücke stehen
+    let mut suchpfad = vec![node.parent().map(Path::to_path_buf).unwrap_or_default()];
+    suchpfad.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
+    let status = befehl(&node, &["scripts/bruecke-einrichten.js", "--auto", "--sprache", crate::sprache::aktuell()])
+        .current_dir(&ordner)
+        .env("PATH", std::env::join_paths(suchpfad).map_err(|e| e.to_string())?)
         .env("KZ_SERVER", server)
         .env("KZ_SCHLUESSEL", schluessel)
         .env("KZ_AUTOSTART", if autostart { "1" } else { "0" })
@@ -79,14 +128,13 @@ pub struct Dialog {
     laeuft: Arc<AtomicBool>,
     passwort: String,
     code: String,
-    ordner: Option<PathBuf>,
     autostart: bool,
     ergebnis: Arc<Mutex<Option<Result<(), String>>>>,
 }
 
 impl Dialog {
     pub fn neu(adresse: &str) -> Self {
-        Self { offen: !ist_lokal(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default(), passwort: String::new(), code: String::new(), ordner: ordner_suchen(), autostart: true, ergebnis: Default::default() }
+        Self { offen: !ist_lokal(adresse) && !crate::speicher::bruecke_gefragt(), schluessel: Default::default(), laeuft: Default::default(), passwort: String::new(), code: String::new(), autostart: true, ergebnis: Default::default() }
     }
 
     pub fn zeige(&mut self, ctx: &egui::Context, api: &Api, toasts: &Toasts, tresor: &Arc<Tresor>, abgemeldet: &Arc<AtomicBool>) {
@@ -94,8 +142,8 @@ impl Dialog {
         if !self.offen { return; }
         let ergebnis = sperre(&self.ergebnis).clone();
         let laeuft = self.laeuft.load(Ordering::Relaxed);
-        let (ordner, autostart) = (&mut self.ordner, &mut self.autostart);
-        let (mut start, mut waehlen) = (false, false);
+        let autostart = &mut self.autostart;
+        let mut start = false;
         let schluessel = sperre(&self.schluessel).clone();
         let (mut erzeugen, mut entsperren, mut spaeter, mut nie, mut fertig) = (false, false, false, false, false);
         let (passwort, code) = (&mut self.passwort, &mut self.code);
@@ -112,7 +160,7 @@ impl Dialog {
             }
             ui.add_space(4.0);
             ui.label(theme::gedaempft(t("Ohne Brücke gehen Tokens, Zwischenablage und „Am PC öffnen“ nicht. Alles andere läuft auch ohne.")));
-            ui.label(theme::klein(t("Du brauchst dafür Node.js 22 und den Kommandozentrale-Ordner auf diesem PC.")));
+            ui.label(theme::klein(t("Die App richtet alles selbst ein. Fehlt Node.js, lädt sie es von nodejs.org (ca. 90 MB).")));
             ui.add_space(8.0);
             match &schluessel {
                 None => {
@@ -136,18 +184,11 @@ impl Dialog {
                     fertig = theme::primaer(ui, "Fertig").clicked();
                 }
                 Some(s) => {
-                    match ordner.as_ref() {
-                        Some(o) => ui.label(format!("{} {}", t("Ordner:"), o.display())),
-                        None => ui.label(t("Wähle den Kommandozentrale-Ordner (den von GitHub heruntergeladenen).")),
-                    };
                     ui.checkbox(autostart, t("Brücke beim Anmelden automatisch starten"));
                     if let Some(Err(e)) = &ergebnis { theme::hinweisbox(ui, e); }
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        if ordner.is_some() {
-                            start = ui.add_enabled(!laeuft, egui::Button::new(t("Jetzt einrichten"))).clicked();
-                        }
-                        waehlen = theme::knopf(ui, "Ordner wählen").clicked();
+                        start = ui.add_enabled(!laeuft, egui::Button::new(t("Jetzt einrichten"))).clicked();
                         spaeter = theme::knopf(ui, "Später").clicked();
                     });
                     if laeuft { ui.label(theme::gedaempft(t("Richte ein …"))); }
@@ -161,18 +202,12 @@ impl Dialog {
                 }
             }
         });
-        if waehlen {
-            if let Some(p) = rfd::FileDialog::new().set_title(t("Kommandozentrale-Ordner wählen")).pick_folder() {
-                if passt(&p) { self.ordner = Some(p); *sperre(&self.ergebnis) = None; }
-                else { *sperre(&self.ergebnis) = Some(Err(t("In diesem Ordner liegt keine Kommandozentrale.").into())); }
-            }
-        }
-        if let (true, Some(ordner), Some(s)) = (start, self.ordner.clone(), schluessel.clone()) {
+        if let (true, Some(s)) = (start, schluessel.clone()) {
             self.laeuft.store(true, Ordering::Relaxed);
             *sperre(&self.ergebnis) = None;
             let (server, autostart, slot, laeuft) = (api.basis.to_string(), self.autostart, self.ergebnis.clone(), self.laeuft.clone());
             hintergrund(ctx, move || {
-                *sperre(&slot) = Some(einrichten(&ordner, &server, &s, autostart));
+                *sperre(&slot) = Some(einrichten(&basisordner(), NODE_QUELLE, &server, &s, autostart));
                 laeuft.store(false, Ordering::Relaxed);
             });
         }
@@ -206,15 +241,17 @@ impl Dialog {
 #[cfg(test)]
 mod tests {
     use super::ist_lokal;
-    /// Von Hand: cargo test einrichten -- --ignored, mit KZ_TEST_ORDNER (Kopie mit Attrappe statt start.bat), KZ_TEST_SERVER, KZ_TEST_KEY.
+    /// Von Hand: cargo test einrichten -- --ignored, mit KZ_TEST_BASIS (leerer Ordner), KZ_START=0 (nichts starten), KZ_TEST_NODE (Adresse mit SHASUMS256.txt und win-x64/node.exe), KZ_TEST_SERVER, KZ_TEST_KEY.
     #[test]
     #[ignore]
     fn einrichten_gegen_testordner() {
         let w = |n: &str| std::env::var(n).unwrap();
-        let ordner = std::path::PathBuf::from(w("KZ_TEST_ORDNER"));
-        super::einrichten(&ordner, &w("KZ_TEST_SERVER"), &w("KZ_TEST_KEY"), false).unwrap();
-        assert!(std::fs::read_to_string(ordner.join(".env")).unwrap().contains(&w("KZ_TEST_KEY")));
-        assert!(super::einrichten(&ordner, &w("KZ_TEST_SERVER"), "falsch", false).is_err());
+        let basis = std::path::PathBuf::from(w("KZ_TEST_BASIS"));
+        super::node_laden(&w("KZ_TEST_NODE"), &basis.join("node/node.exe")).unwrap();
+        assert!(super::node_pfad(&basis.join("node/node.exe")).is_some());
+        super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), &w("KZ_TEST_KEY"), false).unwrap();
+        assert!(std::fs::read_to_string(basis.join("bruecke/.env")).unwrap().contains(&w("KZ_TEST_KEY")));
+        assert!(super::einrichten(&basis, &w("KZ_TEST_NODE"), &w("KZ_TEST_SERVER"), "falsch", false).is_err());
     }
 
     #[test]

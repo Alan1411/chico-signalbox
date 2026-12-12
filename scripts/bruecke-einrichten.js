@@ -103,7 +103,7 @@ if (process.platform === 'win32') {
     fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
     console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
   }
-  if (AUTO || await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
+  if (AUTO ? process.env.KZ_START !== '0' : await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
     spawn('cmd.exe', ['/c', '.\\start.bat'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true }).unref();
     console.log(T('✓ Gestartet (start.bat). Beenden mit stop.bat. Log: cache\\bruecke.log', '✓ Started (start.bat). Stop with stop.bat. Log: cache\\bruecke.log'));
   } else console.log(T('Später starten: start.bat doppelklicken.', 'Start later: double-click start.bat.'));

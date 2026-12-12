@@ -148,6 +148,7 @@ impl App {
         theme::schriften_einrichten(&cc.egui_ctx);
         theme::einrichten(&cc.egui_ctx, &design.theme, &design.akzent);
         update::aufraeumen();
+        bruecke::paket_aktualisieren();
         #[cfg(debug_assertions)]
         dev::protokoll("gestartet");
         let server = speicher::server_lesen();

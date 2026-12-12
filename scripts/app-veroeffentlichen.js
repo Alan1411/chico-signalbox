@@ -2,6 +2,8 @@
 //   node scripts/app-veroeffentlichen.js schluessel          einmalig: Signatur-Schlüssel anlegen (privat bleibt in ~/.kz-update)
 //   node scripts/app-veroeffentlichen.js "Was ist neu"       bauen, signieren, hochladen (Version steht in windows-app/Cargo.toml)
 //   node scripts/app-veroeffentlichen.js "Was ist neu" --ohne-upload    nur bauen und signieren
+//   node scripts/app-veroeffentlichen.js github schluessel | github "Was ist neu"
+//       öffentliche Version: eigener Schlüssel, Update als GitHub-Release (alle öffentlichen Apps installieren es; braucht `gh auth login`)
 //   Zum Testen: --exe <datei> nimmt eine fertige exe statt zu bauen (z. B. einen Debug-Build), --lokal <ordner> kopiert
 //   dorthin statt auf den VPS (z. B. in den Update-Ordner eines lokalen Testservers), --version <x.y.z> überschreibt die Version.
 // Signiert wird nicht die Datei selbst, sondern "kommandozentrale-app <version> <sha256>": so kann niemand eine alte,
@@ -16,9 +18,11 @@ import { KONFIG, pfad } from '../server/konfig.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'windows-app');
-const PRIVAT = process.env.KZ_UPDATE_SCHLUESSEL || path.join(os.homedir(), '.kz-update', 'privat.pem');
+const argv = process.argv.slice(2);
+const GITHUB = argv[0] === 'github' && argv.shift() ? true : false;
+const PRIVAT = process.env.KZ_UPDATE_SCHLUESSEL || path.join(os.homedir(), '.kz-update', GITHUB ? 'oeffentlich-privat.pem' : 'privat.pem');
 // Der eigene öffentliche Schlüssel liegt nicht in Git (die Datei in Git ist leer: dann sind App-Updates aus)
-const OEFFENTLICH = path.join(APP, 'update-schluessel.lokal.txt');
+const OEFFENTLICH = path.join(APP, GITHUB ? 'update-schluessel.txt' : 'update-schluessel.lokal.txt');
 const ZIEL = process.env.KZ_VPS || KONFIG.vps; // benutzer@server
 const SSH_SCHLUESSEL = process.env.KZ_VPS_SCHLUESSEL || pfad(KONFIG.vpsSchluessel || '~/.ssh/id_ed25519');
 const ENTFERNT = '~/kommandozentrale/app-updates';
@@ -28,7 +32,7 @@ const lauf = (cmd, args, opt = {}) => execFileSync(cmd, args, { stdio: 'inherit'
 const ssh = (befehl) => lauf('ssh', ['-i', SSH_SCHLUESSEL, ZIEL, befehl]);
 const scp = (von, nach) => lauf('scp', ['-i', SSH_SCHLUESSEL, '-q', von, `${ZIEL}:${nach}`]);
 
-const [arg, ...rest] = process.argv.slice(2);
+const [arg, ...rest] = argv;
 
 if (arg === 'schluessel') {
   if (fs.existsSync(PRIVAT)) {
@@ -51,12 +55,12 @@ const testExe = option('--exe'), lokal = option('--lokal');
 if (!hinweis) { console.error('Bitte angeben, was neu ist: node scripts/app-veroeffentlichen.js "Was ist neu"'); process.exit(1); }
 if (!fs.existsSync(PRIVAT)) { console.error('Kein Signatur-Schlüssel. Zuerst: node scripts/app-veroeffentlichen.js schluessel'); process.exit(1); }
 const privat = crypto.createPrivateKey(fs.readFileSync(PRIVAT));
-if (!fs.existsSync(OEFFENTLICH) || roh(privat) !== fs.readFileSync(OEFFENTLICH, 'utf8').trim()) { console.error('update-schluessel.lokal.txt fehlt oder gehört nicht zum privaten Schlüssel: die App würde das Update ablehnen.'); process.exit(1); }
+if (!fs.existsSync(OEFFENTLICH) || roh(privat) !== fs.readFileSync(OEFFENTLICH, 'utf8').trim()) { console.error(`${path.basename(OEFFENTLICH)} fehlt oder gehört nicht zum privaten Schlüssel: die App würde das Update ablehnen.`); process.exit(1); }
 
 const version = option('--version') || /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(APP, 'Cargo.toml'), 'utf8'))?.[1];
 if (!version) { console.error('Version in windows-app/Cargo.toml nicht gefunden'); process.exit(1); }
 
-const umgebung = { ...process.env, PATH: `${path.join(os.homedir(), '.cargo', 'bin')}${path.delimiter}${process.env.PATH}` };
+const umgebung = { ...process.env, ...(GITHUB && { KZ_OEFFENTLICH: '1' }), PATH: `${path.join(os.homedir(), '.cargo', 'bin')}${path.delimiter}${process.env.PATH}` };
 if (!testExe) lauf('cargo', ['build', '--release', '--locked'], { cwd: APP, env: umgebung });
 // Wo cargo die exe ablegt, steht vielleicht in ~/.cargo/config.toml (target-dir auf einem anderen Laufwerk): cargo selbst fragen
 const ziel = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: APP, env: umgebung, maxBuffer: 64 * 1024 * 1024 })).target_directory;
@@ -75,7 +79,7 @@ console.log(`Gebaut und signiert: ${datei} (${(bytes.length / 1048576).toFixed(1
 
 // Kopie für andere PCs auf Google Drive (neueste Version, ersetzt die alte)
 const ablage = KONFIG.appAblage && pfad(KONFIG.appAblage);
-if (!testExe && !lokal && ablage && fs.existsSync(path.parse(ablage).root)) {
+if (!GITHUB && !testExe && !lokal && ablage && fs.existsSync(path.parse(ablage).root)) {
   const y = ablage;
   fs.mkdirSync(y, { recursive: true });
   fs.copyFileSync(exe, path.join(y, 'kommandozentrale.exe'));
@@ -92,6 +96,10 @@ if (lokal) {
   process.exit(0);
 }
 if (ohneUpload) { console.log('Ohne Upload fertig.'); process.exit(0); }
+if (GITHUB) {
+  lauf('gh', ['release', 'create', `v${version}`, path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
+  process.exit(0);
+}
 if (!ZIEL) { console.error('Kein Server: config.json → vps (benutzer@server) oder KZ_VPS setzen.'); process.exit(1); }
 // erst die Datei, dann das Verzeichnis-Manifest: es zeigt nie auf etwas, das noch fehlt
 ssh(`mkdir -p ${ENTFERNT}`);

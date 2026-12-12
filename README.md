@@ -70,6 +70,8 @@ Deine persönlichen Werte (Name, Domain, Pfade, Programme, Module) stehen in `co
 
 ## Windows-PC mit dem Server verbinden
 
+Am einfachsten: Windows-App starten, anmelden, „Schlüssel erzeugen“ und „Jetzt einrichten“. Die App bringt die Brücke mit und holt Node.js, falls es fehlt. Ohne die App geht es per Skript:
+
 Die PC-Brücke liefert Token-Zahlen und Zwischenablage und öffnet auf Wunsch Ordner und Programme am PC. Einrichten (fragt Adresse und API-Schlüssel, prüft beides, schreibt die `.env`, richtet auf Wunsch Autostart ein und startet die Brücke):
 
 ```
@@ -80,7 +82,7 @@ Den Schlüssel legst du im Browser unter Einstellungen → Zugang an. Später st
 
 ## Windows-App
 
-Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Für Selbst-Updates erzeugst du mit `node scripts/app-veroeffentlichen.js schluessel` deinen eigenen Signaturschlüssel.
+Die Windows-App (`windows-app/`, Rust): `cargo build --release`. Beim ersten Start fragt die App nach der Server-Adresse. Die öffentliche Exe holt sich Updates aus den GitHub-Releases (veröffentlichen: `node scripts/app-veroeffentlichen.js github "Was ist neu"`). Wer Updates lieber vom eigenen Server will, erzeugt mit `node scripts/app-veroeffentlichen.js schluessel` einen eigenen Signaturschlüssel.
 
 ## Entwickeln
 

@@ -910,20 +910,16 @@
   "Sie nimmt die Zwischenablage auf.": ["It records the clipboard.", "Zapisuje schowek."],
   "Sie führt Aufträge am PC aus, z. B. Ordner oder VS Code öffnen.": ["It runs tasks on the PC, e.g. opening folders or VS Code.", "Wykonuje zadania na komputerze, np. otwiera foldery lub VS Code."],
   "Ohne Brücke gehen Tokens, Zwischenablage und „Am PC öffnen“ nicht. Alles andere läuft auch ohne.": ["Without the bridge, tokens, clipboard and “Open on PC” do not work. Everything else does.", "Bez mostka nie działają tokeny, schowek i „Otwórz na PC”. Reszta działa."],
-  "Du brauchst dafür Node.js 22 und den Kommandozentrale-Ordner auf diesem PC.": ["You need Node.js 22 and the Kommandozentrale folder on this PC.", "Potrzebujesz Node.js 22 i folderu Kommandozentrale na tym komputerze."],
   "Für den Schlüssel einmal entsperren: Login-Passwort und ein frischer 2FA-Code.": ["Unlock once for the key: login password and a fresh 2FA code.", "Odblokuj raz, aby utworzyć klucz: hasło logowania i nowy kod 2FA."],
   "Schlüssel erzeugen": ["Create key", "Utwórz klucz"],
   "Nicht mehr fragen": ["Don’t ask again", "Nie pytaj więcej"],
   "Fertig: Die Brücke läuft. Der Browser öffnet sich gleich.": ["Done: the bridge is running. The browser opens shortly.", "Gotowe: mostek działa. Zaraz otworzy się przeglądarka."],
-  "Ordner:": ["Folder:", "Folder:"],
-  "Wähle den Kommandozentrale-Ordner (den von GitHub heruntergeladenen).": ["Choose the Kommandozentrale folder (the one downloaded from GitHub).", "Wybierz folder Kommandozentrale (pobrany z GitHuba)."],
   "Brücke beim Anmelden automatisch starten": ["Start the bridge automatically at login", "Uruchamiaj mostek automatycznie po zalogowaniu"],
   "Jetzt einrichten": ["Set up now", "Skonfiguruj teraz"],
-  "Ordner wählen": ["Choose folder", "Wybierz folder"],
   "Richte ein …": ["Setting up …", "Konfiguruję …"],
   "Von Hand": ["By hand", "Ręcznie"],
   "Im Kommandozentrale-Ordner als Datei .env speichern (ohne .txt), dann start.bat doppelklicken.": ["Save as a file named .env in the Kommandozentrale folder (without .txt), then double-click start.bat.", "Zapisz jako plik .env w folderze Kommandozentrale (bez .txt), potem kliknij dwukrotnie start.bat."],
-  "Kommandozentrale-Ordner wählen": ["Choose the Kommandozentrale folder", "Wybierz folder Kommandozentrale"],
-  "In diesem Ordner liegt keine Kommandozentrale.": ["There is no Kommandozentrale in this folder.", "W tym folderze nie ma Kommandozentrale."],
-  "Node.js 22 oder neuer fehlt. Installieren und noch einmal klicken.": ["Node.js 22 or newer is missing. Install it and click again.", "Brakuje Node.js 22 lub nowszego. Zainstaluj i kliknij ponownie."]
+  "Die App richtet alles selbst ein. Fehlt Node.js, lädt sie es von nodejs.org (ca. 90 MB).": ["The app sets everything up. If Node.js is missing, it downloads it from nodejs.org (about 90 MB).", "Aplikacja skonfiguruje wszystko sama. Jeśli brakuje Node.js, pobierze go z nodejs.org (ok. 90 MB)."],
+  "Node.js konnte nicht geladen werden:": ["Could not download Node.js:", "Nie udało się pobrać Node.js:"],
+  "Prüfsumme stimmt nicht.": ["Checksum mismatch.", "Suma kontrolna się nie zgadza."]
 }

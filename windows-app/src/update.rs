@@ -11,6 +11,8 @@ use std::time::Duration;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const SCHLUESSEL: &str = include_str!(concat!(env!("OUT_DIR"), "/update-schluessel.txt")); // leer = keine Updates (siehe build.rs)
+/// Leer: Updates vom eigenen Server. Sonst (öffentlicher Build) die GitHub-Releases.
+const QUELLE: &str = env!("KZ_UPDATE_QUELLE");
 const MAX_BYTES: u64 = 200 * 1024 * 1024;
 
 #[derive(Deserialize, Clone, Debug, Default)]
@@ -56,7 +58,7 @@ fn agent() -> ureq::Agent {
 /// Gibt es eine neuere Version? (ohne Anmeldung, der Server verlangt dafür keine)
 pub fn pruefen(basis: &str) -> Result<Option<Manifest>, String> {
     if SCHLUESSEL.trim().is_empty() || basis.is_empty() { return Ok(None); }
-    let url = format!("{}/api/app/neueste", basis.trim_end_matches('/'));
+    let url = if QUELLE.is_empty() { format!("{}/api/app/neueste", basis.trim_end_matches('/')) } else { format!("{QUELLE}/latest.json") };
     match agent().get(&url).call() {
         Ok(a) => {
             let m: Manifest = a.into_json().map_err(|e| format!("Antwort nicht lesbar: {e}"))?;
@@ -84,7 +86,7 @@ pub fn installieren(basis: &str, m: &Manifest) -> Result<(), String> {
     if !ist_neuer(&m.version, VERSION) {
         return Err("Das ist nicht neuer als die laufende Version".into());
     }
-    let url = format!("{}/api/app/datei/{}", basis.trim_end_matches('/'), m.datei);
+    let url = if QUELLE.is_empty() { format!("{}/api/app/datei/{}", basis.trim_end_matches('/'), m.datei) } else { format!("{QUELLE}/{}", m.datei) };
     let mut bytes = Vec::new();
     agent().get(&url).call().map_err(|e| format!("Download fehlgeschlagen: {e}"))?.into_reader().take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Download abgebrochen: {e}"))?;
     if bytes.len() as u64 > MAX_BYTES {
