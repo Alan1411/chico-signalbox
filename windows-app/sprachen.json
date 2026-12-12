@@ -1,4 +1,10 @@
 {
+  "Gespeichert": ["Saved", "Zapisano"],
+  "Hello Claude und Chats": ["Hello Claude and chats", "Hello Claude i czaty"],
+  "Windows-App dauerhaft entsperrt": ["Keep the Windows app unlocked", "Aplikacja Windows stale odblokowana"],
+  "Windows-App muss sich neu anmelden nach": ["Windows app has to sign in again after", "Aplikacja Windows musi zalogować się ponownie po"],
+  "1 Stunde": ["1 hour", "1 godzina"],
+  "8 Stunden": ["8 hours", "8 godzin"],
   "2FA-Code (lokal ohne 2FA leer lassen)": ["2FA code (leave empty locally without 2FA)", "Kod 2FA (lokalnie bez 2FA zostaw puste)"],
   "Übersicht": ["Overview", "Przegląd"],
   "Projekte": ["Projects", "Projekty"],
@@ -828,7 +834,10 @@
 
   "Diese App": ["This app", "Ta aplikacja"],
   "Server: {}": ["Server: {}", "Serwer: {}"],
-  "Die App prüft beim Start und alle sechs Stunden, ob es eine neuere Version gibt. Dann steht unten „Update … installieren“.": ["The app checks on startup and periodically for a newer version. When available, \"Install update …\" appears at the bottom.", "Aplikacja sprawdza przy starcie i cyklicznie dostępność nowszej wersji. Gdy się pojawi, na dole wyświetla się „Zainstaluj aktualizację …”."],
+  "Du hast schon die neueste Version.": ["You already have the latest version.", "Masz już najnowszą wersję."],
+  "Nach Update suchen und installieren": ["Check for update and install", "Sprawdź i zainstaluj aktualizację"],
+  "Suche nach Updates …": ["Checking for updates …", "Szukanie aktualizacji …"],
+  "Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie.": ["The app regularly checks for a newer version. The button checks right away and installs it.", "Aplikacja regularnie sprawdza, czy jest nowsza wersja. Przycisk sprawdza od razu i ją instaluje."],
   "Zugang": ["Access", "Dostęp"],
   "Hier legst du API-Schlüssel an und meldest Geräte ab.": ["Create API keys and sign out devices here.", "Tutaj tworzysz klucze API i wylogowujesz urządzenia."],
   "PC-Brücke": ["PC Bridge", "Mostek PC"],

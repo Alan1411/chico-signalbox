@@ -87,10 +87,18 @@ pub fn paket_auspacken(ordner: &Path) -> Result<(), String> {
 /// Nach einem App-Update: schon eingerichtete Brücke und Server bekommen die neuen Dateien (wirkt beim nächsten Start).
 pub fn paket_aktualisieren() {
     for ordner in ["bruecke", "server"].map(|n| basisordner().join(n)) {
-        if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) {
-            let _ = paket_auspacken(&ordner);
+        if std::fs::read_to_string(ordner.join("VERSION")).is_ok_and(|v| v != crate::update::VERSION) && paket_auspacken(&ordner).is_ok() {
+            // der lokale Server läuft noch mit dem alten Code: beenden, server_wecken startet ihn gleich neu
+            if ordner.ends_with("server") { prozess_beenden(&ordner.join("server").join("index.js")); }
         }
     }
+}
+
+/// Node-Prozesse beenden, deren Befehlszeile genau dieses Skript nennt (voller Pfad).
+fn prozess_beenden(skript: &Path) {
+    let pfad = skript.display().to_string().replace('\'', "''");
+    let ps = format!("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object {{ $_.CommandLine -and $_.CommandLine.Contains('{pfad}') }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }}");
+    let _ = befehl(Path::new("powershell"), &["-NoProfile", "-NonInteractive", "-Command", &ps]).status();
 }
 
 /// Vorhandenes Node.js nehmen, sonst das selbst geladene, sonst laden.
@@ -365,6 +373,30 @@ impl Dialog {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore] // startet Node und PowerShell
+    fn beendet_nur_den_server_aus_diesem_ordner() {
+        use super::{befehl, prozess_beenden};
+        use std::path::Path;
+        let wurzel = std::env::temp_dir().join(format!("kz stop {}", std::process::id()));
+        let start = |name: &str| {
+            let ordner = wurzel.join(name);
+            std::fs::create_dir_all(&ordner).unwrap();
+            let skript = ordner.join("index.js");
+            std::fs::write(&skript, "setTimeout(() => {}, 30000)").unwrap();
+            let mut c = befehl(Path::new("node"), &[]);
+            (c.arg(&skript).spawn().unwrap(), skript)
+        };
+        let (mut meiner, skript) = start("server");
+        let (mut fremder, _) = start("anderer");
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        prozess_beenden(&skript);
+        assert!(meiner.try_wait().unwrap().is_some(), "Server läuft noch");
+        assert!(fremder.try_wait().unwrap().is_none(), "fremder Prozess beendet");
+        fremder.kill().unwrap();
+        let _ = std::fs::remove_dir_all(wurzel);
+    }
+
     use super::ist_lokal;
     /// Von Hand: cargo test einrichten -- --ignored, mit KZ_TEST_BASIS (leerer Ordner), KZ_START=0 (nichts starten), KZ_TEST_NODE (Adresse mit SHASUMS256.txt und win-x64/node.exe), KZ_TEST_SERVER, KZ_TEST_KEY.
     #[test]

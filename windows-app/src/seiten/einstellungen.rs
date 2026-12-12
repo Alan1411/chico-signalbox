@@ -23,6 +23,7 @@ pub struct Zustand {
     pfade: Option<Vec<String>>,
     durchsicht_entwurf: Option<u8>,
     durchsicht_server: u8,
+    update_laeuft: Arc<AtomicBool>,
     // Sicherheit
     sicherheit: Arc<Mutex<Option<Value>>>,
     sicherheit_angefordert: bool,
@@ -56,7 +57,21 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     theme::karte(ui, "Diese App", |_| {}, |ui| {
         ui.label(t(&format!("Version {}", crate::update::VERSION)));
         ui.label(theme::klein(t(&format!("Server: {}", k.api.basis))));
-        ui.label(theme::klein(t("Die App prüft beim Start und alle sechs Stunden, ob es eine neuere Version gibt. Dann steht unten „Update … installieren“.")));
+        ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie.")));
+        ui.add_space(4.0);
+        let laeuft = z.update_laeuft.load(Ordering::Relaxed);
+        if ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
+            z.update_laeuft.store(true, Ordering::Relaxed);
+            let (basis, toasts, l) = (k.api.basis.to_string(), k.toasts.clone(), z.update_laeuft.clone());
+            crate::app::hintergrund(&k.ctx, move || {
+                // installieren kehrt nur bei einem Fehler zurück: sonst startet die neue Version
+                match crate::update::pruefen(&basis).and_then(|m| m.map(|m| crate::update::installieren(&m)).transpose()) {
+                    Ok(_) => toasts.zeige(t("Du hast schon die neueste Version.")),
+                    Err(e) => toasts.fehler(t(&e)),
+                }
+                l.store(false, Ordering::Relaxed);
+            });
+        }
         ui.add_space(4.0);
         if theme::knopf(ui, "Abmelden").clicked() { k.abgemeldet.store(true, Ordering::Relaxed); }
     });
