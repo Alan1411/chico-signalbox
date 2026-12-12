@@ -37,3 +37,4 @@ windows-entsperren/bin/
 # Persönliche Werte und Betriebsart (angelegt von setup.js)
 /config.json
 windows-app/update-schluessel.lokal.txt
+windows-app/installer/aus/
