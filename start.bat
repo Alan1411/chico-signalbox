@@ -17,7 +17,7 @@ set PRUEFEN=powershell -NoProfile -Command "$b = '%KZ_SERVER%' -ne ''; try { $r 
 
 %PRUEFEN%
 if errorlevel 2 (echo Port %KZ_PORT% ist belegt, vermutlich laeuft noch der alte lokale Server. Bitte erst stop.bat starten. & pause & exit /b 1)
-if errorlevel 1 powershell -NoProfile -Command "Start-Process node -ArgumentList '%SKRIPT%' -WorkingDirectory '%~dp0' -WindowStyle Hidden -RedirectStandardOutput '%~dp0cache\%LOG%.log' -RedirectStandardError '%~dp0cache\%LOG%-fehler.log'"
+if errorlevel 1 powershell -NoProfile -Command "Start-Process node -ArgumentList '\"%~dp0%SKRIPT%\"' -WorkingDirectory '%~dp0' -WindowStyle Hidden -RedirectStandardOutput '%~dp0cache\%LOG%.log' -RedirectStandardError '%~dp0cache\%LOG%-fehler.log'"
 
 rem Zwischenablage-Waechter (laeuft nur einmal, auch bei mehrfachem Start)
 powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoProfile','-STA','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-File','\"%~dp0scripts\zwischenablage.ps1\"','-Port','%KZ_PORT%' -WindowStyle Hidden"

@@ -1,6 +1,6 @@
 ﻿; Setup für die Windows-App (Inno Setup 6). Bauen: windows-app\installer\bauen.ps1
 ; Ohne Administratorrechte, in den Benutzerordner: so kann sich die App weiter selbst aktualisieren.
-; Deinstallieren entfernt nur die App. Server, Brücke und Daten unter %LOCALAPPDATA%\ChicoSignalbox bleiben.
+; Deinstallieren entfernt die App und fragt, ob auch Server, Brücke und Daten weg sollen (Standard: nein).
 #ifndef Version
   #define Version "0.0.0"
 #endif
@@ -42,6 +42,8 @@ Source: "{#Exe}"; DestDir: "{app}"; DestName: "chico-signalbox.exe"; Flags: igno
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\vendor\lizenzen\*"; DestDir: "{app}\lizenzen"; Flags: ignoreversion
 
+Source: "daten-loeschen.ps1"; DestDir: "{app}"; Flags: ignoreversion
+
 [Icons]
 Name: "{autoprograms}\Chico Signalbox"; Filename: "{app}\chico-signalbox.exe"
 Name: "{autodesktop}\Chico Signalbox"; Filename: "{app}\chico-signalbox.exe"; Tasks: desktopicon
@@ -53,3 +55,28 @@ Filename: "{app}\chico-signalbox.exe"; Description: "{cm:LaunchProgram,Chico Sig
 ; vom Selbst-Update übrig gebliebene alte Version
 Type: files; Name: "{app}\chico-signalbox.exe.alt"
 Type: files; Name: "{app}\chico-signalbox.alt"
+
+[CustomMessages]
+de.DatenLoeschen=Auch alle Daten auf diesem PC löschen?%n%nAnmeldung, Einstellungen, der Server auf diesem PC mit allen Projekten und der Autostart. Das lässt sich nicht rückgängig machen.
+en.DatenLoeschen=Also delete all data on this PC?%n%nSign-in, settings, the server on this PC with all projects, and autostart. This cannot be undone.
+pl.DatenLoeschen=Usunąć też wszystkie dane z tego komputera?%n%nLogowanie, ustawienia, serwer na tym komputerze ze wszystkimi projektami i autostart. Tej operacji nie można cofnąć.
+
+[Code]
+var
+  DatenWeg: Boolean;
+
+function InitializeUninstall(): Boolean;
+begin
+  { /DATENWEG: ohne Nachfrage löschen (für stille Deinstallation); sonst ist Nein vorausgewählt }
+  DatenWeg := (Pos('/DATENWEG', UpperCase(GetCmdTail)) > 0) or
+    (SuppressibleMsgBox(CustomMessage('DatenLoeschen'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES);
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Ergebnis: Integer;
+begin
+  if (Step = usUninstall) and DatenWeg then
+    Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\daten-loeschen.ps1') + '"', '', SW_HIDE, ewWaitUntilTerminated, Ergebnis);
+end;

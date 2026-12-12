@@ -67,7 +67,8 @@ fn installieren(basis: &Path, node_quelle: &str, autostart: bool) -> Result<Stri
 
     if einrichtung_status(&adresse).is_none() {
         let datei = std::fs::File::create(ordner.join("cache/server.log")).map_err(fehler)?;
-        let mut server = befehl(&node, &["server/index.js"]);
+        let mut server = befehl(&node, &[]);
+        server.arg(ordner.join("server").join("index.js")); // voller Pfad: daran erkennt der Deinstaller den Prozess
         server.current_dir(&ordner).stdin(Stdio::null()).stdout(datei.try_clone().map_err(fehler)?).stderr(datei);
         sauber(&mut server);
         server.spawn().map_err(fehler)?;

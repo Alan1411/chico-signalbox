@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import readline from 'node:readline';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,14 +97,16 @@ if (process.platform === 'win32') {
   if (AUTO ? process.env.KZ_AUTOSTART === '1' : await jaNein(T('\nBrücke beim Anmelden automatisch starten?', '\nStart the bridge automatically at login?'), false)) {
     const q = (s) => `""${s}""`;
     const vbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`,
-      `s.Run "${q(node)} scripts\\bruecke.js", 0`,
+      `s.Run "${q(node)} ${q(path.join(ROOT, 'scripts', 'bruecke.js'))}", 0`,
       `s.Run "powershell -NoProfile -STA -ExecutionPolicy Bypass -File ${q(path.join(ROOT, 'scripts', 'zwischenablage.ps1'))} -Port ${port}", 0`];
     const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico-Signalbox-Bruecke.vbs');
     fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
     console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
   }
   if (AUTO ? process.env.KZ_START !== '0' : await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
-    spawn('cmd.exe', ['/c', '.\\start.bat'], { cwd: ROOT, stdio: 'ignore', detached: true, windowsHide: true }).unref();
+    // nicht „detached“: dann hätte cmd keine Konsole und jedes PowerShell darin ein eigenes sichtbares Fenster.
+    // Brücke und Wächter startet start.bat selbst als eigene Prozesse, sie laufen weiter.
+    spawnSync('cmd.exe', ['/c', '.\\start.bat'], { cwd: ROOT, stdio: 'ignore', windowsHide: true });
     console.log(T('✓ Gestartet (start.bat). Beenden mit stop.bat. Log: cache\\bruecke.log', '✓ Started (start.bat). Stop with stop.bat. Log: cache\\bruecke.log'));
   } else console.log(T('Später starten: start.bat doppelklicken.', 'Start later: double-click start.bat.'));
 } else {

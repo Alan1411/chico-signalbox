@@ -196,7 +196,7 @@ if (!domainModus) {
   if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
     if (process.platform === 'win32') {
       const q = (s) => `""${s}""`;
-      const zeilenVbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`, `s.Run "${q(node)} server\\index.js", 0`];
+      const zeilenVbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`, `s.Run "${q(node)} ${q(path.join(ROOT, 'server', 'index.js'))}", 0`];
       const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico Signalbox.vbs');
       fs.writeFileSync(datei, '﻿' + zeilenVbs.join('\r\n') + '\r\n', 'utf16le');
       sag(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`);

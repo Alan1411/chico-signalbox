@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import readline from 'node:readline/promises';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { KONFIG } from '../server/konfig.js';
@@ -34,6 +35,32 @@ const warten = (ms) => new Promise((r) => setTimeout(r, ms));
 const lebt = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const dienst = (...args) => spawnSync('systemctl', ['--user', ...args, DIENST], { stdio: 'ignore' }).status === 0;
 
+// Alles von dieser Installation entfernen, auch die Daten. Der Befehl und der Dienst nur, wenn sie zu diesem Ordner gehören.
+export function entfernen(ordner = ROOT, heim = os.homedir()) {
+  if (!['setup.js', 'server/index.js'].every((f) => fs.existsSync(path.join(ordner, f)))) throw new Error(T(`Das sieht nicht nach Signalbox aus: ${ordner}`, `This does not look like Signalbox: ${ordner}`));
+  for (const [datei, inhalt] of [
+    [path.join(heim, '.local', 'bin', 'signalbox'), path.join(ordner, 'scripts', 'signalbox.js')],
+    [path.join(heim, '.config', 'systemd', 'user', `${DIENST}.service`), `WorkingDirectory=${ordner}\n`],
+  ]) if (fs.existsSync(datei) && fs.readFileSync(datei, 'utf8').includes(inhalt)) fs.rmSync(datei);
+  fs.rmSync(ordner, { recursive: true, force: true });
+}
+
+async function uninstall() {
+  if (process.platform !== 'linux') throw new Error(T('Unter Windows: Einstellungen → Apps → Chico Signalbox → Deinstallieren.', 'On Windows: Settings → Apps → Chico Signalbox → Uninstall.'));
+  console.log(T(`Das löscht den Server und ALLE Daten in ${ROOT}. Das lässt sich nicht rückgängig machen.`, `This deletes the server and ALL data in ${ROOT}. It cannot be undone.`));
+  const frage = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const antwort = await frage.question(T('Zum Löschen "ja" tippen: ', 'Type "yes" to delete: '));
+  frage.close();
+  if (antwort.trim().toLowerCase() !== T('ja', 'yes')) return console.log(T('Abgebrochen, nichts gelöscht.', 'Cancelled, nothing deleted.'));
+  const einheit = path.join(os.homedir(), '.config', 'systemd', 'user', `${DIENST}.service`);
+  const unser = fs.existsSync(einheit) && fs.readFileSync(einheit, 'utf8').includes(`WorkingDirectory=${ROOT}\n`);
+  if (unser) dienst('disable', '--now');
+  for (const pid of serverProzesse()) try { process.kill(pid); } catch { /* schon weg */ }
+  entfernen();
+  if (unser) spawnSync('systemctl', ['--user', 'daemon-reload'], { stdio: 'ignore' });
+  console.log(T('✓ Entfernt. Falls du eine Domain eingerichtet hast: deren Block in /etc/caddy/Caddyfile selbst löschen (sudo).', '✓ Removed. If you set up a domain, delete its block in /etc/caddy/Caddyfile yourself (sudo).'));
+}
+
 async function neuStarten() {
   if (dienst('is-active') || dienst('is-enabled')) {
     if (!dienst('restart')) throw new Error(T(`Der Dienst startet nicht: journalctl --user -u ${DIENST} -n 30`, `The service does not start: journalctl --user -u ${DIENST} -n 30`));
@@ -64,6 +91,7 @@ async function update() {
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
-  if (process.argv[2] !== 'update') { console.log('signalbox update'); process.exit(process.argv[2] ? 1 : 0); }
-  await update().catch((e) => { console.error(`✗ ${e.message}`); process.exit(1); });
+  const was = { update, uninstall }[process.argv[2]];
+  if (!was) { console.log('signalbox update | uninstall'); process.exit(process.argv[2] ? 1 : 0); }
+  await was().catch((e) => { console.error(`✗ ${e.message}`); process.exit(1); });
 }
