@@ -187,6 +187,7 @@ async function firewall() {
   spawnSync('sudo', ['ufw', 'status'], { stdio: 'inherit' });
 }
 
+let laeuft = false;
 if (!domainModus) {
   if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
     if (process.platform === 'win32') {
@@ -203,7 +204,7 @@ if (!domainModus) {
 } else {
   if (process.platform === 'linux') {
     if (!vorhanden('caddy')) await ausfuehrenWennJa(T('Caddy jetzt installieren?', 'Install Caddy now?'), ['sudo', 'apt-get', 'install', '-y', 'caddy']);
-    const laeuft = await dienst();
+    laeuft = await dienst();
     await ausfuehrenWennJa(T('Caddy für deine Domain einrichten (HTTPS)? Die Caddyfile wird vorher gesichert.', 'Configure Caddy for your domain (HTTPS)? The Caddyfile is backed up first.'),
       ['sudo', 'bash', path.join(ROOT, 'scripts', 'vps-einrichten.sh'), k.domain, email, String(k.port)]);
     if (laeuft && (await jaNein(T(`\nhttps://${k.domain} jetzt testen?`, `\nTest https://${k.domain} now?`), true))) {
@@ -217,6 +218,9 @@ if (!domainModus) {
   await firewall();
   sag('Module wie Dateien (Google Drive), Praktikum-Check und Sicherung: siehe README.', 'Modules like files (Google Drive), internship check and backup: see the README.');
   zumSchluss();
+  // ohne Dienst startet nichts von selbst: sonst zeigt Caddy nur „502“
+  if (!laeuft && process.platform === 'linux') sag(`\n! Der Server läuft noch nicht. Vor dem Öffnen des Links starten:\n\n  cd ${ROOT}\n  nohup npm start > server.log 2>&1 &`,
+    `\n! The server is not running yet. Start it before opening the link:\n\n  cd ${ROOT}\n  nohup npm start > server.log 2>&1 &`);
 }
 rl.close();
 process.exit(0);
