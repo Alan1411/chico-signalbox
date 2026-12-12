@@ -1,6 +1,6 @@
 ﻿; Setup für die Windows-App (Inno Setup 6). Bauen: windows-app\installer\bauen.ps1
 ; Ohne Administratorrechte, in den Benutzerordner: so kann sich die App weiter selbst aktualisieren.
-; Deinstallieren entfernt die App und fragt, ob auch Server, Brücke und Daten weg sollen (Standard: nein).
+; Deinstallieren beendet App, Server und Brücke, entfernt den Autostart und fragt, ob auch die Daten weg sollen (Standard: nein).
 #ifndef Version
   #define Version "0.0.0"
 #endif
@@ -44,7 +44,7 @@ Source: "{#Exe}"; DestDir: "{app}"; DestName: "chico-signalbox.exe"; Flags: igno
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\vendor\lizenzen\*"; DestDir: "{app}\lizenzen"; Flags: ignoreversion
 
-Source: "daten-loeschen.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "deinstallieren.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Chico Signalbox"; Filename: "{app}\chico-signalbox.exe"
@@ -59,9 +59,9 @@ Type: files; Name: "{app}\chico-signalbox.exe.alt"
 Type: files; Name: "{app}\chico-signalbox.alt"
 
 [CustomMessages]
-de.DatenLoeschen=Auch alle Daten auf diesem PC löschen?%n%nAnmeldung, Einstellungen, der Server auf diesem PC mit allen Projekten und der Autostart. Das lässt sich nicht rückgängig machen.
-en.DatenLoeschen=Also delete all data on this PC?%n%nSign-in, settings, the server on this PC with all projects, and autostart. This cannot be undone.
-pl.DatenLoeschen=Usunąć też wszystkie dane z tego komputera?%n%nLogowanie, ustawienia, serwer na tym komputerze ze wszystkimi projektami i autostart. Tej operacji nie można cofnąć.
+de.DatenLoeschen=Auch alle Daten auf diesem PC löschen?%n%nAnmeldung, Einstellungen und der Server auf diesem PC mit allen Projekten. Das lässt sich nicht rückgängig machen.%n%nServer und Brücke werden in jedem Fall beendet.
+en.DatenLoeschen=Also delete all data on this PC?%n%nSign-in, settings and the server on this PC with all projects. This cannot be undone.%n%nServer and bridge are stopped either way.
+pl.DatenLoeschen=Usunąć też wszystkie dane z tego komputera?%n%nLogowanie, ustawienia i serwer na tym komputerze ze wszystkimi projektami. Tej operacji nie można cofnąć.%n%nSerwer i mostek zostaną zatrzymane w każdym przypadku.
 
 [Code]
 var
@@ -78,7 +78,9 @@ end;
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Ergebnis: Integer;
+  Schalter: String;
 begin
-  if (Step = usUninstall) and DatenWeg then
-    Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\daten-loeschen.ps1') + '"', '', SW_HIDE, ewWaitUntilTerminated, Ergebnis);
+  if Step <> usUninstall then exit;
+  if DatenWeg then Schalter := ' -Daten';
+  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\deinstallieren.ps1') + '"' + Schalter, '', SW_HIDE, ewWaitUntilTerminated, Ergebnis);
 end;

@@ -1,6 +1,7 @@
-﻿# Läuft beim Deinstallieren, nur wenn „auch alle Daten löschen“ gewählt wurde.
+﻿# Läuft bei jeder Deinstallation: alles beenden und den Autostart entfernen. Mit -Daten auch die Daten löschen.
+param([switch]$Daten)
 $ErrorActionPreference = 'SilentlyContinue'
-$daten = Join-Path $env:APPDATA 'ChicoSignalbox'
+$roaming = Join-Path $env:APPDATA 'ChicoSignalbox'
 $basis = Join-Path $env:LOCALAPPDATA 'ChicoSignalbox'
 
 # eigene Prozesse beenden (App, Server, Brücke, Zwischenablage-Wächter), sonst sind die Ordner gesperrt
@@ -20,4 +21,4 @@ Start-Sleep -Seconds 1
 $start = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'
 Remove-Item (Join-Path $start 'Chico Signalbox.vbs'), (Join-Path $start 'Chico-Signalbox-Bruecke.vbs') -Force
 Unregister-ScheduledTask -TaskName 'Chico Signalbox Bruecke' -Confirm:$false
-Remove-Item $daten, $basis -Recurse -Force
+if ($Daten) { Remove-Item $roaming, $basis -Recurse -Force }
