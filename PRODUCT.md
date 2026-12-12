@@ -14,7 +14,7 @@ Eine einzelne Person, die die App für sich selbst betreibt. Antworten und Oberf
 
 ## Product Purpose
 
-Die Kommandozentrale ist das gemeinsame Gedächtnis vom Nutzer und seinen KI-Helfern und seine Schaltzentrale für den eigenen Server. Sie zeigt Projekte und Aufgaben, den Eingang (Aufträge an die KIs, auch mit Foto), Ablage und Zwischenablage, den Token-Verbrauch aller KIs, Statistiken, Google Drive, Remote-Desktop auf PC und VPS, Lauf-Monitor, Bewerbungen, Anmeldedaten und ein Terminal auf dem Server. Erfolg: der Nutzer sieht in Sekunden, was offen ist und wie es dem Server geht, und erledigt Kleinkram ohne Umwege. Läuft öffentlich unter https://kz.example.com (Passwort + 2FA) und lokal am PC.
+Die Chico Signalbox ist das gemeinsame Gedächtnis vom Nutzer und seinen KI-Helfern und seine Schaltzentrale für den eigenen Server. Sie zeigt Projekte und Aufgaben, den Eingang (Aufträge an die KIs, auch mit Foto), Ablage und Zwischenablage, den Token-Verbrauch aller KIs, Statistiken, Google Drive, Remote-Desktop auf PC und VPS, Lauf-Monitor, Bewerbungen, Anmeldedaten und ein Terminal auf dem Server. Erfolg: der Nutzer sieht in Sekunden, was offen ist und wie es dem Server geht, und erledigt Kleinkram ohne Umwege. Läuft öffentlich unter https://kz.example.com (Passwort + 2FA) und lokal am PC.
 
 ## Positioning
 
@@ -30,7 +30,7 @@ Dunkler Raum am Abend oder Handy unterwegs [Annahme]. Preact + htm ohne Build, `
 
 ## Brand Commitments
 
-Die Marke: Anthrazit, kühles Hellgrau und ein Orange-Rot als Signalfarbe; Schriften Unbounded (variabel), Geist und Geist Mono, lokal als woff2; HUD-Ecken, Boot-Zeilen wie im Terminal, Filmkorn. der Nutzer mag das Portfolio-Aussehen [Annahme aus seinen Wünschen vom 30.09.2026: „clean, viele Animationen“]. Er findet das jetzige Design der Kommandozentrale „nicht so schön“ und will ausdrücklich **kein Standard-KI-Design**.
+Die Marke: Anthrazit, kühles Hellgrau und ein Orange-Rot als Signalfarbe; Schriften Unbounded (variabel), Geist und Geist Mono, lokal als woff2; HUD-Ecken, Boot-Zeilen wie im Terminal, Filmkorn. der Nutzer mag das Portfolio-Aussehen [Annahme aus seinen Wünschen vom 30.09.2026: „clean, viele Animationen“]. Er findet das jetzige Design der Chico Signalbox „nicht so schön“ und will ausdrücklich **kein Standard-KI-Design**.
 
 ## Evidence on Hand
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Einmal mit sudo auf dem Server: sudo sh scripts/vps-besucher-einrichten.sh <domain|snippet> …
-# Caddy schickt die Zugriffe dieser Blöcke an die Kommandozentrale
+# Caddy schickt die Zugriffe dieser Blöcke an die Chico Signalbox
 # (UDP nur auf 127.0.0.1, keine Protokolldatei, Cookies entfernt Caddy selbst). Vorher wird die Caddyfile gesichert.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten."; exit 1; }

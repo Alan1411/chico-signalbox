@@ -33,7 +33,7 @@ pub struct Api {
 fn agent(lesen: Option<Duration>) -> ureq::Agent {
     let mut b = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(10))
-        .user_agent(concat!("Kommandozentrale-Windows/", env!("CARGO_PKG_VERSION")));
+        .user_agent(concat!("ChicoSignalbox-Windows/", env!("CARGO_PKG_VERSION")));
     b = match lesen {
         Some(d) => b.timeout_read(d),
         None => b,

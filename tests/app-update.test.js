@@ -36,22 +36,22 @@ test('App-Update: ohne Veröffentlichung 404, danach nur die Datei aus latest.js
   assert.equal((await holen('/api/zugang')).status, 401);
 
   const inhalt = crypto.randomBytes(3000);
-  fs.writeFileSync(path.join(updates, 'kommandozentrale-1.2.3.exe'), inhalt);
-  fs.writeFileSync(path.join(updates, 'kommandozentrale-0.0.1.exe'), 'alt');
+  fs.writeFileSync(path.join(updates, 'chico-signalbox-1.2.3.exe'), inhalt);
+  fs.writeFileSync(path.join(updates, 'chico-signalbox-0.0.1.exe'), 'alt');
   fs.writeFileSync(path.join(updates, 'geheim.txt'), 'nicht ausliefern');
-  fs.writeFileSync(path.join(updates, 'latest.json'), JSON.stringify({ version: '1.2.3', datei: 'kommandozentrale-1.2.3.exe', sha256: 'x', signatur: 'y', groesse: inhalt.length, hinweis: 'neu' }));
+  fs.writeFileSync(path.join(updates, 'latest.json'), JSON.stringify({ version: '1.2.3', datei: 'chico-signalbox-1.2.3.exe', sha256: 'x', signatur: 'y', groesse: inhalt.length, hinweis: 'neu' }));
 
   const m = await (await holen('/api/app/neueste')).json();
   assert.equal(m.version, '1.2.3');
 
-  const r = await holen('/api/app/datei/kommandozentrale-1.2.3.exe');
+  const r = await holen('/api/app/datei/chico-signalbox-1.2.3.exe');
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('content-length'), String(inhalt.length));
   assert.deepEqual(Buffer.from(await r.arrayBuffer()), inhalt);
 
   // alte Version, fremde Dateien und Pfadtricks gibt es nicht
-  for (const pfad of ['/api/app/datei/kommandozentrale-0.0.1.exe', '/api/app/datei/geheim.txt', '/api/app/datei/latest.json',
-    '/api/app/datei/..%2Fgeheim.txt', '/api/app/datei/%2e%2e%2Fkommandozentrale-1.2.3.exe']) {
+  for (const pfad of ['/api/app/datei/chico-signalbox-0.0.1.exe', '/api/app/datei/geheim.txt', '/api/app/datei/latest.json',
+    '/api/app/datei/..%2Fgeheim.txt', '/api/app/datei/%2e%2e%2Fchico-signalbox-1.2.3.exe']) {
     assert.equal((await holen(pfad)).status, 404, pfad);
   }
 
@@ -85,7 +85,7 @@ test('Neue latest.json: offene Apps werden sofort benachrichtigt (Ereignis „up
   const kam = new Promise((ok) => bus.addEventListener('update', ok, { once: true }));
   const wach = setTimeout(() => {}, 14000); // watchFile hält den Testprozess nicht offen
   await new Promise((r) => setTimeout(r, 500));
-  fs.writeFileSync(path.join(ordner, 'latest.json'), JSON.stringify({ version: '9.0.0', datei: 'kommandozentrale-9.0.0.exe' }));
+  fs.writeFileSync(path.join(ordner, 'latest.json'), JSON.stringify({ version: '9.0.0', datei: 'chico-signalbox-9.0.0.exe' }));
   await kam;
   clearTimeout(wach);
   if (vorher === undefined) delete process.env.KZ_APP_UPDATES; else process.env.KZ_APP_UPDATES = vorher;

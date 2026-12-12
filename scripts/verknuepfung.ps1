@@ -1,4 +1,4 @@
-﻿# Erzeugt das Icon (web\icon.ico) und die Desktop-Verknüpfung „Kommandozentrale“ → start.bat
+﻿# Erzeugt das Icon (web\icon.ico) und die Desktop-Verknüpfung „Chico Signalbox“ → start.bat
 # Optional: -Autostart legt zusätzlich eine Verknüpfung im Autostart-Ordner an (nur nach Rückfrage).
 param([switch]$Autostart)
 $ErrorActionPreference = 'Stop'
@@ -54,9 +54,9 @@ function Verknuepfung($ziel) {
     $l.WorkingDirectory = $repo
     $l.IconLocation = "$ico,0"
     $l.WindowStyle = 7 # minimiert, das Konsolenfenster blitzt nur kurz in der Taskleiste
-    $l.Description = 'Kommandozentrale starten (Server, Zwischenablage-Wächter, Browser)'
+    $l.Description = 'Chico Signalbox starten (Server, Zwischenablage-Wächter, Browser)'
     $l.Save()
     Write-Output "Verknüpfung: $ziel"
 }
-Verknuepfung (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kommandozentrale.lnk')
-if ($Autostart) { Verknuepfung (Join-Path ([Environment]::GetFolderPath('Startup')) 'Kommandozentrale.lnk') }
+Verknuepfung (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chico Signalbox.lnk')
+if ($Autostart) { Verknuepfung (Join-Path ([Environment]::GetFolderPath('Startup')) 'Chico Signalbox.lnk') }

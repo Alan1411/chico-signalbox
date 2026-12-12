@@ -28,7 +28,7 @@ const PAKET: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/bruecke-pake
 pub const NODE_QUELLE: &str = "https://nodejs.org/dist/latest-v22.x";
 
 pub fn basisordner() -> PathBuf {
-    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Kommandozentrale")
+    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("ChicoSignalbox")
 }
 
 /// Brücken-Dateien aus der exe schreiben. `.env`, `config.json`, `data` und `cache` daneben bleiben unberührt.
@@ -274,7 +274,7 @@ impl Dialog {
                     ui.add_space(4.0);
                     ui.collapsing(t("Von Hand"), |ui| {
                         let env = format!("KZ_SERVER={basis}\nKZ_SCHLUESSEL={s}\n");
-                        ui.label(t("Im Kommandozentrale-Ordner als Datei .env speichern (ohne .txt), dann start.bat doppelklicken."));
+                        ui.label(t("Im Chico-Signalbox-Ordner als Datei .env speichern (ohne .txt), dann start.bat doppelklicken."));
                         ui.label(RichText::new(&env).family(theme::mono()));
                         if theme::knopf(ui, "Kopieren").clicked() { ui.ctx().copy_text(env.clone()); }
                     });

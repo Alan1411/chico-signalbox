@@ -1,4 +1,4 @@
-# Kommandozentrale 2 – Anleitung für Codex (und Codex/Antigravity)
+# Chico Signalbox – Anleitung für Codex (und Codex/Antigravity)
 
 Lokale Web-App vom Nutzer (http://localhost:4321, Start mit `start.bat`). Sie ist das **gemeinsame Gedächtnis** vom Nutzer und den KIs: Projekte, Aufgaben, Eingang, Ablage, Zwischenablage, Verlauf. Alles liegt als lesbares JSON in `data/`. Die App merkt jede Änderung an diesen Dateien sofort und zeigt sie live an (mit Toast „Codex hat … geändert“).
 
@@ -45,15 +45,15 @@ Gemeinsam: jede Datei hat `"version": 1` (für spätere Umbauten). Vor jedem Sch
 ### projekte.json
 ```json
 { "version": 1, "projekte": [ {
-  "id": "kommandozentrale-2", "name": "Kommandozentrale 2",
+  "id": "chico-signalbox-2", "name": "Chico Signalbox",
   "beschreibung": "Lokale Web-App …",
   "status": "läuft",              // idee | läuft | pausiert | wartet | fertig
   "prioritaet": "hoch",           // hoch | mittel | niedrig
   "fortschritt": 40,              // 0–100, die eine Wahrheit für den aktuellen Stand
   "naechster": "Tokens-Seite bauen",
   "tags": ["tool", "node"],
-  "ordner": "C:\\Users\\Name\\Documents\\GitHub\\kommandozentrale-v2",
-  "obsidian": "Projekte/Kommandozentrale 2.md",   // relativ zum Vault
+  "ordner": "C:\\Users\\Name\\Documents\\GitHub\\chico-signalbox",
+  "obsidian": "Projekte/Chico Signalbox.md",   // relativ zum Vault
   "archiviert": false,
   "erstellt": "2026-10-19T10:00:00.000Z", "aktualisiert": "2026-10-19T12:00:00.000Z",
   "notizen": "Freitext in **Markdown**",
@@ -73,7 +73,7 @@ Der Projekt-Verlauf steht **nicht** hier, sondern in `verlauf.json` (Feld `proje
   "status": "neu",                // neu | gelesen | erledigt | verschoben
   "anhaenge": ["anhaenge/bild-1a2b3c.png"],   // relativ zu data/
   "ergebnis": "Gebaut und getestet",           // was Codex daraus gemacht hat
-  "ergebnisProjekt": "kommandozentrale-2",     // Link-Ziel in der App
+  "ergebnisProjekt": "chico-signalbox-2",     // Link-Ziel in der App
   "bearbeitet": "…"
 } ] }
 ```
@@ -104,7 +104,7 @@ Nur anhängen. Neueste zuletzt. Mehr als 5.000 Einträge → ältere wandern nac
 ```json
 { "version": 1, "eintraege": [ {
   "id": "v-5e6f7a", "zeit": "…", "wer": "Codex",   // ich | Codex | codex | antigravity
-  "text": "Fortschritt → 40 %", "projekt": "kommandozentrale-2",
+  "text": "Fortschritt → 40 %", "projekt": "chico-signalbox-2",
   "art": "projekt",                                   // projekt | aufgabe | eingang | ablage | notiz | system
   "daten": { "fortschritt": 40 }                      // optional, für Statistiken
 } ] }

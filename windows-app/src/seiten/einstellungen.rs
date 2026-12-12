@@ -79,7 +79,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             theme::karte(&mut sp[0], "PC-Brücke", |_| {}, |ui| {
                 let verbunden = b.get("verbunden").and_then(Value::as_bool) == Some(true);
                 theme::abzeichen(ui, if verbunden { "verbunden" } else { "nicht verbunden" }, if verbunden { theme::p().ok } else { theme::p().text3 });
-                ui.label(theme::klein(if verbunden { t(&format!("{} seit {}", txt(b, "name"), datum_zeit(&txt(b, "seit")))) } else { t("Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).") }));
+                ui.label(theme::klein(if verbunden { t(&format!("{} seit {}", txt(b, "name"), datum_zeit(&txt(b, "seit")))) } else { t("Am PC start.bat starten (Desktop-Verknüpfung „Chico Signalbox“).") }));
                 ui.label(theme::klein(t("Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC.")));
                 if theme::knopf(ui, "PC-Brücke einrichten").clicked() { crate::bruecke::NOCHMAL.store(true, std::sync::atomic::Ordering::Relaxed); }
             });
@@ -347,7 +347,7 @@ fn sicherheit(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     });
 }
 
-const PFAD_SKRIPT: &str = "sudo bash ~/kommandozentrale/scripts/vps-rdp-einrichten.sh";
+const PFAD_SKRIPT: &str = "sudo bash ~/chico-signalbox/scripts/vps-rdp-einrichten.sh";
 
 fn befehlszeile(ui: &mut Ui, befehl: &str) {
     ui.add(egui::Label::new(RichText::new(befehl).family(theme::mono())).wrap());
@@ -385,7 +385,7 @@ fn remotedesktop(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
         }
         ui.add_space(10.0);
         ui.label(RichText::new(t("Server-Desktop")).family(theme::fett()));
-        ui.label(theme::klein(t("Diesen Befehl auf dem Server ausführen. Er installiert eine Desktop-Oberfläche, die nur über die Kommandozentrale erreichbar ist.")));
+        ui.label(theme::klein(t("Diesen Befehl auf dem Server ausführen. Er installiert eine Desktop-Oberfläche, die nur über die Chico Signalbox erreichbar ist.")));
         befehlszeile(ui, &format!("{PFAD_SKRIPT} --desktop"));
     });
 }

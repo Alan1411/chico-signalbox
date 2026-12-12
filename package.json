@@ -1,10 +1,10 @@
 {
-  "name": "kommandozentrale-v2",
+  "name": "chico-signalbox",
   "version": "1.0.0",
   "private": true,
   "author": "Chico",
   "type": "module",
-  "description": "Lokale Kommandozentrale: Projekte, Eingang, Tokens aller KIs, Statistiken, Zwischenablage",
+  "description": "Lokale Chico Signalbox: Projekte, Eingang, Tokens aller KIs, Statistiken, Zwischenablage",
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test \"tests/*.test.js\""

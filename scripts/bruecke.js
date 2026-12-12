@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PC-Brücke: verbindet den PC mit der Kommandozentrale auf dem VPS.
+// PC-Brücke: verbindet den PC mit der Chico Signalbox auf dem VPS.
 //  1. führt PC-Aufträge vom VPS aus (Ordner/VS Code/Terminal/Claude/Obsidian öffnen, Ordner wählen, Git)
 //  2. lädt jede Minute die Token-Zahlen hoch (Claude, Codex, Antigravity, rtk), wenn sich etwas geändert hat
 //  3. nimmt die Zwischenablage vom Wächter (scripts/zwischenablage.ps1) auf 127.0.0.1:4321 an und schickt sie weiter

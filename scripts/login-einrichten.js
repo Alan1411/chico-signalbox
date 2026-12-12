@@ -32,7 +32,7 @@ oder Google Authenticator) einen neuen Eintrag mit diesem Schlüssel anlegen:
 
     ${geheimnis.match(/.{1,4}/g).join(' ')}
 
-Oder diesen Link öffnen: otpauth://totp/Kommandozentrale:${encodeURIComponent(NAME)}?secret=${geheimnis}&issuer=Kommandozentrale
+Oder diesen Link öffnen: otpauth://totp/Chico%20Signalbox:${encodeURIComponent(NAME)}?secret=${geheimnis}&issuer=Chico%20Signalbox
 `);
 for (;;) {
   const code = await frage('6-stelligen Code aus der App eingeben: ');

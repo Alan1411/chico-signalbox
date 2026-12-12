@@ -59,7 +59,7 @@ function qrZeichnen(text) {
 }
 async function zweiFaktorZeigen() {
   if (!geheimnis) geheimnis = (await fetch('/api/einrichtung/2fa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json())).geheimnis;
-  qrZeichnen(`otpauth://totp/Kommandozentrale:${encodeURIComponent($('name').value || 'Ich')}?secret=${geheimnis}&issuer=Kommandozentrale`);
+  qrZeichnen(`otpauth://totp/Chico%20Signalbox:${encodeURIComponent($('name').value || 'Ich')}?secret=${geheimnis}&issuer=Chico%20Signalbox`);
   $('schluessel').textContent = `${t('key')}: ${geheimnis.match(/.{1,4}/g).join(' ')}`;
   $('zf-feld').hidden = false;
   $('zfcode').required = true;

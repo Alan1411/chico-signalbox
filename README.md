@@ -1,4 +1,4 @@
-# Kommandozentrale
+# Chico Signalbox
 
 Eine Web-App für Projekte, Aufgaben und einen Eingang, in den du schreibst, was deine KI (Claude Code, Codex, Antigravity) machen soll. Dazu Token-Verbrauch, Statistiken, Fristen, Zwischenablage und auf Wunsch mehr. Alle Daten liegen als lesbares JSON auf deinem eigenen Rechner oder Server. Kein Tracking.
 
@@ -14,8 +14,8 @@ Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone https://github.com/Alan1411/Kommandozentrale kommandozentrale
-cd kommandozentrale
+git clone https://github.com/Alan1411/Kommandozentrale chico-signalbox
+cd chico-signalbox
 node setup.js
 ```
 
@@ -42,9 +42,9 @@ Das Skript fragt nach Domain und E-Mail, prüft das DNS und richtet auf Wunsch C
 
 ### Windows-App
 
-Beim ersten Start fragt die App, wie du die Kommandozentrale benutzen willst:
+Beim ersten Start fragt die App, wie du die Chico Signalbox benutzen willst:
 
-- **Lokal, auf diesem PC:** Die App installiert den Server selbst (nach `%LOCALAPPDATA%\Kommandozentrale\server`, fehlt Node.js, lädt sie es), startet ihn und öffnet die Ersteinrichtung im Browser. Du brauchst dafür weder Git noch Terminal.
+- **Lokal, auf diesem PC:** Die App installiert den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, fehlt Node.js, lädt sie es), startet ihn und öffnet die Ersteinrichtung im Browser. Du brauchst dafür weder Git noch Terminal.
 - **Lokal, auf einem anderen Rechner:** Anleitung in der App.
 - **Mit eigener Domain:** Anleitung in der App.
 

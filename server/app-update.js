@@ -8,7 +8,7 @@ import { route, bus } from './router.js';
 import { ROOT } from './store.js';
 
 const ORDNER = () => path.resolve(process.env.KZ_APP_UPDATES || path.join(ROOT, 'app-updates'));
-const DATEINAME = /^kommandozentrale-[\w.-]+\.exe$/;
+const DATEINAME = /^chico-signalbox-[\w.-]+\.exe$/;
 
 function neueste() {
   try {

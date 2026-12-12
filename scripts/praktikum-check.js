@@ -77,7 +77,7 @@ export function einordnen({ von, betreff, text }) {
 
 function gmailHolen(suche) {
   const { GMAIL_BENUTZER: benutzer, GMAIL_APP_PASSWORT: pw } = process.env;
-  if (!benutzer || !pw) return Promise.reject(new Error('GMAIL_BENUTZER oder GMAIL_APP_PASSWORT fehlt in ~/.config/kommandozentrale/gmail.env auf dem VPS'));
+  if (!benutzer || !pw) return Promise.reject(new Error('GMAIL_BENUTZER oder GMAIL_APP_PASSWORT fehlt in ~/.config/chico-signalbox/gmail.env auf dem VPS'));
   return new Promise((ok, fehler) => execFile('python3', [path.join(HIER, 'gmail-lesen.py'), suche],
     { env: { PATH: process.env.PATH, GMAIL_BENUTZER: benutzer, GMAIL_APP_PASSWORT: pw.replace(/\s+/g, '') }, timeout: 120e3, maxBuffer: 50e6 },
     (err, aus, fehlerText) => (err ? fehler(new Error(`Gmail: ${String(fehlerText).trim().split('\n').pop() || err.message}`)) : ok(JSON.parse(aus)))));

@@ -5,7 +5,7 @@ import { Fehler } from '../komponenten.js';
 import { t } from '../sprache.js';
 
 const RISIKO = 'Auf eigenes Risiko: Wer in dein Konto kommt, kann damit Befehle auf deinem Server ausführen und deinen PC fernsteuern. Wirklich einschalten?';
-const DESKTOP = 'sudo bash ~/kommandozentrale/scripts/vps-rdp-einrichten.sh --desktop';
+const DESKTOP = 'sudo bash ~/chico-signalbox/scripts/vps-rdp-einrichten.sh --desktop';
 const neuerKanal = () => `https://ntfy.sh/kz-${[...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 
 const SCHALTER = [

@@ -24,7 +24,7 @@ function starten(chat) {
     .then((r) => {
       ausfuehren('chat.antwort', { id: chat.id, text: r.text, sitzung: r.sitzung }, 'claude');
       // ohne Inhalt: die Meldung geht auch an ntfy (externer Dienst)
-      melden({ titel: 'Claude hat geantwortet', text: 'Antwort steht in der Kommandozentrale unter Chats', art: 'pc' });
+      melden({ titel: 'Claude hat geantwortet', text: 'Antwort steht in der Chico Signalbox unter Chats', art: 'pc' });
     })
     .catch((e) => { try { ausfuehren('chat.antwort', { id: chat.id, fehler: e.message }, 'claude'); } catch {} });
   return chat;

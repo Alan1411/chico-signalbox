@@ -1,8 +1,8 @@
 #!/bin/sh
 # Auf dem VPS: Länder- und Anbieterlisten für den Tab „Besucher“ laden (DB-IP Lite, CC BY 4.0, ohne Konto).
-# Ab und zu neu ausführen, danach: systemctl --user restart kommandozentrale
+# Ab und zu neu ausführen, danach: systemctl --user restart chico-signalbox
 set -eu
-ZIEL="${KZ_DATA:-$HOME/kommandozentrale/data}/geoip"
+ZIEL="${KZ_DATA:-$HOME/chico-signalbox/data}/geoip"
 MONAT=$(date +%Y-%m)
 mkdir -p "$ZIEL"
 for art in country asn city; do

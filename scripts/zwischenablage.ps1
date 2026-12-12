@@ -1,4 +1,4 @@
-﻿# Zwischenablage-Wächter der Kommandozentrale.
+﻿# Zwischenablage-Wächter der Chico Signalbox.
 # Läuft unsichtbar im Hintergrund (gestartet von start.bat), meldet jede Änderung der Windows-Zwischenablage
 # an den lokalen Server (http://localhost:4321). Der Server entscheidet, was gespeichert wird
 # (Pause, ausgeschlossene Apps, Passwörter/Tokens werden verworfen).
@@ -10,7 +10,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 # Nur ein Wächter gleichzeitig
-$mutex = New-Object System.Threading.Mutex($false, 'Local\KommandozentraleZwischenablage')
+$mutex = New-Object System.Threading.Mutex($false, 'Local\ChicoSignalboxZwischenablage')
 if (-not $mutex.WaitOne(0)) { exit 0 }
 
 Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @'

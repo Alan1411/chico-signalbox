@@ -25,7 +25,7 @@ const PRIVAT = process.env.KZ_UPDATE_SCHLUESSEL || path.join(os.homedir(), '.kz-
 const OEFFENTLICH = path.join(APP, GITHUB ? 'update-schluessel.txt' : 'update-schluessel.lokal.txt');
 const ZIEL = process.env.KZ_VPS || KONFIG.vps; // benutzer@server
 const SSH_SCHLUESSEL = process.env.KZ_VPS_SCHLUESSEL || pfad(KONFIG.vpsSchluessel || '~/.ssh/id_ed25519');
-const ENTFERNT = '~/kommandozentrale/app-updates';
+const ENTFERNT = '~/chico-signalbox/app-updates';
 
 const roh = (key) => crypto.createPublicKey(key).export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64');
 const lauf = (cmd, args, opt = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opt });
@@ -64,12 +64,12 @@ const umgebung = { ...process.env, ...(GITHUB && { KZ_OEFFENTLICH: '1' }), PATH:
 if (!testExe) lauf('cargo', ['build', '--release', '--locked'], { cwd: APP, env: umgebung });
 // Wo cargo die exe ablegt, steht vielleicht in ~/.cargo/config.toml (target-dir auf einem anderen Laufwerk): cargo selbst fragen
 const ziel = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: APP, env: umgebung, maxBuffer: 64 * 1024 * 1024 })).target_directory;
-const exe = testExe ? path.resolve(testExe) : path.join(ziel, 'release', 'kommandozentrale.exe');
+const exe = testExe ? path.resolve(testExe) : path.join(ziel, 'release', 'chico-signalbox.exe');
 const bytes = fs.readFileSync(exe);
 const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
 const signatur = crypto.sign(null, Buffer.from(`kommandozentrale-app ${version} ${sha256}`), privat).toString('base64');
 
-const datei = `kommandozentrale-${version}.exe`;
+const datei = `chico-signalbox-${version}.exe`;
 const manifest = { version, datei, sha256, signatur, groesse: bytes.length, datum: new Date().toISOString(), hinweis };
 const stufe = path.join(ziel, 'veroeffentlichung');
 fs.mkdirSync(stufe, { recursive: true });
@@ -82,7 +82,7 @@ const ablage = KONFIG.appAblage && pfad(KONFIG.appAblage);
 if (!GITHUB && !testExe && !lokal && ablage && fs.existsSync(path.parse(ablage).root)) {
   const y = ablage;
   fs.mkdirSync(y, { recursive: true });
-  fs.copyFileSync(exe, path.join(y, 'kommandozentrale.exe'));
+  fs.copyFileSync(exe, path.join(y, 'chico-signalbox.exe'));
   fs.writeFileSync(path.join(y, 'VERSION.txt'), `${version}\n${hinweis}\n`);
   fs.copyFileSync(path.join(ROOT, 'scripts', 'app-installieren.ps1'), path.join(y, 'installieren.ps1')); // zum Installieren auf anderen PCs
   console.log(`Kopie: ${y}`);
@@ -105,5 +105,5 @@ if (!ZIEL) { console.error('Kein Server: config.json → vps (benutzer@server) o
 ssh(`mkdir -p ${ENTFERNT}`);
 scp(path.join(stufe, datei), `${ENTFERNT}/${datei}`);
 scp(path.join(stufe, 'latest.json'), `${ENTFERNT}/latest.json.neu`);
-ssh(`cd ${ENTFERNT} && mv -f latest.json.neu latest.json && ls -t kommandozentrale-*.exe | tail -n +4 | xargs -r rm -f && ls -l`);
+ssh(`cd ${ENTFERNT} && mv -f latest.json.neu latest.json && ls -t chico-signalbox-*.exe | tail -n +4 | xargs -r rm -f && ls -l`);
 console.log(`Veröffentlicht: Version ${version}. Offene Apps finden es beim nächsten Start.`);

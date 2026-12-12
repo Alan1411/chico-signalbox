@@ -70,7 +70,7 @@ describe('kz', { concurrency: false }, () => {
       ['--help'],
       ['--hilfe'],
     ]) {
-      assert.match(text(...argv), /Kommandozentrale von der Kommandozeile/);
+      assert.match(text(...argv), /Chico Signalbox von der Kommandozeile/);
     }
     assert.deepEqual(fs.readdirSync(data), []);
   });
@@ -89,8 +89,8 @@ describe('kz', { concurrency: false }, () => {
       '--status=laeuft',
       '--prioritaet', 'HOCH',
       '--tags', ' Node, CLI , ',
-      '--ordner', String.raw`C:\Meine Projekte\Kommandozentrale`,
-      '--obsidian', 'Projekte/Kommandozentrale.md',
+      '--ordner', String.raw`C:\Meine Projekte\Chico Signalbox`,
+      '--obsidian', 'Projekte/Chico Signalbox.md',
     );
 
     assert.equal(p.id, 'gruesse-spass');
@@ -102,8 +102,8 @@ describe('kz', { concurrency: false }, () => {
     assert.equal(p.archiviert, false);
     assert.deepEqual(p.tags, ['node', 'cli']);
     assert.deepEqual(p.aufgaben, []);
-    assert.equal(p.ordner, String.raw`C:\Meine Projekte\Kommandozentrale`);
-    assert.equal(p.obsidian, 'Projekte/Kommandozentrale.md');
+    assert.equal(p.ordner, String.raw`C:\Meine Projekte\Chico Signalbox`);
+    assert.equal(p.obsidian, 'Projekte/Chico Signalbox.md');
     assert.ok(Number.isFinite(Date.parse(p.erstellt)));
     assert.ok(Number.isFinite(Date.parse(p.aktualisiert)));
 

@@ -4,8 +4,8 @@ fn main() {
     {
         let mut r = winresource::WindowsResource::new();
         r.set_icon("assets/icon.ico");
-        r.set("ProductName", "Kommandozentrale");
-        r.set("FileDescription", "Kommandozentrale");
+        r.set("ProductName", "Chico Signalbox");
+        r.set("FileDescription", "Chico Signalbox");
         if let Err(e) = r.compile() {
             println!("cargo:warning=Icon nicht eingebettet: {e}");
         }

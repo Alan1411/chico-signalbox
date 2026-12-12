@@ -1,5 +1,5 @@
 [package]
-name = "kommandozentrale"
+name = "chico-signalbox"
 version = "0.3.16"
 edition = "2024"
 
@@ -25,7 +25,7 @@ opt-level = 2
 
 # Nur Zeilentabellen statt voller Debug-Infos für den eigenen Code: der Compiler braucht deutlich weniger Arbeitsspeicher
 # (bei knappem virtuellem Speicher bricht ein voller Debug-Build sonst ab). Backtraces zeigen weiter Dateien und Zeilen.
-[profile.dev.package.kommandozentrale]
+[profile.dev.package.chico-signalbox]
 debug = "line-tables-only"
 
 [profile.release]

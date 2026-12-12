@@ -1,14 +1,14 @@
 # systemd-User-Dienst auf dem VPS (~/.config/systemd/user/praktikum-check.service), gestartet von praktikum-check.timer.
 # Testlauf von Hand: systemctl --user start praktikum-check  (Ausgabe: journalctl --user -u praktikum-check -n 20)
 [Unit]
-Description=Praktikum-Antwort-Check (Gmail lesen, Bewerbungen in der Kommandozentrale aktualisieren, Push)
+Description=Praktikum-Antwort-Check (Gmail lesen, Bewerbungen in der Chico Signalbox aktualisieren, Push)
 After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/kommandozentrale
-EnvironmentFile=%h/kommandozentrale/.env
+WorkingDirectory=%h/chico-signalbox
+EnvironmentFile=%h/chico-signalbox/.env
 # Gmail-Zugang bewusst nicht in der .env: die liest auch VPS-Claude (Read ./**). Das App-Passwort darf auch Mails senden.
-EnvironmentFile=-%h/.config/kommandozentrale/gmail.env
+EnvironmentFile=-%h/.config/chico-signalbox/gmail.env
 Environment=TZ=Europe/Berlin
 ExecStart=%h/.local/opt/node22/bin/node scripts/praktikum-check.js

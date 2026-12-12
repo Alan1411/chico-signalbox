@@ -25,21 +25,21 @@ fs.writeFileSync(path.join(dir, 'totp-geheimnis.txt'), geheimnis);
 const aufgabe = (i, text, fertig, wer, faellig) => ({ id: `a-${i}`, text, fertig, erledigt: fertig ? vor(100 + i * 1500) : null, faellig: faellig || null, wer: wer || null, erstellt: vor(900), aktualisiert: vor(60) });
 const projekt = (id, name, status, prio, fortschritt, naechster, aufgaben = [], extra = {}) => ({ id, name, beschreibung: '', status, prioritaet: prio, fortschritt, naechster, tags: [], ordner: null, obsidian: null, archiviert: false, erstellt: vor(60 * 24 * 40), aktualisiert: vor(60), notizen: '', aufgaben, ...extra });
 schreibe('projekte', { projekte: [
-  projekt('kommandozentrale-2', 'Kommandozentrale 2', 'läuft', 'hoch', 72, 'Windows-App: Terminal', [aufgabe(1, 'Update-Server bauen', true, 'claude'), aufgabe(2, 'Seiten portieren', false, 'claude', '2026-12-01'), aufgabe(3, 'Terminal', false, 'codex', '2026-11-20')], { tags: ['tool', 'rust'], ordner: 'C:\\Users\\Name\\Documents\\GitHub\\kommandozentrale-v2', notizen: '# Stand\nWindows-App in Rust.' }),
+  projekt('chico-signalbox-2', 'Chico Signalbox', 'läuft', 'hoch', 72, 'Windows-App: Terminal', [aufgabe(1, 'Update-Server bauen', true, 'claude'), aufgabe(2, 'Seiten portieren', false, 'claude', '2026-12-01'), aufgabe(3, 'Terminal', false, 'codex', '2026-11-20')], { tags: ['tool', 'rust'], ordner: 'C:\\Users\\Name\\Documents\\GitHub\\chico-signalbox', notizen: '# Stand\nWindows-App in Rust.' }),
   projekt('portfolio', 'Portfolio-Webseite', 'pausiert', 'mittel', 45, 'Startseite fertigstellen', [aufgabe(5, 'Hero-Szene', true, 'codex'), aufgabe(6, 'Kontaktformular', false)], { tags: ['web'] }),
   projekt('halterung', '3D-Druck-Halterung', 'fertig', 'niedrig', 100, '', [aufgabe(8, 'Druck', true, 'ich')]),
   projekt('spieleserver', 'Spieleserver', 'wartet', 'mittel', 20, 'Auf eine Entscheidung warten'),
   projekt('idee-bot', 'Discord-Bot Idee', 'idee', 'niedrig', 0, ''),
 ] });
 schreibe('eingang', { eintraege: [
-  { id: 'e-1', text: 'Remote Desktop mit Passwort und 2FA absichern', erstellt: vor(40), wer: 'ich', art: 'aufgabe', wichtigkeit: 'hoch', projekt: 'kommandozentrale-2', status: 'neu', anhaenge: [], ergebnis: null, ergebnisProjekt: null, bearbeitet: null },
+  { id: 'e-1', text: 'Remote Desktop mit Passwort und 2FA absichern', erstellt: vor(40), wer: 'ich', art: 'aufgabe', wichtigkeit: 'hoch', projekt: 'chico-signalbox-2', status: 'neu', anhaenge: [], ergebnis: null, ergebnisProjekt: null, bearbeitet: null },
   { id: 'e-2', text: 'Idee: Zwischenablage durchsuchbar', erstellt: vor(300), wer: 'ich', art: 'idee', wichtigkeit: 'mittel', projekt: null, status: 'gelesen', anhaenge: [], ergebnis: null, ergebnisProjekt: null, bearbeitet: vor(290) },
   { id: 'e-4', text: 'Fotos vom Wochenende ansehen (Originale)', erstellt: vor(20), wer: 'ich', art: 'aufgabe', wichtigkeit: 'mittel', projekt: null, status: 'neu', anhaenge: ['anhaenge/datei-1a2b3c-IMG_4711.HEIC', 'anhaenge/datei-4d5e6f-Urlaubsvideo 4K.mov'], ergebnis: null, ergebnisProjekt: null, bearbeitet: null },
-  { id: 'e-3', text: 'Tab für Anmeldedaten', erstellt: vor(60 * 30), wer: 'ich', art: 'aufgabe', wichtigkeit: 'mittel', projekt: 'kommandozentrale-2', status: 'erledigt', anhaenge: [], ergebnis: 'Gebaut und verschlüsselt', ergebnisProjekt: 'kommandozentrale-2', bearbeitet: vor(60 * 29) },
+  { id: 'e-3', text: 'Tab für Anmeldedaten', erstellt: vor(60 * 30), wer: 'ich', art: 'aufgabe', wichtigkeit: 'mittel', projekt: 'chico-signalbox-2', status: 'erledigt', anhaenge: [], ergebnis: 'Gebaut und verschlüsselt', ergebnisProjekt: 'chico-signalbox-2', bearbeitet: vor(60 * 29) },
 ] });
-const verl = [['claude', 'Status → läuft', 'kommandozentrale-2', 'projekt', 2, { status: 'läuft' }], ['ich', 'Neu im Eingang: Remote Desktop …', 'kommandozentrale-2', 'eingang', 40], ['codex', 'Erledigt: Hero-Szene', 'portfolio', 'aufgabe', 120],
-  ['claude', 'Fortschritt → 30 %', 'kommandozentrale-2', 'projekt', 60 * 24 * 12, { fortschritt: 30 }], ['claude', 'Fortschritt → 55 %', 'kommandozentrale-2', 'projekt', 60 * 24 * 6, { fortschritt: 55 }],
-  ['claude', 'Fortschritt → 72 %', 'kommandozentrale-2', 'projekt', 150, { fortschritt: 72 }], ['codex', 'Fortschritt → 20 %', 'spieleserver', 'projekt', 60 * 24 * 9, { fortschritt: 20 }]];
+const verl = [['claude', 'Status → läuft', 'chico-signalbox-2', 'projekt', 2, { status: 'läuft' }], ['ich', 'Neu im Eingang: Remote Desktop …', 'chico-signalbox-2', 'eingang', 40], ['codex', 'Erledigt: Hero-Szene', 'portfolio', 'aufgabe', 120],
+  ['claude', 'Fortschritt → 30 %', 'chico-signalbox-2', 'projekt', 60 * 24 * 12, { fortschritt: 30 }], ['claude', 'Fortschritt → 55 %', 'chico-signalbox-2', 'projekt', 60 * 24 * 6, { fortschritt: 55 }],
+  ['claude', 'Fortschritt → 72 %', 'chico-signalbox-2', 'projekt', 150, { fortschritt: 72 }], ['codex', 'Fortschritt → 20 %', 'spieleserver', 'projekt', 60 * 24 * 9, { fortschritt: 20 }]];
 schreibe('verlauf', { eintraege: verl.map(([wer, text, projekt, art, min, daten], i) => ({ id: `v-${i}`, zeit: vor(min), wer, text, projekt, art, daten })) });
 schreibe('zwischenablage', { eintraege: ['git status --short', 'https://kz.example.com', 'Ein längerer kopierter Text.'].map((t, i) => ({ id: `z-${i}`, art: t.startsWith('http') ? 'link' : 'text', inhalt: t, bild: null, app: 'Code.exe', erstellt: vor(10 + i), zuletzt: vor(10 + i), anzahl: 1 + i, gepinnt: i === 0 })) });
 schreibe('ablage', { ordner: ['Prompts', 'Befehle'], eintraege: [{ id: 's-1', titel: 'Git-Log hübsch', art: 'befehl', inhalt: 'git log --oneline --graph --decorate', sprache: 'bash', ordner: 'Befehle', tags: ['git'], erstellt: vor(500), aktualisiert: vor(500) }] });
@@ -80,8 +80,8 @@ schreibe('angriffe', { eintraege: [
 ] });
 schreibe('chats', { eintraege: [
   { id: 'c-2', titel: 'Wie voll ist meine Festplatte C:?', sitzung: null, status: 'läuft', nachrichten: [nachricht('ich', 'Wie voll ist meine Festplatte C:?', 1)], erstellt: vor(1), aktualisiert: vor(1) },
-  { id: 'c-1', titel: 'Fasse mir die offenen Aufgaben der Kommandozentrale zusammen', sitzung: '5c431d19-ea49-4ef3-b7a0-d19102376ebd', status: 'fertig', nachrichten: [
-    nachricht('ich', 'Fasse mir die offenen Aufgaben der Kommandozentrale zusammen', 30), nachricht('claude', 'Offen sind zwei Aufgaben: Seiten portieren (fällig 01.12.) und Terminal (überfällig).', 29),
+  { id: 'c-1', titel: 'Fasse mir die offenen Aufgaben der Chico Signalbox zusammen', sitzung: '5c431d19-ea49-4ef3-b7a0-d19102376ebd', status: 'fertig', nachrichten: [
+    nachricht('ich', 'Fasse mir die offenen Aufgaben der Chico Signalbox zusammen', 30), nachricht('claude', 'Offen sind zwei Aufgaben: Seiten portieren (fällig 01.12.) und Terminal (überfällig).', 29),
     nachricht('ich', 'Was davon ist am dringendsten?', 20), nachricht('claude', 'Das Terminal, es ist seit dem 20.11. überfällig.', 19)], erstellt: vor(30), aktualisiert: vor(19) },
 ] });
 const server = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'],

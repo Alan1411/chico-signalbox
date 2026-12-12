@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// kz – Daten der Kommandozentrale sicher ändern (für Claude, Codex, Antigravity und dich).
+// kz – Daten der Chico Signalbox sicher ändern (für Claude, Codex, Antigravity und dich).
 // Schreibt über dieselben Aktionen wie die App: Backup, atomar, Sperre, Verlaufseintrag.
 import { ausfuehren } from './server/aktionen.js';
 import { lesen, DATA } from './server/store.js';
@@ -12,7 +12,7 @@ import { BEWERBUNG_SPALTEN, BEWERBUNG_ZUSATZ } from './web/bewerbungen-modell.js
 import { fristenSortiert, wannText, rhythmusText } from './web/fristen-modell.js';
 import { briefingBauen, briefingSenden, heuteBerlin } from './server/briefing.js';
 
-const HILFE = `kz – Kommandozentrale von der Kommandozeile
+const HILFE = `kz – Chico Signalbox von der Kommandozeile
 
 Projekte
   kz projekt liste [--status läuft] [--alle]
@@ -262,7 +262,7 @@ export function kz(argv, ausgabe = console.log, werStandard = process.env.KZ_WER
   throw new Error(`Unbekannter Befehl: ${pos.join(' ')}\n\n${HILFE}`);
 }
 
-// Netz-Modus (PC mit Kommandozentrale auf dem VPS): KZ_SERVER + KZ_SCHLUESSEL in .env.
+// Netz-Modus (PC mit Chico Signalbox auf dem VPS): KZ_SERVER + KZ_SCHLUESSEL in .env.
 // Der Befehl läuft dann auf dem Server mit demselben kz(). Mit KZ_DATA (z. B. in Tests) bleibt es immer lokal.
 async function imNetz(argv) {
   const server = process.env.KZ_SERVER.replace(/\/+$/, '');

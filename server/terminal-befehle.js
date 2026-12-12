@@ -31,15 +31,15 @@ const STANDARD = [
     ['Uhrzeit und Zeitzone', 'timedatectl'],
     ['Server neu starten (alles!)', 'sudo reboot', 'Startet den ganzen Server neu: Alle Dienste und dieses Terminal sind einige Minuten weg. Dienste mit Autostart kommen von selbst wieder', true],
   ] },
-  { gruppe: 'Kommandozentrale', befehle: [
-    ['Status', 'systemctl --user status kommandozentrale --no-pager'],
-    ['Log (letzte 100 Zeilen)', 'journalctl --user -u kommandozentrale -n 100 --no-pager'],
-    ['Log live mitlesen', 'journalctl --user -u kommandozentrale -f', 'Mit Strg+C beenden'],
-    ['Neu starten', 'systemctl --user restart kommandozentrale', 'Die Seite lädt danach kurz neu; dieses Terminal bricht ab', true],
+  { gruppe: 'Chico Signalbox', befehle: [
+    ['Status', 'systemctl --user status chico-signalbox --no-pager'],
+    ['Log (letzte 100 Zeilen)', 'journalctl --user -u chico-signalbox -n 100 --no-pager'],
+    ['Log live mitlesen', 'journalctl --user -u chico-signalbox -f', 'Mit Strg+C beenden'],
+    ['Neu starten', 'systemctl --user restart chico-signalbox', 'Die Seite lädt danach kurz neu; dieses Terminal bricht ab', true],
     ['VPS-Claude: Status', 'systemctl --user status vps-claude --no-pager'],
     ['VPS-Claude: Log', 'journalctl --user -u vps-claude -n 100 --no-pager'],
-    ['Datenordner: Größe', 'du -sh ~/kommandozentrale/data'],
-    ['Projektordner', 'ls -la ~/kommandozentrale'],
+    ['Datenordner: Größe', 'du -sh ~/chico-signalbox/data'],
+    ['Projektordner', 'ls -la ~/chico-signalbox'],
   ] },
   { gruppe: 'Webserver (Caddy)', befehle: [
     ['Status', 'sudo systemctl status caddy --no-pager'],

@@ -1,4 +1,4 @@
-// Die Daten der Kommandozentrale, wie der Server sie als JSON liefert (siehe CLAUDE.md, Abschnitt 4).
+// Die Daten der Chico Signalbox, wie der Server sie als JSON liefert (siehe CLAUDE.md, Abschnitt 4).
 // Alles hat Standardwerte und unbekannte Felder werden ignoriert: ein neues Feld auf dem Server bricht die App nicht.
 use serde::Deserialize;
 use serde_json::Value;

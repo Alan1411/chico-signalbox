@@ -1,12 +1,12 @@
 // Was die App auf dem PC behält: die Server-Adresse und das Anmelde-Token.
 // Das Token (ein langes Geheimnis) liegt nie im Klartext auf der Platte, sondern mit der Windows-Datenschutz-API (DPAPI)
-// verschlüsselt: nur dieses Windows-Konto kann es wieder lesen. Ordner: %APPDATA%\Kommandozentrale
+// verschlüsselt: nur dieses Windows-Konto kann es wieder lesen. Ordner: %APPDATA%\ChicoSignalbox
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
 
 fn ordner() -> PathBuf {
-    let p = PathBuf::from(std::env::var("APPDATA").unwrap_or_else(|_| ".".into())).join("Kommandozentrale");
+    let p = PathBuf::from(std::env::var("APPDATA").unwrap_or_else(|_| ".".into())).join("ChicoSignalbox");
     let _ = std::fs::create_dir_all(&p);
     p
 }

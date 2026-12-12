@@ -2,7 +2,7 @@
 # und der RDP-Tunnel steht, bevor jemand angemeldet ist). Selbst starten, als Administrator:
 #   powershell -ExecutionPolicy Bypass -File scripts\autostart-einrichten.ps1
 # Windows fragt nach dem Windows-Passwort (nötig für „unabhängig von der Benutzeranmeldung“).
-# Entfernen: Unregister-ScheduledTask -TaskName 'Kommandozentrale Bruecke' -Confirm:$false
+# Entfernen: Unregister-ScheduledTask -TaskName 'Chico Signalbox Bruecke' -Confirm:$false
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $node = (Get-Command node -ErrorAction Stop).Source
@@ -14,6 +14,6 @@ $ausloeser = New-ScheduledTaskTrigger -AtStartup
 $ausloeser.Delay = 'PT30S' # Netzwerk erst hochkommen lassen
 $einstellungen = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
   -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
-Register-ScheduledTask -TaskName 'Kommandozentrale Bruecke' -Action $aktion -Trigger $ausloeser -Settings $einstellungen `
+Register-ScheduledTask -TaskName 'Chico Signalbox Bruecke' -Action $aktion -Trigger $ausloeser -Settings $einstellungen `
   -User $benutzer -Password $cred.GetNetworkCredential().Password -RunLevel Limited -Force | Out-Null
 Write-Host "Fertig. Die Brücke startet ab jetzt beim Hochfahren (30 s Verzögerung). start.bat startet sie nicht doppelt."

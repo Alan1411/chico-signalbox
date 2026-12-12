@@ -1,6 +1,6 @@
 ---
-name: Kommandozentrale
-description: Die Kommandozentrale als Bahnhofs-Abfahrtstafel. Anthrazit, kühles Hellgrau, ein Orange-Rot als einziges Signal.
+name: Chico Signalbox
+description: Die Chico Signalbox als Bahnhofs-Abfahrtstafel. Anthrazit, kühles Hellgrau, ein Orange-Rot als einziges Signal.
 colors:
   signal-orange: "#ff4a1c"
   signal-orange-hover: "#ff6a3d"
@@ -167,13 +167,13 @@ components:
     typography: "{typography.matrix}"
 ---
 
-# Design System: Kommandozentrale
+# Design System: Chico Signalbox
 
 ## Overview
 
 **Creative North Star: "Die Abfahrtstafel"**
 
-Die Kommandozentrale ist ein persönliches Leitstand-Werkzeug und liest sich wie die Anzeige in einer Bahnhofshalle: dunkles Anthrazit, Haarlinien statt Kästen, Zustände als eckige Anzeigezellen, Ziffern in Punktmatrix. Alles ist dicht, tabellarisch und auf schnelles Ablesen gebaut. Es gibt genau ein Signal (Orange-Rot) für Aktives, Ausgewähltes und die Hauptaktion; Bernstein gehört den Tafelziffern (Uhr, Zeiten) und der Warnung.
+Die Chico Signalbox ist ein persönliches Leitstand-Werkzeug und liest sich wie die Anzeige in einer Bahnhofshalle: dunkles Anthrazit, Haarlinien statt Kästen, Zustände als eckige Anzeigezellen, Ziffern in Punktmatrix. Alles ist dicht, tabellarisch und auf schnelles Ablesen gebaut. Es gibt genau ein Signal (Orange-Rot) für Aktives, Ausgewähltes und die Hauptaktion; Bernstein gehört den Tafelziffern (Uhr, Zeiten) und der Warnung.
 
 Der Hellmodus ("hell", `:root[data-theme="hell"]`) ist derselbe Aushang auf kühlem Hellgrau: Anthrazit als Schrift, das Signal-Orange dunkler (Kontrast), alle Status- und KI-Farben auf dunklere Töne gezogen. Dunkel ist der Standard.
 

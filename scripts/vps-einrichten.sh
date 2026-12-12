@@ -17,7 +17,7 @@ else
   cp "$CADDY" "$CADDY.bak-$(date +%Y%m%d-%H%M%S)"
   cat >> "$CADDY" <<EOF
 
-# Kommandozentrale (von kommandozentrale/scripts/vps-einrichten.sh)
+# Chico Signalbox (von chico-signalbox/scripts/vps-einrichten.sh)
 $DOMAIN {
 	${EMAIL:+tls $EMAIL}
 	# komprimieren, aber nicht die Live-Updates (text/event-stream)

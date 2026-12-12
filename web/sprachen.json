@@ -291,9 +291,9 @@
   "All platforms",
   "Wszystkie perony"
  ],
- "Anmelden · Kommandozentrale": [
-  "Sign in · Kommandozentrale",
-  "Zaloguj się · Kommandozentrale"
+ "Anmelden · Chico Signalbox": [
+  "Sign in · Chico Signalbox",
+  "Zaloguj się · Chico Signalbox"
  ],
  "Passwort": [
   "Password",
@@ -3447,9 +3447,9 @@
   "{} since {}",
   "{} od {}"
  ],
- "Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).": [
-  "Start start.bat on PC (desktop shortcut \"Kommandozentrale\").",
-  "Uruchom start.bat na PC (skrót na pulpicie „Kommandozentrale”)."
+ "Am PC start.bat starten (Desktop-Verknüpfung „Chico Signalbox“).": [
+  "Start start.bat on PC (desktop shortcut \"Chico Signalbox\").",
+  "Uruchom start.bat na PC (skrót na pulpicie „Chico Signalbox”)."
  ],
  "Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC und öffnet Ordner, VS Code oder Claude am PC.": [
   "The bridge provides token counts, clipboard, and Git from your PC and opens folders, VS Code, or Claude on your PC.",
@@ -3779,9 +3779,9 @@
   "Please choose a .zip file",
   "Wybierz plik .zip"
  ],
- "Das ist keine Sicherung der Kommandozentrale": [
-  "That is not a Kommandozentrale backup",
-  "To nie jest kopia zapasowa Kommandozentrale"
+ "Das ist keine Sicherung der Chico Signalbox": [
+  "That is not a Chico Signalbox backup",
+  "To nie jest kopia zapasowa Chico Signalbox"
  ],
  "Projekt nicht gefunden": [
   "Project not found",
@@ -3811,7 +3811,7 @@
   "Gradient",
   "Gradient"
  ],
- "Lauf-Fehler (PC): {}: Fehler. Details in der Kommandozentrale unter Läufe.": [
+ "Lauf-Fehler (PC): {}: Fehler. Details in der Chico Signalbox unter Läufe.": [
   "Run error (PC): {}: error. Details under Runs.",
   "Błąd przebiegu (PC): {}: błąd. Szczegóły w zakładce Przebiegi."
  ],
@@ -3942,7 +3942,7 @@
   "Richte ein …": ["Setting up …", "Konfiguruję …"],
   "Schaltet den Remotedesktop an diesem PC ein (Windows fragt nach Administratorrechten) und verbindet die PC-Brücke mit dem Server.": ["Enables Remote Desktop on this PC (Windows asks for administrator rights) and connects the PC bridge to the server.", "Włącza pulpit zdalny na tym komputerze (Windows zapyta o uprawnienia administratora) i łączy mostek PC z serwerem."],
   "PC ist vorbereitet. Führe jetzt noch diesen Befehl einmal auf dem Server aus:": ["The PC is ready. Now run this command once on the server:", "Komputer jest gotowy. Teraz uruchom raz to polecenie na serwerze:"],
-  "Diesen Befehl auf dem Server ausführen. Er installiert eine Desktop-Oberfläche, die nur über die Kommandozentrale erreichbar ist.": ["Run this command on the server. It installs a desktop that is only reachable through Kommandozentrale.", "Uruchom to polecenie na serwerze. Instaluje pulpit dostępny tylko przez Kommandozentrale."],
+  "Diesen Befehl auf dem Server ausführen. Er installiert eine Desktop-Oberfläche, die nur über die Chico Signalbox erreichbar ist.": ["Run this command on the server. It installs a desktop that is only reachable through Chico Signalbox.", "Uruchom to polecenie na serwerze. Instaluje pulpit dostępny tylko przez Chico Signalbox."],
   "Das SSH-Ziel muss so aussehen: benutzer@server": ["The SSH target must look like user@server", "Cel SSH musi wyglądać tak: użytkownik@serwer"],
   "Richte zuerst die PC-Brücke ein.": ["Set up the PC bridge first.", "Najpierw skonfiguruj mostek PC."],
   "Windows Home kann nicht per Remotedesktop gesteuert werden. Dafür braucht es Windows Pro.": ["Windows Home cannot be controlled via Remote Desktop. You need Windows Pro.", "Windows Home nie może być sterowany przez pulpit zdalny. Potrzebny jest Windows Pro."],

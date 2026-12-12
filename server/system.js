@@ -41,7 +41,7 @@ route('POST', '/api/projekt-anlegen', async ({ body, json }) => {
       fs.mkdirSync(path.dirname(ziel), { recursive: true });
       const heute = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
       const tags = ['projekte', ...(String(felder.tags || '').split(',').map((t) => t.trim()).filter(Boolean))];
-      fs.writeFileSync(ziel, `---\ntags: [${tags.join(', ')}]\n---\n# ${felder.name}\n\n${felder.beschreibung || ''}\n\n## Stand (${heute})\n- Status: ${felder.status || 'idee'}\n- Angelegt über die [[Kommandozentrale 2]]\n${felder.ordner ? `- Ordner: \`${felder.ordner}\`\n` : ''}\n## Nächster Schritt\n- ${felder.naechster || ''}\n`, 'utf8');
+      fs.writeFileSync(ziel, `---\ntags: [${tags.join(', ')}]\n---\n# ${felder.name}\n\n${felder.beschreibung || ''}\n\n## Stand (${heute})\n- Status: ${felder.status || 'idee'}\n- Angelegt über die [[Chico Signalbox]]\n${felder.ordner ? `- Ordner: \`${felder.ordner}\`\n` : ''}\n## Nächster Schritt\n- ${felder.naechster || ''}\n`, 'utf8');
       hinweise.push(`Obsidian-Notiz angelegt: ${rel}`);
     } else hinweise.push(`Obsidian-Notiz gab es schon: ${rel}`);
     felder.obsidian = rel;

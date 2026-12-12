@@ -119,7 +119,7 @@ impl Assistent {
         match self.schritt {
             Schritt::Zu => {}
             Schritt::Wahl => {
-                ui.label(RichText::new(t("Wie willst du die Kommandozentrale benutzen?")).strong());
+                ui.label(RichText::new(t("Wie willst du die Chico Signalbox benutzen?")).strong());
                 ui.add_space(6.0);
                 if theme::primaer(ui, "Lokal (ohne Domain)").clicked() { weiter = Some(Schritt::Lokal); }
                 absatz(ui, "Nur bei dir zu Hause. Kostet nichts.");
@@ -133,8 +133,8 @@ impl Assistent {
                 absatz(ui, "1. Du brauchst einen Linux-Server (Ubuntu) und eine Domain. Lege beim Domain-Anbieter einen A-Eintrag auf die IP des Servers an.");
                 absatz(ui, "2. Melde dich auf dem Server an und installiere Node.js und Git:");
                 kasten(ui, "sudo apt install -y git curl\ncurl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -\nsudo apt install -y nodejs");
-                absatz(ui, "3. Lade die Kommandozentrale und starte die Einrichtung:");
-                kasten(ui, &format!("git clone {REPO} kommandozentrale\ncd kommandozentrale\nnode setup.js --modus domain"));
+                absatz(ui, "3. Lade die Chico Signalbox und starte die Einrichtung:");
+                kasten(ui, &format!("git clone {REPO} chico-signalbox\ncd chico-signalbox\nnode setup.js --modus domain"));
                 absatz(ui, "4. Öffne den Link, den das Skript am Ende zeigt, und lege Passwort und 2FA fest.");
                 absatz(ui, "5. Gib danach hier in der App https://deine-domain als Server ein und melde dich an.");
             }
@@ -152,8 +152,8 @@ impl Assistent {
                 ui.add_space(6.0);
                 absatz(ui, "1. Auf dem anderen Rechner (Linux) Node.js und Git installieren:");
                 kasten(ui, "sudo apt install -y git curl openssh-server\ncurl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -\nsudo apt install -y nodejs");
-                absatz(ui, "2. Kommandozentrale laden, einrichten (Autostart mit j bestätigen) und starten:");
-                kasten(ui, &format!("git clone {REPO} kommandozentrale\ncd kommandozentrale\nnode setup.js --modus lokal"));
+                absatz(ui, "2. Chico Signalbox laden, einrichten (Autostart mit j bestätigen) und starten:");
+                kasten(ui, &format!("git clone {REPO} chico-signalbox\ncd chico-signalbox\nnode setup.js --modus lokal"));
                 absatz(ui, "3. Aus Sicherheitsgründen ist der Server nur auf seinem eigenen Rechner erreichbar. Öffne deshalb auf DIESEM PC PowerShell und baue einen Tunnel (Benutzer und IP anpassen, Fenster offen lassen):");
                 kasten(ui, "ssh -L 4321:127.0.0.1:4321 benutzer@192.168.1.50");
                 absatz(ui, "4. Öffne hier http://localhost:4321/einrichtung.html im Browser und lege dein Passwort fest.");

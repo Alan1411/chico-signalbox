@@ -1,4 +1,4 @@
-# Google Drive für den Dateimanager der Kommandozentrale verbinden. Selbst starten (einmal):
+# Google Drive für den Dateimanager der Chico Signalbox verbinden. Selbst starten (einmal):
 #   powershell -ExecutionPolicy Bypass -File scripts\drive-einrichten.ps1
 # 1. rclone am PC öffnet den Browser: bei Google anmelden und den Zugriff auf Google Drive erlauben.
 # 2. Der Zugang (Remote "gdrive") wird per SSH auf den VPS übertragen, dort nutzt ihn der Server.
@@ -18,4 +18,4 @@ if ($abschnitt -notmatch 'token = \{') { throw 'Keine Google-Anmeldung gefunden.
 Write-Host '2/3  Zugang auf den VPS übertragen (fragt evtl. nach deinem VPS-Passwort) ...'
 ("`n" + $abschnitt + "`n") | ssh $Vps 'umask 077; mkdir -p ~/.config/rclone; f=~/.config/rclone/rclone.conf; touch $f; ~/.local/bin/rclone config delete gdrive 2>/dev/null; cat >> $f; echo "Ordner auf dem Drive:"; ~/.local/bin/rclone lsd gdrive: | head -10'
 
-Write-Host '3/3  Fertig. Der Dateimanager in der Kommandozentrale kann jetzt auf dein Google Drive zugreifen.'
+Write-Host '3/3  Fertig. Der Dateimanager in der Chico Signalbox kann jetzt auf dein Google Drive zugreifen.'

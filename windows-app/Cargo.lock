@@ -296,6 +296,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "chico-signalbox"
+version = "0.3.16"
+dependencies = [
+ "base64 0.23.1",
+ "chrono",
+ "ed25519-dalek",
+ "eframe",
+ "egui-winit",
+ "image",
+ "raw-window-handle",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tungstenite",
+ "ureq",
+ "vt100",
+ "windows-sys 0.61.2",
+ "winresource",
+]
+
+[[package]]
 name = "chrono"
 version = "0.4.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1331,28 +1353,6 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
-
-[[package]]
-name = "kommandozentrale"
-version = "0.3.16"
-dependencies = [
- "base64 0.23.1",
- "chrono",
- "ed25519-dalek",
- "eframe",
- "egui-winit",
- "image",
- "raw-window-handle",
- "rfd",
- "serde",
- "serde_json",
- "sha2",
- "tungstenite",
- "ureq",
- "vt100",
- "windows-sys 0.61.2",
- "winresource",
-]
 
 [[package]]
 name = "kurbo"

@@ -100,7 +100,7 @@ function Verbindung({ e, b }) {
   return html`<div class="raster raster-2">
     <${Abschnitt} titel="PC-Brücke">
       <div class="zeile"><span class="abzeichen" style=${{ '--f': b.verbunden ? 'var(--ok)' : 'var(--text-3)' }}>${b.verbunden ? 'verbunden' : 'nicht verbunden'}</span>
-        <span class="muted klein">${b.verbunden ? `${b.name} seit ${datumZeit(b.seit)}` : 'Am PC start.bat starten (Desktop-Verknüpfung „Kommandozentrale“).'}</span></div>
+        <span class="muted klein">${b.verbunden ? `${b.name} seit ${datumZeit(b.seit)}` : 'Am PC start.bat starten (Desktop-Verknüpfung „Chico Signalbox“).'}</span></div>
       <div class="muted klein" style="margin-top:10px">Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC und öffnet Ordner, VS Code oder Claude am PC.</div>
     </${Abschnitt}>
     <${Abschnitt} titel="VPS-Claude">

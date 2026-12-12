@@ -101,7 +101,7 @@ route('POST', '/api/sicherheit', async ({ req, body, json }) => {
 
 route('POST', '/api/sicherheit/ntfy-test', async ({ req, json }) => {
   if (mitSchluessel(req, json) || braucheEntsperrt(req, json)) return;
-  const fehler = await pushen({ titel: 'Testmeldung', text: 'Die Kommandozentrale erreicht dein Handy.', art: 'info' });
+  const fehler = await pushen({ titel: 'Testmeldung', text: 'Die Chico Signalbox erreicht dein Handy.', art: 'info' });
   return fehler ? json(400, { fehler }) : json(200, { ok: true });
 });
 

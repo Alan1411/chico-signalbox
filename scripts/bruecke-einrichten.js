@@ -2,7 +2,7 @@
 // PC-Brücke einrichten / Set up the PC bridge.
 //   node scripts/bruecke-einrichten.js [--sprache de|en]
 //   --auto: ohne Fragen (Windows-App), Werte aus KZ_SERVER, KZ_SCHLUESSEL und KZ_AUTOSTART=1
-// Verbindet diesen PC mit deiner Kommandozentrale (lokal oder auf dem Server): Adresse und API-Schlüssel prüfen,
+// Verbindet diesen PC mit deiner Chico Signalbox (lokal oder auf dem Server): Adresse und API-Schlüssel prüfen,
 // in .env speichern, auf Wunsch Autostart einrichten und die Brücke starten. Mehrfach ausführbar.
 import fs from 'node:fs';
 import net from 'node:net';
@@ -55,8 +55,8 @@ if (fs.existsSync(ENV)) for (const z of fs.readFileSync(ENV, 'utf8').split(/\r?\
 const frei = (port) => new Promise((ok) => { const s = net.createServer().once('error', () => ok(false)).listen(port, '127.0.0.1', () => s.close(() => ok(true))); });
 
 console.log(T('\nPC-Brücke einrichten\n', '\nSet up the PC bridge\n'));
-console.log(T('Du brauchst die Adresse deiner Kommandozentrale und einen API-Schlüssel\n(im Browser: Einstellungen → Zugang → neuen Schlüssel anlegen, oder bei der Einrichtung auf dem Server).\n',
-  'You need the address of your Kommandozentrale and an API key\n(in the browser: Settings → Access → create a new key, or during setup on the server).\n'));
+console.log(T('Du brauchst die Adresse deiner Chico Signalbox und einen API-Schlüssel\n(im Browser: Einstellungen → Zugang → neuen Schlüssel anlegen, oder bei der Einrichtung auf dem Server).\n',
+  'You need the address of your Chico Signalbox and an API key\n(in the browser: Settings → Access → create a new key, or during setup on the server).\n'));
 
 let server = (AUTO ? process.env.KZ_SERVER || '' : await frage(T('Adresse (z. B. https://kz.example.com oder http://localhost:4400)', 'Address (e.g. https://kz.example.com or http://localhost:4400)'), alt.KZ_SERVER || '')).replace(/\/+$/, '');
 if (!/^https?:\/\/[^\s/]+/.test(server)) abbruch(T('Das ist keine gültige Adresse (mit http:// oder https://).', 'That is not a valid address (with http:// or https://).'));
@@ -81,7 +81,7 @@ if (AUTO) {
   if (!alt.KZ_SERVER) while (port < 4330 && !(await frei(port))) port++;
 } else if (!(await frei(port)) && !alt.KZ_PORT) {
   const vorschlag = [4322, 4323, 4324, 4325].find((p) => p !== port) || 4322;
-  console.log(T(`Port ${port} ist auf diesem PC schon belegt (vielleicht läuft hier schon eine Kommandozentrale).`, `Port ${port} is already in use on this PC (maybe another Kommandozentrale is running).`));
+  console.log(T(`Port ${port} ist auf diesem PC schon belegt (vielleicht läuft hier schon eine Chico Signalbox).`, `Port ${port} is already in use on this PC (maybe another Chico Signalbox is running).`));
   port = Number(await frage(T('Anderer Port für die Brücke', 'Other port for the bridge'), String(vorschlag)));
 }
 if (!(port >= 1024 && port <= 65535)) abbruch(T('Der Port muss zwischen 1024 und 65535 liegen.', 'The port must be between 1024 and 65535.'));
@@ -99,7 +99,7 @@ if (process.platform === 'win32') {
     const vbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`,
       `s.Run "${q(node)} scripts\\bruecke.js", 0`,
       `s.Run "powershell -NoProfile -STA -ExecutionPolicy Bypass -File ${q(path.join(ROOT, 'scripts', 'zwischenablage.ps1'))} -Port ${port}", 0`];
-    const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Kommandozentrale-Bruecke.vbs');
+    const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico-Signalbox-Bruecke.vbs');
     fs.writeFileSync(datei, '﻿' + vbs.join('\r\n') + '\r\n', 'utf16le');
     console.log(T(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`));
   }

@@ -9,7 +9,7 @@ import * as agy from '../server/tokens/antigravity.js';
 
 const ZEIT = '2026-10-19T10:15:00.000Z';
 const ZEIT_MS = Date.parse(ZEIT);
-const CWD = String.raw`C:\Projekte\Kommandozentrale`;
+const CWD = String.raw`C:\Projekte\Chico Signalbox`;
 
 function envZurueck(name, wert) {
   if (wert === undefined) delete process.env[name];

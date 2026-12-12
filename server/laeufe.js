@@ -32,7 +32,7 @@ function fehlerMelden(paket, quelle) {
   for (const l of paket.laeufe) if (l.fehler) {
     // Nur Diagnose/Kategorie auf den öffentlichen ntfy-Kanal, keine Kommandos oder Log-Inhalte.
     const schluessel = crypto.createHash('sha256').update(`${quelle}|${l.id}|${l.fehler.kategorie}|${l.fehler.zeile}`).digest('hex');
-    melden({ titel: `Lauf-Fehler (${quelle}): ${l.name}`, text: `${l.fehler.kategorie}. Details in der Kommandozentrale unter Läufe.`, schluessel: `lauf|${schluessel}` });
+    melden({ titel: `Lauf-Fehler (${quelle}): ${l.name}`, text: `${l.fehler.kategorie}. Details in der Chico Signalbox unter Läufe.`, schluessel: `lauf|${schluessel}` });
   }
 }
 

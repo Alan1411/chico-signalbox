@@ -76,7 +76,7 @@ async function wiederherstellen(name) {
   const t = await ausf(TAR, ['-t', '-f', zip], { timeout: 60000 });
   const eintraege = t.out.split(/\r?\n/).filter(Boolean);
   if (t.fehler || !eintraege.length || eintraege.some((e) => !ERLAUBT.test(e)) || !eintraege.some((e) => /^(\.\/)?(projekte|einstellungen)\.json$/.test(e)))
-    throw Object.assign(new Error('Das ist keine Sicherung der Kommandozentrale'), { status: 400 });
+    throw Object.assign(new Error('Das ist keine Sicherung der Chico Signalbox'), { status: 400 });
   // erst getrennt entpacken und jede Datei prüfen, bevor etwas ersetzt wird
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-wiederherstellen-'));
   try {

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Portscan-Erkennung für den Wächter. Einmal mit sudo auf dem VPS (selbst starten):
-#   ssh -t benutzer@server "sudo bash ~/kommandozentrale/scripts/vps-waechter-einrichten.sh"
+#   ssh -t benutzer@server "sudo bash ~/chico-signalbox/scripts/vps-waechter-einrichten.sh"
 # Ein kleiner Dienst liest mit tcpdump nur die Verbindungsanfragen (SYN) auf andere Ports als 22/80/443/22000 mit und
 # schreibt Absender-IP und Port nach /run/kz-scan.log. Er liest nur mit, ändert nichts an der Firewall.
 # Kein Firewall-Log: der VPS ist ein LXC-Container, dort landen die Meldungen von iptables/ufw nirgends.
@@ -27,7 +27,7 @@ chmod 755 /usr/local/sbin/kz-scanlog
 
 cat > /etc/systemd/system/kz-scanlog.service <<'DIENST'
 [Unit]
-Description=Kommandozentrale: Portscan-Protokoll
+Description=Chico Signalbox: Portscan-Protokoll
 After=network-online.target
 Wants=network-online.target
 

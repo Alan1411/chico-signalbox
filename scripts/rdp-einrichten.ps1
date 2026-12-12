@@ -10,7 +10,7 @@ if (-not (Test-Path "$schluessel.pub")) { ssh-keygen -q -t ed25519 -N '""' -C 'k
 $pub = (Get-Content "$schluessel.pub" -Raw).Trim()
 
 Write-Host '1/2  VPS einrichten (sudo-Passwort eingeben) ...'
-ssh -t $Vps "sudo bash ~/kommandozentrale/scripts/vps-rdp-einrichten.sh '$pub'"
+ssh -t $Vps "sudo bash ~/chico-signalbox/scripts/vps-rdp-einrichten.sh '$pub'"
 if ($LASTEXITCODE -ne 0) { throw 'Einrichtung auf dem VPS fehlgeschlagen' }
 
 Write-Host '2/2  .env am PC ergänzen ...'

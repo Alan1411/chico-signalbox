@@ -1,6 +1,6 @@
 #!/bin/sh
 # Uptime Kuma hinter Caddy: https://kuma.example.com
-# Einmal auf dem VPS mit sudo ausführen: sudo sh ~/kommandozentrale/scripts/vps-kuma-einrichten.sh
+# Einmal auf dem VPS mit sudo ausführen: sudo sh ~/chico-signalbox/scripts/vps-kuma-einrichten.sh
 # Voraussetzung: DNS-Eintrag kuma.example.com (A) -> <server-ip>, Dienst uptime-kuma läuft (127.0.0.1:3001).
 set -e
 C=/etc/caddy/Caddyfile
@@ -8,7 +8,7 @@ if grep -q '^kuma.example.com' "$C"; then echo "Block kuma.example.com steht sch
 cp "$C" "$C.bak-$(date +%Y%m%d-%H%M%S)"
 cat >> "$C" <<'EOF'
 
-# Uptime Kuma (von kommandozentrale/scripts/vps-kuma-einrichten.sh)
+# Uptime Kuma (von chico-signalbox/scripts/vps-kuma-einrichten.sh)
 kuma.example.com {
 	reverse_proxy 127.0.0.1:3001
 }

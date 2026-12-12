@@ -140,7 +140,7 @@ function App() {
   // in der Mitte die Tafel, unten die Zugzielzeile mit dem Stand. Auf dem Handy ersetzt ein Dock am unteren Rand die Gleisleiste.
   return html`<div class="layout">
     <header class="kopf">
-      <a class="marke" href="#/" aria-label="Zur Übersicht"><${Icon} n="logo" g=${20} /><span>Kommandozentrale</span></a>
+      <a class="marke" href="#/" aria-label="Zur Übersicht"><${Icon} n="logo" g=${20} /><span>Chico Signalbox</span></a>
       <button class="suche-knopf" onClick=${() => setDialog('palette')} aria-label="Suche öffnen">
         <${Icon} n="suche" /><span>Suchen oder Befehl …</span><kbd>Strg K</kbd></button>
       ${s.offline && html`<span class="abzeichen punkt" style="--f: var(--danger)">Server getrennt</span>`}

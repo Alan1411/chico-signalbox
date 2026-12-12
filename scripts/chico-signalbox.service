@@ -1,11 +1,11 @@
-# systemd-User-Dienst auf dem VPS (~/.config/systemd/user/kommandozentrale.service)
+# systemd-User-Dienst auf dem VPS (~/.config/systemd/user/chico-signalbox.service)
 [Unit]
-Description=Kommandozentrale
+Description=Chico Signalbox
 After=network-online.target
 
 [Service]
-WorkingDirectory=%h/kommandozentrale
-EnvironmentFile=%h/kommandozentrale/.env
+WorkingDirectory=%h/chico-signalbox
+EnvironmentFile=%h/chico-signalbox/.env
 # Tage und Stunden wie am PC (sonst landen Tokens um Mitternacht auf verschiedenen Tagen)
 Environment=TZ=Europe/Berlin
 ExecStart=%h/.local/opt/node22/bin/node server/index.js

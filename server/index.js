@@ -227,13 +227,13 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') { console.log(`Port ${PORT} ist belegt – die Kommandozentrale läuft schon.`); process.exit(0); }
+  if (e.code === 'EADDRINUSE') { console.log(`Port ${PORT} ist belegt – die Chico Signalbox läuft schon.`); process.exit(0); }
   throw e;
 });
 
 server.listen(PORT, '127.0.0.1', () => {
   beobachten();
-  console.log(`Kommandozentrale läuft auf http://localhost:${server.address().port}${HOST ? ` für https://${HOST} (mit Login)` : LOGIN ? ' (mit Login)' : ''}  (Daten: ${DATA})`);
+  console.log(`Chico Signalbox läuft auf http://localhost:${server.address().port}${HOST ? ` für https://${HOST} (mit Login)` : LOGIN ? ' (mit Login)' : ''}  (Daten: ${DATA})`);
   const hinweis = einrichtungsHinweis(server.address().port);
   if (hinweis) console.log(hinweis);
 });

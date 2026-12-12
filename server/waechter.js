@@ -74,7 +74,7 @@ function benachrichtigen(art, ip, m, zeit) {
   pushes.push({ zeit, anmeldung });
   m.gemeldet = zeit;
   const titel = ARTEN[art];
-  const text = `IP ${sauber(ip)} · Details in der Kommandozentrale unter „Wächter“`;
+  const text = `IP ${sauber(ip)} · Details in der Chico Signalbox unter „Wächter“`;
   melden({ titel, text, art: 'angriff' });
   windows?.(titel, text);
 }

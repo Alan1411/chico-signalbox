@@ -1,5 +1,5 @@
 @echo off
-rem Kommandozentrale starten.
+rem Chico Signalbox starten.
 rem Mit .env (KZ_SERVER + KZ_SCHLUESSEL): PC-Bruecke + Zwischenablage-Waechter, Browser auf den VPS.
 rem Ohne .env: lokaler Server wie frueher (Notloesung).
 cd /d "%~dp0"

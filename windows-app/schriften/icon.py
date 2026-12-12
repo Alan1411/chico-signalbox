@@ -1,10 +1,10 @@
-"""Zeichnet das Icon der Windows-App: ein orangefarbenes Gleisschild mit einem K in Punktmatrix (wie die Tafel in der App).
+"""Zeichnet das Icon der Windows-App: ein orangefarbenes Gleisschild mit einem S in Punktmatrix (wie die Tafel in der App).
 Ohne Zusatzpakete (nur Python-Standardbibliothek). Aufruf:  python windows-app/schriften/icon.py
 Schreibt windows-app/assets/icon.png (256 px, für das Fenster) und icon.ico (16 bis 256 px, für die exe)."""
 import pathlib, struct, zlib
 
 ORANGE, DUNKEL = (255, 74, 28), (23, 10, 5)
-K = ["X...X", "X..X.", "X.X..", "XX...", "X.X..", "X..X.", "X...X"]
+S = [".XXX.", "X...X", "X....", ".XXX.", "....X", "X...X", ".XXX."]
 GROSS = 1024  # in dieser Auflösung zeichnen, dann auf die Zielgröße mitteln (glatte Kanten)
 
 
@@ -13,7 +13,7 @@ def zeichnen():
     zelle = 100
     breite, hoehe = 5 * zelle, 7 * zelle
     x0, y0 = (GROSS - breite) // 2, (GROSS - hoehe) // 2
-    punkte = [(x0 + c * zelle + zelle / 2, y0 + r * zelle + zelle / 2) for r, zeile in enumerate(K) for c, z in enumerate(zeile) if z == "X"]
+    punkte = [(x0 + c * zelle + zelle / 2, y0 + r * zelle + zelle / 2) for r, zeile in enumerate(S) for c, z in enumerate(zeile) if z == "X"]
     pr2 = (zelle * 0.40) ** 2
     px = bytearray(GROSS * GROSS * 4)
     for y in range(GROSS):
@@ -25,7 +25,7 @@ def zeichnen():
                 continue
             farbe = ORANGE
             gx, gy = (x - x0) // zelle, (y - y0) // zelle
-            if 0 <= gx < 5 and 0 <= gy < 7 and K[gy][gx] == "X":
+            if 0 <= gx < 5 and 0 <= gy < 7 and S[gy][gx] == "X":
                 cx, cy = x0 + gx * zelle + zelle / 2, y0 + gy * zelle + zelle / 2
                 if (x - cx) ** 2 + (y - cy) ** 2 <= pr2:
                     farbe = DUNKEL

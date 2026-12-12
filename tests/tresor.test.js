@@ -242,5 +242,5 @@ test('Lokal am PC ohne Login gibt es nichts zu entsperren', { timeout: 20000 }, 
 
 test('PC-Ordner: keine Netzwerkpfade (cmd sucht Programme zuerst im aktuellen Ordner)', () => {
   for (const p of ['\\\\evil\\share', '\\\\evil\\share\\projekt', '//evil/share', '\\/evil/share']) assert.throws(() => lokalerOrdner(p), /Netzwerkpfade/, p);
-  for (const p of ['C:\\Users\\Name\\Documents\\GitHub\\kommandozentrale-v2', 'E:\\spiele\\projekt', 'Y:\\Claude', '/home/name/projekt', '', null, undefined]) assert.equal(lokalerOrdner(p), p);
+  for (const p of ['C:\\Users\\Name\\Documents\\GitHub\\chico-signalbox', 'E:\\spiele\\projekt', 'Y:\\Claude', '/home/name/projekt', '', null, undefined]) assert.equal(lokalerOrdner(p), p);
 });

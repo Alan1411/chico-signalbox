@@ -1,4 +1,4 @@
-// Kommandozentrale für Windows: eine eigene, native App (Rust + egui), kein eingebetteter Browser.
+// Chico Signalbox für Windows: eine eigene, native App (Rust + egui), kein eingebetteter Browser.
 // Sie spricht dieselbe Schnittstelle wie die Web-App und sieht aus wie die Abfahrtstafel dort.
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 
@@ -317,7 +317,7 @@ impl App {
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg)).show(ui, |ui| {
             ui.add_space((ui.available_height() * if self.assistent.schritt == einrichten::Schritt::Zu { 0.18 } else { 0.03 }).max(20.0));
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new("KOMMANDOZENTRALE").family(theme::anzeige()).size(22.0));
+                ui.label(RichText::new("CHICO SIGNALBOX").family(theme::anzeige()).size(22.0));
                 ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 28.0));
                 ui.add_space(14.0);
                 Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(Margin::same(20)).show(ui, |ui| {
@@ -403,9 +403,9 @@ impl App {
             ui.add_space(12.0);
             let (logo, _) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::hover());
             ui.painter().rect_filled(logo, 3.0, pal.accent);
-            ui.painter().text(logo.center(), Align2::CENTER_CENTER, "K", egui::FontId::new(13.0, theme::anzeige()), pal.on_accent);
+            ui.painter().text(logo.center(), Align2::CENTER_CENTER, "S", egui::FontId::new(13.0, theme::anzeige()), pal.on_accent);
             ui.add_space(2.0);
-            ui.label(RichText::new("Kommandozentrale").family(theme::anzeige()).size(13.0));
+            ui.label(RichText::new("Chico Signalbox").family(theme::anzeige()).size(13.0));
             if self.angemeldet {
                 ui.add_space(14.0);
                 if ui.add(egui::Button::new(theme::klein(t("Suchen oder Befehl …    Strg K"))).min_size(Vec2::new(260.0, 26.0))).clicked() { self.palette = Some(Palette { q: String::new(), auswahl: 0 }); }
@@ -739,11 +739,11 @@ fn glas_faehig() -> eframe::WgpuConfiguration {
 fn main() -> eframe::Result {
     let optionen = eframe::NativeOptions {
         // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
-        viewport: egui::ViewportBuilder::default().with_title("Kommandozentrale").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true),
+        viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true),
         wgpu_options: glas_faehig(),
         ..Default::default()
     };
-    eframe::run_native("Kommandozentrale", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
+    eframe::run_native("Chico Signalbox", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
 }
 
 #[cfg(test)]

@@ -38,7 +38,7 @@ function pcVerbunden() {
 }
 
 function auftrag(e) {
-  return `Du bist der VPS-Claude der Kommandozentrale und läufst auf dem Server deines Auftraggebers, ohne Zugriff auf dessen PC.
+  return `Du bist der VPS-Claude der Chico Signalbox und läufst auf dem Server deines Auftraggebers, ohne Zugriff auf dessen PC.
 Lies zuerst CLAUDE.md in diesem Ordner. Arbeite dann genau diesen einen Eingangs-Punkt ab:
 
 ID: ${e.id}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Einrichtung der Kommandozentrale / Setup.
+// Einrichtung der Chico Signalbox / Setup.
 //   node setup.js [--modus lokal|domain] [--sprache de|en]
 // Im Terminal passiert nur das Technische (Port, Domain, Dienst, HTTPS, Firewall). Name, Passwort, 2FA und Module
 // richtest du danach im Browser ein (Seite „Ersteinrichtung“, die dieses Skript dir anzeigt).
@@ -68,7 +68,7 @@ async function ausfuehrenWennJa(text, befehl) {
 // ---------- Ablauf ----------
 const alt = { ...KONFIG };
 EN = (arg('sprache') || alt.sprache || (await frage('Sprache / Language (de/en)', 'de'))).toLowerCase().startsWith('en');
-sag('\nKommandozentrale einrichten\n', '\nSet up Kommandozentrale\n');
+sag('\nChico Signalbox einrichten\n', '\nSet up Chico Signalbox\n');
 console.log(`  ✓ Node.js ${process.versions.node}`);
 pruefe([['git', T('für Updates und Projekt-Infos', 'for updates and project info'), 'https://git-scm.com']]);
 
@@ -97,7 +97,7 @@ const k = { ...alt, modus, sprache: EN ? 'en' : 'de' };
 // ---------- Port (nur ein freier) ----------
 const frei = (port) => new Promise((ok) => { const s = net.createServer().once('error', () => ok(false)).listen(port, '127.0.0.1', () => s.close(() => ok(true))); });
 let vorgabePort = alt.port || 4321;
-// Eine schon laufende Kommandozentrale mit diesem Port ist kein Problem (Wiederholung), etwas anderes schon.
+// Eine schon laufende Chico Signalbox mit diesem Port ist kein Problem (Wiederholung), etwas anderes schon.
 if (!alt.port && !(await frei(vorgabePort))) { while (!(await frei(vorgabePort))) vorgabePort++; sag(`  ! Port 4321 ist belegt, Vorschlag: ${vorgabePort}`, `  ! Port 4321 is in use, suggestion: ${vorgabePort}`); }
 k.port = Number(await frage(T('Port', 'Port'), String(vorgabePort)));
 if (!(k.port >= 1024 && k.port <= 65535)) abbruch(T('Der Port muss zwischen 1024 und 65535 liegen.', 'The port must be between 1024 and 65535.'));
@@ -149,13 +149,13 @@ const node = process.execPath;
 function dienstSchreiben() {
   const ordner = path.join(os.homedir(), '.config', 'systemd', 'user');
   fs.mkdirSync(ordner, { recursive: true });
-  fs.writeFileSync(path.join(ordner, 'kommandozentrale.service'),
-    `[Unit]\nDescription=Kommandozentrale\nAfter=network-online.target\n\n[Service]\nWorkingDirectory=${ROOT}\nEnvironmentFile=-${ROOT}/.env\nExecStart="${node}" server/index.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=default.target\n`);
+  fs.writeFileSync(path.join(ordner, 'chico-signalbox.service'),
+    `[Unit]\nDescription=Chico Signalbox\nAfter=network-online.target\n\n[Service]\nWorkingDirectory=${ROOT}\nEnvironmentFile=-${ROOT}/.env\nExecStart="${node}" server/index.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=default.target\n`);
 }
 async function dienst() {
   dienstSchreiben();
   if (await ausfuehrenWennJa(T('Dienst jetzt einschalten und (neu) starten?', 'Enable and (re)start the service now?'),
-    ['sh', '-c', 'systemctl --user daemon-reload && systemctl --user enable kommandozentrale && systemctl --user restart kommandozentrale'])) {
+    ['sh', '-c', 'systemctl --user daemon-reload && systemctl --user enable chico-signalbox && systemctl --user restart chico-signalbox'])) {
     await ausfuehrenWennJa(T('Dienst auch ohne Anmeldung laufen lassen?', 'Keep the service running when you are logged out?'), ['loginctl', 'enable-linger', os.userInfo().username]);
     return true;
   }
@@ -188,11 +188,11 @@ async function firewall() {
 }
 
 if (!domainModus) {
-  if (await jaNein(T('\nKommandozentrale beim Anmelden automatisch starten?', '\nStart Kommandozentrale automatically at login?'), false)) {
+  if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
     if (process.platform === 'win32') {
       const q = (s) => `""${s}""`;
       const zeilenVbs = ['Set s = CreateObject("WScript.Shell")', `s.CurrentDirectory = "${ROOT}"`, `s.Run "${q(node)} server\\index.js", 0`];
-      const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Kommandozentrale.vbs');
+      const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico Signalbox.vbs');
       fs.writeFileSync(datei, '﻿' + zeilenVbs.join('\r\n') + '\r\n', 'utf16le');
       sag(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`);
     } else if (process.platform === 'linux') await dienst();

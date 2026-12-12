@@ -197,8 +197,8 @@ test('Befehlsliste: anlegen, ändern, löschen; nur eine Zeile ohne Steuerzeiche
   assert.equal(neu.json.befehl, 'sudo journalctl -u caddy -n 50 --no-pager');
   assert.equal(neu.json.gruppe, 'Web');
   assert.equal((await post('speichern', { titel: 'Ohne Gruppe', befehl: 'uptime' })).json.gruppe, 'Eigene');
-  const upd = await post('speichern', { id: neu.json.id, befehl: 'journalctl --user -u kommandozentrale' });
-  assert.equal(upd.json.befehl, 'journalctl --user -u kommandozentrale');
+  const upd = await post('speichern', { id: neu.json.id, befehl: 'journalctl --user -u chico-signalbox' });
+  assert.equal(upd.json.befehl, 'journalctl --user -u chico-signalbox');
   assert.equal(upd.json.titel, 'Caddy-Log');
   // ungültig: ändert nichts
   const vorher = u.lies('terminalbefehle.json');
