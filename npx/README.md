@@ -13,8 +13,6 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 
 ```
 npx chico-signalbox --modus lokal
-cd ~/chico-signalbox
-npm start
 ```
 
 On your own Linux server with a domain:

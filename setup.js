@@ -193,6 +193,7 @@ if (process.platform === 'linux') {
   sag('\n✓ Befehl „signalbox“ angelegt (signalbox help), nach dem nächsten Anmelden überall', '\n✓ Command "signalbox" created (signalbox help), works anywhere after your next login');
 }
 if (!domainModus) {
+  let dienstLaeuft = false;
   if (await jaNein(T('\nChico Signalbox beim Anmelden automatisch starten?', '\nStart Chico Signalbox automatically at login?'), false)) {
     if (process.platform === 'win32') {
       const q = (s) => `""${s}""`;
@@ -200,11 +201,16 @@ if (!domainModus) {
       const datei = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Chico Signalbox.vbs');
       fs.writeFileSync(datei, '﻿' + zeilenVbs.join('\r\n') + '\r\n', 'utf16le');
       sag(`✓ Autostart angelegt: ${datei}`, `✓ Autostart created: ${datei}`);
-    } else if (process.platform === 'linux') await dienst();
+    } else if (process.platform === 'linux') dienstLaeuft = await dienst();
     else sag('Autostart gibt es nur für Windows und Linux.', 'Autostart is only available on Windows and Linux.');
   }
-  sag('\nServer starten:  npm start', '\nStart the server:  npm start');
   zumSchluss();
+  // nur im Terminal: Tests und Skripte sollen keinen Server zurücklassen. Der Dienst startet ihn schon selbst.
+  if (TTY && !dienstLaeuft && (await (await import('./scripts/starten.js')).starten(ROOT, k.port, einrichtungsLink))) {
+    const aus = process.platform === 'win32' ? 'stop.bat' : process.platform === 'linux' ? 'signalbox stop' : '';
+    sag(`\n✓ Der Server läuft im Hintergrund, der Browser sollte sich öffnen.${aus ? ` Beenden: ${aus}.` : ''} Neu starten: npm start`,
+      `\n✓ The server is running in the background, your browser should open.${aus ? ` Stop it: ${aus}.` : ''} Start it again: npm start`);
+  } else if (!dienstLaeuft) sag('\nServer starten:  npm start', '\nStart the server:  npm start');
 } else {
   if (process.platform === 'linux') {
     if (!vorhanden('caddy')) await ausfuehrenWennJa(T('Caddy jetzt installieren?', 'Install Caddy now?'), ['sudo', 'apt-get', 'install', '-y', 'caddy']);
