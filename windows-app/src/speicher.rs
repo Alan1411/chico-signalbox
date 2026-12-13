@@ -83,11 +83,14 @@ pub struct Design {
     pub durchsicht: u8,
     pub sprache: String,
     pub schrift: String,
+    /// Eigene Farben als #rrggbb, leer = die des Farbschemas
+    pub schriftfarbe: String,
+    pub grundfarbe: String,
 }
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new() }
     }
 }
 
@@ -98,6 +101,9 @@ impl Design {
         self.durchsicht = self.durchsicht.min(70);
         if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "en".into(); }
         if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
+        for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe] {
+            if crate::theme::hex_farbe(farbe).is_none() { farbe.clear(); }
+        }
         self
     }
 
@@ -109,6 +115,8 @@ impl Design {
             durchsicht: e.get("durchsicht").and_then(Value::as_f64).unwrap_or(0.0).round().clamp(0.0, 70.0) as u8,
             sprache: s("sprache"),
             schrift: s("schrift"),
+            schriftfarbe: s("schriftfarbe"),
+            grundfarbe: s("grundfarbe"),
         }
         .bereinigt()
     }

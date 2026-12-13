@@ -22,6 +22,7 @@ pub struct Zustand {
     zw_apps: Option<String>,
     pfade: Option<Vec<String>>,
     durchsicht_entwurf: Option<u8>,
+    farben_entwurf: Option<[[u8; 3]; 2]>,
     durchsicht_server: u8,
     update_laeuft: Arc<AtomicBool>,
     // Sicherheit
@@ -50,6 +51,25 @@ fn patch(k: &Kontext, p: Value, text: &'static str) {
     k.aktion_dann("einstellungen.update", json!({ "patch": p }), move |_| toasts.zeige(t(text)));
 }
 
+fn deinstallieren(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    theme::karte(ui, "Deinstallieren", |_| {}, |ui| {
+        ui.label(theme::klein(t("Entfernt App, Einstellungen, Anmeldung und PC-Brücke von diesem Rechner. Deine Daten auf dem Server bleiben.")));
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if super::zweistufig(ui, &mut z.zweistufig, "deinstallieren", "Deinstallieren", "Wirklich deinstallieren") {
+                let (api, toasts, ctx) = (k.api.clone(), k.toasts.clone(), k.ctx.clone());
+                crate::app::hintergrund(&k.ctx, move || {
+                    let _ = api.post("/api/logout", &json!({})); // diese Sitzung auf dem Server beenden
+                    match crate::deinstallieren::starten() {
+                        Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                        Err(e) => toasts.fehler(t(&e)),
+                    }
+                });
+            }
+        });
+    });
+}
+
 pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     if let Some(f) = k.d.fehler.get("einstellungen") { theme::fehlerbox(ui, f); }
     let e = k.d.einstellungen.clone();
@@ -57,10 +77,10 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     theme::karte(ui, "Diese App", |_| {}, |ui| {
         ui.label(t(&format!("Version {}", crate::update::VERSION)));
         ui.label(theme::klein(t(&format!("Server: {}", k.api.basis))));
-        if cfg!(windows) { ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie."))); }
+        if cfg!(any(windows, target_os = "macos")) { ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie."))); }
         ui.add_space(4.0);
         let laeuft = z.update_laeuft.load(Ordering::Relaxed);
-        if cfg!(windows) && ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
+        if cfg!(any(windows, target_os = "macos")) && ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
             z.update_laeuft.store(true, Ordering::Relaxed);
             let (basis, toasts, l) = (k.api.basis.to_string(), k.toasts.clone(), z.update_laeuft.clone());
             crate::app::hintergrund(&k.ctx, move || {
@@ -174,6 +194,35 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                     }
                 }
             });
+            // Eigene Farben: erst „Übernehmen“ speichert
+            ui.add_space(4.0);
+            let hex = |c: [u8; 3]| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2]);
+            let jetzt = |c: egui::Color32| [c.r(), c.g(), c.b()];
+            let mut farben = z.farben_entwurf.unwrap_or_else(|| [
+                theme::hex_farbe(&design.schriftfarbe).unwrap_or_else(|| jetzt(theme::p().text)),
+                theme::hex_farbe(&design.grundfarbe).unwrap_or_else(|| jetzt(theme::p().bg.to_opaque())),
+            ]);
+            let vorher = farben;
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Schriftfarbe"));
+                ui.color_edit_button_srgb(&mut farben[0]);
+                ui.label(t("Hintergrundfarbe"));
+                ui.color_edit_button_srgb(&mut farben[1]);
+            });
+            if farben != vorher { z.farben_entwurf = Some(farben); }
+            ui.horizontal_wrapped(|ui| {
+                if z.farben_entwurf.is_some() && theme::knopf_klein(ui, "Übernehmen").clicked() {
+                    z.farben_entwurf = None;
+                    // nur die Farbe setzen, die angefasst wurde oder schon eigen war
+                    let wert = |i: usize, alt: &str, basis: egui::Color32| if alt.is_empty() && farben[i] == jetzt(basis) { String::new() } else { hex(farben[i]) };
+                    let fest = theme::palette_fuer(&design.theme, &design.akzent);
+                    patch(k, json!({ "schriftfarbe": wert(0, &design.schriftfarbe, fest.text), "grundfarbe": wert(1, &design.grundfarbe, fest.bg) }), "Darstellung gespeichert");
+                }
+                if (!design.schriftfarbe.is_empty() || !design.grundfarbe.is_empty()) && theme::knopf_klein(ui, "Standardfarben").clicked() {
+                    z.farben_entwurf = None;
+                    patch(k, json!({ "schriftfarbe": "", "grundfarbe": "" }), "Darstellung gespeichert");
+                }
+            });
         });
         // Zwischenablage
         let zw = e.get("zwischenablage").cloned().unwrap_or_default();
@@ -245,6 +294,8 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     ui.add_space(10.0);
 
     tresor::gate(ui, k, "Sicherungen", "Sicherungen enthalten alle deine Daten und lassen sich zurückspielen.", |ui, k| sicherungen(ui, k, z));
+    ui.add_space(10.0);
+    deinstallieren(ui, k, z);
 }
 
 fn zugang(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
