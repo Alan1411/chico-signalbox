@@ -66,8 +66,12 @@ jobs:
           hdiutil create -volname "Chico Signalbox" -srcfolder dmg -ov -format UDZO out/chico-signalbox-macos.dmg
       - name: App startet wirklich
         run: |
+          mkdir -p ~/.config/ChicoSignalbox
+          echo '{"theme":"schwarz","akzent":"orange","durchsicht":45,"sprache":"de","schrift":"tafel"}' > ~/.config/ChicoSignalbox/design.json
           "dmg/Chico Signalbox.app/Contents/MacOS/chico-signalbox" > start.log 2>&1 & p=$!
           sleep 15
+          screencapture -x out/bildschirm.png || true
+          cat start.log
           kill -0 $p || { cat start.log; exit 1; }
           kill $p
       - uses: actions/upload-artifact@v4

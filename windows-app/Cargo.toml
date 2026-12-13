@@ -22,6 +22,9 @@ vt100 = "0.18.1"
 windows-sys = { version = "0.61.2", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Memory", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_HiDpi", "Win32_Graphics_Dwm"] }
 raw-window-handle = "0.6.2"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+window-vibrancy = "0.7"
+
 # Linux braucht für das Fenster X11 und Wayland ausdrücklich (default-features ist aus)
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.37.0", default-features = false, features = ["x11", "wayland"] }
