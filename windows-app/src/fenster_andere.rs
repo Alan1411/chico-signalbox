@@ -36,6 +36,31 @@ impl raw_window_handle::HasWindowHandle for Unterlage {
     }
 }
 
+/// macOS: die drei Fensterknöpfe auf die Höhe unserer Titelzeile setzen (40 hoch, Text in der Mitte).
+/// AppKit setzt sie bei Größenänderungen zurück, darum in jedem Bild.
+#[cfg(target_os = "macos")]
+pub fn ampel_ausrichten(frame: &eframe::Frame) {
+    use objc2_app_kit::{NSView, NSWindowButton};
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    const MITTE: f64 = 20.5;
+    let Ok(h) = frame.window_handle() else { return };
+    let RawWindowHandle::AppKit(h) = h.as_raw() else { return };
+    // SAFETY: ns_view ist die lebende NSView des Fensters, wir sind im Oberflächen-Thread
+    let ansicht: &NSView = unsafe { &*h.ns_view.as_ptr().cast() };
+    let Some(fenster) = ansicht.window() else { return };
+    for art in [NSWindowButton::CloseButton, NSWindowButton::MiniaturizeButton, NSWindowButton::ZoomButton] {
+        let Some(knopf) = fenster.standardWindowButton(art) else { continue };
+        // SAFETY: nur lesen, im Oberflächen-Thread
+        let Some(leiste) = (unsafe { knopf.superview() }) else { continue };
+        let mut lage = knopf.frame();
+        let y = (leiste.bounds().size.height - MITTE - lage.size.height / 2.0).max(0.0);
+        if (lage.origin.y - y).abs() > 0.5 {
+            lage.origin.y = y;
+            knopf.setFrameOrigin(lage.origin);
+        }
+    }
+}
+
 // macOS: Milchglas hinter dem Fenster wie unter Windows, „Active“ damit es ohne Fokus nicht grau wird
 #[cfg(target_os = "macos")]
 pub fn durchsicht_setzen(frame: &eframe::Frame, durchsicht: u8) -> bool {

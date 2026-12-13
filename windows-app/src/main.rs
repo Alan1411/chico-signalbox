@@ -444,9 +444,71 @@ impl App {
     }
 }
 
+#[cfg(target_os = "macos")]
+impl App {
+    /// Menüleisten-Fenster: angeklickte Befehle ausführen und den aktuellen Stand hinschicken
+    fn menue_bedienen(&mut self, ctx: &egui::Context) {
+        use egui::ViewportCommand as V;
+        let befehle = self.menue.as_ref().map(|m| m.abholen()).unwrap_or_default();
+        for b in befehle {
+            let (was, wert) = b.split_once(' ').unwrap_or((&b, ""));
+            match was {
+                "beenden" => ctx.send_viewport_cmd(V::Close),
+                "durchsicht" | "theme" | "akzent" => {
+                    let (feld, wert) = (was.to_string(), match wert.parse::<u8>() { Ok(n) => serde_json::json!(n), Err(_) => serde_json::json!(wert) });
+                    let api = self.api.clone();
+                    hintergrund(ctx, move || { let _ = api.aktion("einstellungen.update", serde_json::json!({ "patch": { feld: wert } })); });
+                    continue; // nur umstellen, das Fenster nicht nach vorn holen
+                }
+                "update" => {
+                    let (basis, toasts) = (self.api.basis.to_string(), self.toasts.clone());
+                    hintergrund(ctx, move || match update::pruefen(&basis).and_then(|m| m.map(|m| update::installieren(&m)).transpose()) {
+                        Ok(_) => toasts.zeige(t("Du hast schon die neueste Version.")),
+                        Err(e) => toasts.fehler(t(&e)),
+                    });
+                }
+                "seite" => self.ziel = wert.parse().ok().map(Ziel::Seite),
+                "einstellungen" => self.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)),
+                "neu" => self.neues_projekt = Some(Default::default()),
+                _ => {}
+            }
+            ctx.send_viewport_cmd(V::Minimized(false));
+            ctx.send_viewport_cmd(V::Visible(true));
+            ctx.send_viewport_cmd(V::Focus);
+        }
+        let angemeldet = self.angemeldet;
+        let (offen, eingang, projekte, bruecke) = {
+            let d = sperre(&self.geteilt);
+            let aktiv = || d.projekte.iter().filter(|p| !p.archiviert);
+            (aktiv().flat_map(|p| &p.aufgaben).filter(|a| !a.fertig).count(),
+             d.eingang.iter().filter(|e| e.status == "neu").count(),
+             aktiv().filter(|p| p.status == "läuft").count(),
+             d.bruecke.as_ref().and_then(|b| b.get("verbunden")).and_then(serde_json::Value::as_bool) == Some(true))
+        };
+        let texte: std::collections::HashMap<&str, String> = ["Offene Aufgaben", "Neu im Eingang", "Laufende Projekte", "PC-Brücke", "verbunden", "aus", "Durchsicht",
+            "Dunkel", "Schwarz", "Hell", "Weiß", "Signalfarbe", "Signalbox öffnen", "Neues Projekt", "Einstellungen", "Nach Update suchen", "Beenden"]
+            .into_iter().map(|s| (s, t(s))).collect();
+        let stand = serde_json::json!({
+            "angemeldet": angemeldet,
+            "status": t(if angemeldet { "Angemeldet" } else { "Nicht angemeldet" }),
+            "offen": offen, "eingang": eingang, "projekte": projekte, "bruecke": bruecke,
+            "version": update::VERSION, "durchsicht": self.design.durchsicht, "theme": self.design.theme, "akzent": self.design.akzent,
+            "texte": texte,
+        });
+        if let Some(m) = self.menue.as_mut() { m.senden(&stand); }
+    }
+}
+
 impl eframe::App for App {
     fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
         if self.durchsicht_angewandt == 0 { visuals.panel_fill.to_normalized_gamma_f32() } else { [0.0; 4] }
+    }
+
+    // läuft auch, wenn das Fenster minimiert ist: nur so kommen Klicks aus der Menüleiste an
+    #[cfg(target_os = "macos")]
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        fenster::ampel_ausrichten(frame);
+        self.menue_bedienen(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -475,8 +537,6 @@ impl eframe::App for App {
                     if farbe_neu { theme::einrichten(&ctx, &self.design.theme, &self.design.akzent); }
                     if schrift_neu { theme::schriften_einrichten(&ctx, &self.design.schrift); }
                     if sprache_neu { sprache::setzen(&self.design.sprache); }
-                    #[cfg(target_os = "macos")]
-                    if sprache_neu { self.menue = None; self.menue = menueleiste::bauen(&ctx); }
                     if durchsicht_neu { theme::durchsicht_vorschau_setzen(None); }
                 }
             }
@@ -487,8 +547,6 @@ impl eframe::App for App {
             theme::durchsicht_merken(wunsch_durchsicht);
             theme::einrichten(&ctx, &self.design.theme, &self.design.akzent);
         }
-        #[cfg(target_os = "macos")]
-        if let Some(z) = self.menue.as_ref().and_then(|l| l.abholen(&ctx)) { self.ziel = Some(z); }
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
             self.anmelden_ui(ui, &ctx);
