@@ -10,6 +10,7 @@ mod einrichten;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
+mod deinstallieren;
 #[cfg_attr(not(windows), path = "fenster_andere.rs")]
 mod fenster;
 mod format;

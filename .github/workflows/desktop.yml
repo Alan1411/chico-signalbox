@@ -62,6 +62,7 @@ jobs:
           </dict></plist>
           PLIST
           codesign --force --deep -s - "dmg/Chico Signalbox.app"
+          tar -czf out/chico-signalbox-macos.tar.gz -C dmg "Chico Signalbox.app"
           ln -s /Applications dmg/Applications
           hdiutil create -volname "Chico Signalbox" -srcfolder dmg -ov -format UDZO out/chico-signalbox-macos.dmg
       - name: App startet wirklich

@@ -13,10 +13,13 @@ import { ROOT } from './store.js';
 const ORDNER = () => path.resolve(process.env.KZ_APP_UPDATES || path.join(ROOT, 'app-updates'));
 const DATEINAME = /^chico-signalbox-[\w.-]+\.exe$/;
 
-function neueste() {
+// macOS hat eine eigene Beschreibung: die Windows-App darf nie ein Mac-Paket bekommen und umgekehrt.
+const MACNAME = /^chico-signalbox-[\w.-]+-macos\.tar\.gz$/;
+
+function neueste(beschreibung = 'latest.json', name = DATEINAME) {
   try {
-    const m = JSON.parse(fs.readFileSync(path.join(ORDNER(), 'latest.json'), 'utf8'));
-    return DATEINAME.test(m.datei) ? m : null;
+    const m = JSON.parse(fs.readFileSync(path.join(ORDNER(), beschreibung), 'utf8'));
+    return name.test(m.datei) ? m : null;
   } catch { return null; }
 }
 
@@ -53,6 +56,10 @@ fs.watchFile(path.join(ORDNER(), 'latest.json'), { interval: 3000, persistent: f
   bus.dispatchEvent(new Event('update'));
 });
 
+fs.watchFile(path.join(ORDNER(), 'latest-mac.json'), { interval: 3000, persistent: false }, (neu) => {
+  if (neu.mtimeMs) bus.dispatchEvent(new Event('update'));
+});
+
 ausGitHolen();
 setInterval(ausGitHolen, 15000).unref();
 
@@ -61,10 +68,15 @@ route('GET', '/api/app/neueste', ({ json }) => {
   return m ? json(200, m) : json(404, { fehler: 'Noch keine App veröffentlicht' });
 });
 
-// Nur die Datei, die latest.json nennt: der Name aus der URL wird nie als Pfad benutzt.
+route('GET', '/api/app/neueste-mac', ({ json }) => {
+  const m = neueste('latest-mac.json', MACNAME);
+  return m ? json(200, m) : json(404, { fehler: 'Noch keine App veröffentlicht' });
+});
+
+// Nur eine Datei, die eine der Beschreibungen nennt: der Name aus der URL wird nie als Pfad benutzt.
 route('GET', /^\/api\/app\/datei\/([^/]+)$/, ({ res, treffer, json }) => {
-  const m = neueste();
-  if (!m || treffer[1] !== m.datei) return json(404, { fehler: 'Diese Version gibt es nicht mehr' });
+  const m = [neueste(), neueste('latest-mac.json', MACNAME)].find((x) => x?.datei === treffer[1]);
+  if (!m) return json(404, { fehler: 'Diese Version gibt es nicht mehr' });
   const datei = path.join(ORDNER(), m.datei);
   let groesse;
   try { groesse = fs.statSync(datei).size; } catch { return json(404, { fehler: 'Datei fehlt auf dem Server' }); }

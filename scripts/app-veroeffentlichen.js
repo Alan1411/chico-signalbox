@@ -66,16 +66,18 @@ if (!testExe) lauf('cargo', ['build', '--release', '--locked'], { cwd: APP, env:
 // Wo cargo die exe ablegt, steht vielleicht in ~/.cargo/config.toml (target-dir auf einem anderen Laufwerk): cargo selbst fragen
 const ziel = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: APP, env: umgebung, maxBuffer: 64 * 1024 * 1024 })).target_directory;
 const exe = testExe ? path.resolve(testExe) : path.join(ziel, 'release', 'chico-signalbox.exe');
-const bytes = fs.readFileSync(exe);
+const mac = option('--mac'); // fertiges Paket aus GitHub Actions (chico-signalbox-macos.tar.gz)
+const bytes = fs.readFileSync(mac ? path.resolve(mac) : exe);
 const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
-const signatur = crypto.sign(null, Buffer.from(`kommandozentrale-app ${version} ${sha256}`), privat).toString('base64');
+const signatur = crypto.sign(null, Buffer.from(`kommandozentrale-app${mac ? '-mac' : ''} ${version} ${sha256}`), privat).toString('base64');
 
-const datei = `chico-signalbox-${version}.exe`;
+const datei = mac ? `chico-signalbox-${version}-macos.tar.gz` : `chico-signalbox-${version}.exe`;
+const beschreibung = mac ? 'latest-mac.json' : 'latest.json';
 const manifest = { version, datei, sha256, signatur, groesse: bytes.length, datum: new Date().toISOString(), hinweis };
 const stufe = path.join(ziel, 'veroeffentlichung');
 fs.mkdirSync(stufe, { recursive: true });
-fs.copyFileSync(exe, path.join(stufe, datei));
-fs.writeFileSync(path.join(stufe, 'latest.json'), JSON.stringify(manifest, null, 2));
+fs.copyFileSync(mac ? path.resolve(mac) : exe, path.join(stufe, datei));
+fs.writeFileSync(path.join(stufe, beschreibung), JSON.stringify(manifest, null, 2));
 console.log(`Gebaut und signiert: ${datei} (${(bytes.length / 1048576).toFixed(1)} MB, sha256 ${sha256.slice(0, 12)}…)`);
 
 // Kopie für andere PCs auf Google Drive (neueste Version, ersetzt die alte)
@@ -96,7 +98,8 @@ if (lokal) {
   console.log(`Lokal veröffentlicht: ${lokal}`);
   process.exit(0);
 }
-if (ohneUpload) { console.log('Ohne Upload fertig.'); process.exit(0); }
+if (mac && !ohneUpload) { console.error('--mac nur mit --ohne-upload: Paket und latest-mac.json von Hand hochladen.'); process.exit(1); }
+if (ohneUpload) { console.log(`Ohne Upload fertig: ${stufe}`); process.exit(0); }
 if (GITHUB) {
   const repo = process.env.KZ_UPDATE_REPO || 'https://github.com/Alan1411/chico-signalbox';
   // Zweig mit genau einem Commit (wird ersetzt): so wächst das Repo nicht mit jeder exe

@@ -50,6 +50,25 @@ fn patch(k: &Kontext, p: Value, text: &'static str) {
     k.aktion_dann("einstellungen.update", json!({ "patch": p }), move |_| toasts.zeige(t(text)));
 }
 
+fn deinstallieren(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
+    theme::karte(ui, "Deinstallieren", |_| {}, |ui| {
+        ui.label(theme::klein(t("Entfernt App, Einstellungen, Anmeldung und PC-Brücke von diesem Rechner. Deine Daten auf dem Server bleiben.")));
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if super::zweistufig(ui, &mut z.zweistufig, "deinstallieren", "Deinstallieren", "Wirklich deinstallieren") {
+                let (api, toasts, ctx) = (k.api.clone(), k.toasts.clone(), k.ctx.clone());
+                crate::app::hintergrund(&k.ctx, move || {
+                    let _ = api.post("/api/logout", &json!({})); // diese Sitzung auf dem Server beenden
+                    match crate::deinstallieren::starten() {
+                        Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                        Err(e) => toasts.fehler(t(&e)),
+                    }
+                });
+            }
+        });
+    });
+}
+
 pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     if let Some(f) = k.d.fehler.get("einstellungen") { theme::fehlerbox(ui, f); }
     let e = k.d.einstellungen.clone();
@@ -57,10 +76,10 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     theme::karte(ui, "Diese App", |_| {}, |ui| {
         ui.label(t(&format!("Version {}", crate::update::VERSION)));
         ui.label(theme::klein(t(&format!("Server: {}", k.api.basis))));
-        if cfg!(windows) { ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie."))); }
+        if cfg!(any(windows, target_os = "macos")) { ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie."))); }
         ui.add_space(4.0);
         let laeuft = z.update_laeuft.load(Ordering::Relaxed);
-        if cfg!(windows) && ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
+        if cfg!(any(windows, target_os = "macos")) && ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
             z.update_laeuft.store(true, Ordering::Relaxed);
             let (basis, toasts, l) = (k.api.basis.to_string(), k.toasts.clone(), z.update_laeuft.clone());
             crate::app::hintergrund(&k.ctx, move || {

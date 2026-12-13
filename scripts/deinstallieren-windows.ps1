@@ -1,11 +1,12 @@
 # Removes Chico Signalbox from Windows. Entfernt Chico Signalbox von Windows.
 #   powershell -ExecutionPolicy Bypass -File deinstallieren-windows.ps1
 # Installed with the setup file: starts its uninstaller. Otherwise: removes app, settings, login and PC bridge.
+param([switch]$Ja) # -Ja: called by the app, which asked already (server data is kept)
 $basis = Join-Path $env:LOCALAPPDATA 'ChicoSignalbox'
 $roaming = Join-Path $env:APPDATA 'ChicoSignalbox'
 $programme = Join-Path $env:LOCALAPPDATA 'Programs'
 
-if ((Read-Host 'Remove Chico Signalbox? / Chico Signalbox entfernen? [y/j/N]') -notmatch '^[yj]') { 'Nothing removed. / Nichts entfernt.'; exit 0 }
+if ($Ja) { Start-Sleep -Seconds 3 } elseif ((Read-Host 'Remove Chico Signalbox? / Chico Signalbox entfernen? [y/j/N]') -notmatch '^[yj]') { 'Nothing removed. / Nichts entfernt.'; exit 0 }
 
 $setup = Get-ChildItem "$programme\*\chico-signalbox.exe" -ErrorAction SilentlyContinue |
     ForEach-Object { Join-Path $_.DirectoryName 'unins000.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -37,7 +38,7 @@ Weg (Join-Path $basis 'bruecke')
 Weg $roaming
 if (Test-Path (Join-Path $basis 'server')) {
     'This PC also runs a Signalbox server with your projects. / Auf diesem PC liegt auch ein Server mit deinen Projekten.'
-    if ((Read-Host 'Delete this data for good? / Diese Daten endgueltig loeschen? [y/j/N]') -match '^[yj]') { Weg $basis } else { "kept / behalten: $basis\server" }
+    if (-not $Ja -and (Read-Host 'Delete this data for good? / Diese Daten endgueltig loeschen? [y/j/N]') -match '^[yj]') { Weg $basis } else { "kept / behalten: $basis\server" }
 } else { Weg $basis }
 ''
 'Done. Also remove this PC in Signalbox: Settings, Access. / Fertig. Entferne den PC noch in Signalbox: Einstellungen, Zugang.'
