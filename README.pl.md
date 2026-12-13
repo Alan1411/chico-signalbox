@@ -1,12 +1,8 @@
 <div align="center">
 
-# Chico Signalbox
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: przegląd w aplikacji dla Windows i skrzynka na telefonie" width="100%" />
 
 [English](README.md) · [Deutsch](README.de.md) · **Polski**
-
-### Twoje projekty, zadania dla AI i zużycie tokenów w jednym miejscu
-
-Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Codex, Antigravity), i widzisz, ile zużyła. Działa na twoim komputerze lub serwerze. Bez konta w chmurze i bez śledzenia.
 
 ![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
 ![Platformy](https://img.shields.io/badge/dzia%C5%82a%20na-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
@@ -14,40 +10,62 @@ Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Cod
 ![Licencja MIT](https://img.shields.io/badge/licencja-MIT-green)
 [![Wesprzyj mnie na Ko-fi](https://img.shields.io/badge/Ko--fi-Wesprzyj%20mnie-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
-<img src="docs/screenshots/overview.png" alt="Przegląd w aplikacji Windows" width="820" />
-
-<sub>Zrzuty ekranu pokazują niemiecki interfejs. Aplikacja jest też po polsku.</sub>
-
 </div>
 
----
+Chico Signalbox to tablica do pracy z AI do programowania, którą hostujesz samodzielnie. Zapisujesz, co mają zrobić Claude Code, Codex lub Antigravity, pilnujesz swoich projektów i widzisz, ile tokenów zużyły. Działa na twoim komputerze albo serwerze, bez konta w chmurze i bez śledzenia.
 
-## ⚡ Szybki start
+## Instalacja
 
-**Aplikacja Windows (bez terminala):** pobierz `chico-signalbox-….exe` (x86_64) z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) i uruchom. Przy pierwszym starcie aplikacja pyta, jak chcesz używać Signalbox. Przy „lokalnie, na tym PC” sama instaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, w razie potrzeby pobiera Node.js) i otwiera pierwszą konfigurację w przeglądarce.
+| System | Pobierz | Potem |
+|---|---|---|
+| Windows | `chico-signalbox-….exe` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) | Uruchom. Aplikacja zapyta, jak chcesz używać Signalbox. |
+| Linux | `chico-signalbox-linux-x86_64.deb` (lub `.tar.gz`) z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) | Wpisz adres swojego serwera Signalbox. |
+| macOS | `chico-signalbox-macos.dmg` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) | Wpisz adres serwera. Zezwól na aplikację w Ustawieniach systemowych → Prywatność i bezpieczeństwo. |
+| Serwer i aplikacja webowa, każdy system | `npx chico-signalbox` | Konfiguracja otworzy się w przeglądarce. |
 
-**Aplikacja na Linux i macOS (nowa, mało testowana):** `chico-signalbox-linux-x86_64.deb` lub `chico-signalbox-macos.dmg` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest). Łączy się z istniejącym serwerem Signalbox. Mostek PC do liczby tokenów wymaga Node.js 22.5 lub nowszego. Aplikacja macOS nie jest poświadczona przez Apple: zezwól na nią w Ustawieniach systemowych → Prywatność i ochrona.
+- W Windows wybierz „Lokalnie, na tym komputerze”, a aplikacja sama zainstaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, i pobierze Node.js, jeśli go brakuje). Terminal nie jest potrzebny.
+- Aplikacje dla Linuksa i macOS są nowe i mało przetestowane. Łączą się z istniejącym serwerem. Do liczby tokenów potrzebują Node.js 22.5 lub nowszego. Aplikacja dla macOS nie jest notaryzowana przez Apple.
+- Do `npx` potrzebujesz [Node.js](https://nodejs.org) 22.5 lub nowszego oraz Gita. Signalbox trafi do `~/chico-signalbox` i otworzy się `http://localhost:4321/einrichtung.html`, gdzie ustawisz nazwę, hasło i moduły.
 
-**Albo przez npx** (Windows, Linux, macOS; wymaga [Node.js](https://nodejs.org) 22.5 lub nowszego i Gita):
+## Co potrafi
 
-```
-npx chico-signalbox
-```
+Wszystkie dane na zrzutach są zmyślone. Zrzuty pokazują angielski interfejs.
 
-Pobiera to Signalbox przez Git do `~/chico-signalbox` i uruchamia konfigurację.
+### Skrzynka
 
-Konfiguracja sama uruchamia serwer i otwiera przeglądarkę (`http://localhost:4321/einrichtung.html`). Tam ustawiasz nazwę, hasło i moduły, gotowe.
+Zapisz zadanie, pomysł, błąd albo pytanie. Twoje AI je odbiera, oznacza jako przeczytane i notuje, co zrobiło.
 
-**Co dostajesz**
+<img src="docs/screenshots/inbox.png" alt="Skrzynka" width="820" />
 
-- 📋 Projekty z zadaniami, notatkami i historią oraz skrzynkę, którą obrabia twoja AI
-- 📊 Zużycie tokenów według dnia, modelu i projektu, z szacowanym kosztem
-- 🏠 Local first: wszystko leży u ciebie jako czytelny JSON
-- 🖥️ Aplikacja webowa i natywna aplikacja Windows po angielsku, niemiecku i polsku
+### Projekty
 
----
+Status, postęp i następny krok każdego projektu, jako karty, tabela lub kanban, z zadaniami, notatkami i historią.
 
-## ✨ Funkcje
+<img src="docs/screenshots/projects.png" alt="Projekty" width="820" />
+
+### Tokeny
+
+Zużycie według dnia, modelu i projektu, z udziałem cache i szacowanym kosztem.
+
+<img src="docs/screenshots/tokens.png" alt="Tokeny" width="820" />
+
+### Na telefonie
+
+Z własnym serwerem korzystasz z aplikacji webowej skądkolwiek, na przykład żeby dodać zadanie w drodze.
+
+<img src="docs/screenshots/phone.png" alt="Na telefonie" width="640" />
+
+### Aplikacje o pracę i terminy
+
+Dwa opcjonalne moduły: śledzenie podań o pracę oraz abonamentów i kończących się terminów.
+
+<p>
+<img src="docs/screenshots/applications.png" alt="Aplikacje o pracę i terminy" width="49%" />
+<img src="docs/screenshots/deadlines.png" alt="Aplikacje o pracę i terminy" width="49%" />
+</p>
+
+<details>
+<summary><b>Wszystkie moduły</b></summary>
 
 Zawsze włączone: przegląd, projekty, skrzynka, ustawienia. Resztę włączasz i wyłączasz w pierwszej konfiguracji lub w `config.json` pod `module`, potem restartujesz serwer.
 
@@ -67,30 +85,20 @@ Zawsze włączone: przegląd, projekty, skrzynka, ustawienia. Resztę włączasz
 
 Czaty, terminal i pulpit zdalny są zablokowane, dopóki nie włączysz ich w **Ustawienia → Bezpieczeństwo**.
 
----
+</details>
 
-## 🖼️ Podgląd
-
-**Tokeny**: sumy, udział cache, szacowany koszt i przebieg dzienny
-
-<img src="docs/screenshots/tokens.png" alt="Strona tokenów z sumami i wykresem dziennym" width="820" />
-
----
-
-## 🔌 Obsługiwane narzędzia AI
+## Obsługiwane narzędzia AI
 
 | Narzędzie | Czytane z | Co jest liczone |
 |---|---|---|
-| **Claude Code** | `~/.claude/projects` | wejście, wyjście, cache, model, projekt |
-| **Codex CLI** | `~/.codex/sessions` | to samo oraz limit użycia |
-| **Antigravity** (eksperymentalnie) | `~/.gemini/antigravity-cli` | wejście, wyjście, model. Format nieoficjalny, może się zepsuć po aktualizacji |
-| **rtk** | `rtk gain` | zaoszczędzone tokeny |
+| Claude Code | `~/.claude/projects` | wejście, wyjście, cache, model, projekt |
+| Codex CLI | `~/.codex/sessions` | to samo oraz limit użycia |
+| Antigravity (eksperymentalnie) | `~/.gemini/antigravity-cli` | wejście, wyjście, model. Format nieoficjalny, może się zepsuć po aktualizacji |
+| rtk | `rtk gain` | zaoszczędzone tokeny |
 
 Stare czaty też się liczą, dopóki ich pliki logów istnieją. Claude Code sam usuwa stare (domyślnie po około 30 dniach).
 
----
-
-## 🏗️ Jak to działa
+## Jak to działa
 
 ```mermaid
 flowchart LR
@@ -107,22 +115,18 @@ flowchart LR
 
 W instalacji lokalnej serwer czyta logi bezpośrednio.
 
----
-
-## 🛡️ Prywatność i bezpieczeństwo
+## Prywatność i bezpieczeństwo
 
 | | |
 |---|---|
-| **Dane zostają u ciebie** | Leżą na twoim komputerze lub serwerze. Nie stoi za tym żadna nasza usługa. |
-| **Bez promptów i kodu** | Do liczenia tokenów wysyłane są tylko liczby, czas, model i nazwa folderu projektu. |
-| **Schowek** | Przy włączonym module skopiowana treść trafia na twój serwer. Pomijane są teksty wyglądające na hasło lub klucz, menedżery haseł i to, co wyklucza Windows. |
-| **Logowanie** | Hasło, przy własnej domenie obowiązkowe 2FA. Serwer nasłuchuje tylko na `127.0.0.1`. |
-| **Zakładka haseł** | Szyfrowanie AES-256-GCM. Klucz leży na tym samym serwerze: chroni kopie, nie chroni przed pełnym dostępem do serwera. |
-| **Podpisane aktualizacje** | Aplikacja Windows instaluje tylko aktualizacje z ważnym podpisem Ed25519. |
+| Dane zostają u ciebie | Leżą na twoim komputerze lub serwerze. Nie stoi za tym żadna nasza usługa. |
+| Bez promptów i kodu | Do liczenia tokenów wysyłane są tylko liczby, czas, model i nazwa folderu projektu. |
+| Schowek | Przy włączonym module skopiowana treść trafia na twój serwer. Pomijane są teksty wyglądające na hasło lub klucz, menedżery haseł i to, co wyklucza Windows. |
+| Logowanie | Hasło, przy własnej domenie obowiązkowe 2FA. Serwer nasłuchuje tylko na `127.0.0.1`. |
+| Zakładka haseł | Szyfrowanie AES-256-GCM. Klucz leży na tym samym serwerze: chroni kopie, nie chroni przed pełnym dostępem do serwera. |
+| Podpisane aktualizacje | Aplikacja Windows instaluje tylko aktualizacje z ważnym podpisem Ed25519. |
 
----
-
-## 📦 Instalacja na własnym serwerze
+## Instalacja na własnym serwerze
 
 Najpierw skieruj rekord A domeny na serwer. Na Ubuntu:
 
@@ -163,15 +167,11 @@ Bez własnego serwera Linux aplikacja Windows pobiera aktualizacje z wydań na G
 
 Oba są w nowej instalacji wyłączone i działają tylko z własną domeną na serwerze Linux. Włączasz je na własne ryzyko w **Ustawienia → Bezpieczeństwo**. Aplikacja Windows ma w ustawieniach konfigurację pulpitu zdalnego dla „Mój PC” (Windows Pro) i pokazuje polecenie dla serwera; `sudo bash scripts/vps-rdp-einrichten.sh --desktop` instaluje pulpit na serwerze. Do powiadomień na telefon wpisz adres [ntfy](https://ntfy.sh) i zasubskrybuj ten sam kanał w aplikacji ntfy.
 
----
-
-## ⚙️ Konfiguracja
+## Konfiguracja
 
 Twoje ustawienia (nazwa, domena, ścieżki, programy, moduły) są w `config.json`, który nie trafia do Gita. Przykład: [config.example.json](config.example.json). Własne polecenia terminala wpisujesz w `terminalBefehle`; zastępują listę domyślną.
 
----
-
-## 🛠️ Rozwój
+## Rozwój
 
 ```
 npm start
@@ -184,9 +184,7 @@ Publikacja: `node scripts/app-veroeffentlichen.js github "Co nowego"`. Do własn
 
 Budowa, formaty danych i zasady dla agentów AI są w [CLAUDE.md](CLAUDE.md) (po niemiecku).
 
----
-
-## 🔧 Rozwiązywanie problemów
+## Rozwiązywanie problemów
 
 <details>
 <summary><b>Strona tokenów jest pusta</b></summary>
@@ -208,8 +206,6 @@ Plik instalacyjny nie ma podpisu kodu, dlatego SmartScreen ostrzega.
 Wpisz inny `KZ_PORT` w `.env`.
 
 </details>
-
----
 
 ## Licencja
 

@@ -1,12 +1,8 @@
 <div align="center">
 
-# Chico Signalbox
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: the overview in the Windows app and the inbox on a phone" width="100%" />
 
 **English** · [Deutsch](README.de.md) · [Polski](README.pl.md)
-
-### Your projects, your AI tasks and your token usage in one place
-
-A self-hosted board where you write down what your AI (Claude Code, Codex, Antigravity) should do, and see what it used. Runs on your own computer or server. No cloud account, no tracking.
 
 ![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
 ![Platforms](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
@@ -14,40 +10,62 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
-<img src="docs/screenshots/overview.png" alt="Overview page of the Windows app" width="820" />
-
-<sub>The screenshots show the German interface. English is the default.</sub>
-
 </div>
 
----
+Chico Signalbox is a self-hosted board for working with coding AIs. You write down what Claude Code, Codex or Antigravity should do, keep track of your projects and see how many tokens they used. It runs on your own computer or server, with no cloud account and no tracking.
 
-## ⚡ Quick start
+## Install
 
-**Windows app (no terminal):** download `chico-signalbox-….exe` (x86_64) from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) and run it. On first start it asks how you want to use Signalbox. For "Local, on this PC" it installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing) and opens the first-time setup in your browser.
+| System | Get this | Then |
+|---|---|---|
+| Windows | `chico-signalbox-….exe` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Run it. It asks how you want to use Signalbox. |
+| Linux | `chico-signalbox-linux-x86_64.deb` (or `.tar.gz`) from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter the address of your Signalbox server. |
+| macOS | `chico-signalbox-macos.dmg` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter your server address. Allow the app under System Settings → Privacy & Security. |
+| Server and web app, any system | `npx chico-signalbox` | The setup opens in your browser. |
 
-**Linux and macOS app (new, little tested):** `chico-signalbox-linux-x86_64.deb` or `chico-signalbox-macos.dmg` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest). It connects to an existing Signalbox server. The PC bridge for token numbers needs Node.js 22.5 or newer. The macOS app is not notarised, so allow it under System Settings → Privacy & Security.
+- On Windows, choose "Local, on this PC" and the app installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, and downloads Node.js if it is missing). No terminal needed.
+- The Linux and macOS apps are new and little tested. They connect to an existing server. For token numbers they need Node.js 22.5 or newer. The macOS app is not notarised.
+- For `npx` you need [Node.js](https://nodejs.org) 22.5 or newer and Git. It puts Signalbox into `~/chico-signalbox` and opens `http://localhost:4321/einrichtung.html`, where you set your name, password and modules. To run it on your own domain, see [Install on your own server](#install-on-your-own-server).
 
-**Or with npx** (Windows, Linux, macOS; needs [Node.js](https://nodejs.org) 22.5 or newer and Git):
+## What it does
 
-```
-npx chico-signalbox
-```
+All data in the screenshots is made up.
 
-This downloads Signalbox with Git into `~/chico-signalbox` and starts the setup.
+### Inbox
 
-The setup starts the server and opens your browser (`http://localhost:4321/einrichtung.html`). There you set your name, password and modules, done.
+Write down a task, idea, bug or question. Your AI picks it up, marks it as read and notes what it did.
 
-**What you get**
+<img src="docs/screenshots/inbox.png" alt="Inbox" width="820" />
 
-- 📋 Projects with tasks, notes and history, plus an inbox your AI works through
-- 📊 Token usage per day, model and project, with estimated cost
-- 🏠 Local first: everything is readable JSON on your machine
-- 🖥️ Web app and a native Windows app, in English, German and Polish
+### Projects
 
----
+Status, progress and the next step for every project, as cards, table or kanban, with tasks, notes and history.
 
-## ✨ Features
+<img src="docs/screenshots/projects.png" alt="Projects" width="820" />
+
+### Tokens
+
+Usage per day, model and project, with cache share and estimated cost.
+
+<img src="docs/screenshots/tokens.png" alt="Tokens" width="820" />
+
+### On your phone
+
+With your own server you can use the web app from anywhere, for example to add a task on the way home.
+
+<img src="docs/screenshots/phone.png" alt="On your phone" width="640" />
+
+### Applications and deadlines
+
+Two optional modules: keep track of job applications, and of subscriptions and dates that run out.
+
+<p>
+<img src="docs/screenshots/applications.png" alt="Applications and deadlines" width="49%" />
+<img src="docs/screenshots/deadlines.png" alt="Applications and deadlines" width="49%" />
+</p>
+
+<details>
+<summary><b>All modules</b></summary>
 
 Always on: overview, projects, inbox, settings. Turn everything else on or off in the first-time setup or in `config.json` under `module`, then restart the server.
 
@@ -67,30 +85,20 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 
 Chats, terminal and remote desktop stay locked until you turn them on under **Settings → Security**.
 
----
+</details>
 
-## 🖼️ Preview
-
-**Tokens**: totals, cache share, estimated cost and the history per day
-
-<img src="docs/screenshots/tokens.png" alt="Token page with totals and a chart per day" width="820" />
-
----
-
-## 🔌 Supported AI tools
+## Supported AI tools
 
 | Tool | Read from | What is counted |
 |---|---|---|
-| **Claude Code** | `~/.claude/projects` | input, output, cache, model, project |
-| **Codex CLI** | `~/.codex/sessions` | the same, plus the usage limit |
-| **Antigravity** (experimental) | `~/.gemini/antigravity-cli` | input, output, model. Unofficial format, may break with updates |
-| **rtk** | `rtk gain` | tokens saved |
+| Claude Code | `~/.claude/projects` | input, output, cache, model, project |
+| Codex CLI | `~/.codex/sessions` | the same, plus the usage limit |
+| Antigravity (experimental) | `~/.gemini/antigravity-cli` | input, output, model. Unofficial format, may break with updates |
+| rtk | `rtk gain` | tokens saved |
 
 Old chats count too, as long as their log files still exist. Claude Code deletes old ones by itself (by default after about 30 days).
 
----
-
-## 🏗️ How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -107,22 +115,18 @@ flowchart LR
 
 In a local installation the server reads the logs directly.
 
----
-
-## 🛡️ Privacy and security
+## Privacy and security
 
 | | |
 |---|---|
-| **Your data stays with you** | It lives on your computer or your own server. There is no service of ours behind it. |
-| **No prompts, no code** | For token counting only numbers, time, model and project folder name are sent. |
-| **Clipboard** | With the clipboard module on, copied content is sent to your server. Text that looks like a password or key, password managers and entries Windows excludes are skipped. |
-| **Login** | Password, mandatory 2FA with your own domain. The server only listens on `127.0.0.1`. |
-| **Passwords tab** | Encrypted with AES-256-GCM. The key is on the same server, so it protects copies and backups, not against full server access. |
-| **Signed updates** | The Windows app only installs updates with a valid Ed25519 signature. |
+| Your data stays with you | It lives on your computer or your own server. There is no service of ours behind it. |
+| No prompts, no code | For token counting only numbers, time, model and project folder name are sent. |
+| Clipboard | With the clipboard module on, copied content is sent to your server. Text that looks like a password or key, password managers and entries Windows excludes are skipped. |
+| Login | Password, mandatory 2FA with your own domain. The server only listens on `127.0.0.1`. |
+| Passwords tab | Encrypted with AES-256-GCM. The key is on the same server, so it protects copies and backups, not against full server access. |
+| Signed updates | The Windows app only installs updates with a valid Ed25519 signature. |
 
----
-
-## 📦 Install on your own server
+## Install on your own server
 
 First point an A record of your domain at the server. On Ubuntu:
 
@@ -163,15 +167,11 @@ Without your own Linux server the Windows app gets updates from the GitHub relea
 
 Both are off in a new installation and only work with your own domain on a Linux server. Turn them on at your own risk, under **Settings → Security**. In the Windows app, **Settings → Set up remote desktop** sets up "My PC" (Windows Pro) and shows the command for the server; `sudo bash scripts/vps-rdp-einrichten.sh --desktop` installs a server desktop. For phone notifications enter an [ntfy](https://ntfy.sh) address and subscribe to the same channel in the ntfy app.
 
----
-
-## ⚙️ Configuration
+## Configuration
 
 Your personal values (name, domain, paths, programs, modules) live in `config.json`, which is not in Git. See [config.example.json](config.example.json). Your own terminal commands go into `terminalBefehle` and replace the default list.
 
----
-
-## 🛠️ Development
+## Development
 
 ```
 npm start
@@ -184,9 +184,7 @@ Publishing: `node scripts/app-veroeffentlichen.js github "What's new"`. For your
 
 Structure, data formats and rules for AI agents are in [CLAUDE.md](CLAUDE.md) (German).
 
----
-
-## 🔧 Troubleshooting
+## Troubleshooting
 
 <details>
 <summary><b>The token page stays empty</b></summary>
@@ -208,8 +206,6 @@ The setup file is not code-signed, so SmartScreen shows a warning.
 Set another `KZ_PORT` in `.env`.
 
 </details>
-
----
 
 ## License
 
