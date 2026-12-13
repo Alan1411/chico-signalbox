@@ -26,6 +26,11 @@ jobs:
           printf 'Package: chico-signalbox\nVersion: %s\nArchitecture: amd64\nMaintainer: Chico\nDepends: libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcursor1, libxrandr2, libxi6, libvulkan1 | libgl1, xdg-utils\nDescription: Chico Signalbox desktop client\n' "$v" > $p/DEBIAN/control
           dpkg-deb --build --root-owner-group $p out/chico-signalbox-linux-x86_64.deb
           tar -czf out/chico-signalbox-linux-x86_64.tar.gz -C windows-app/target/release chico-signalbox
+      - name: App startet wirklich
+        run: |
+          sudo apt-get install -y xvfb libgl1-mesa-dri libxkbcommon-x11-0
+          rc=0; xvfb-run -a timeout 15 windows-app/target/release/chico-signalbox || rc=$?
+          test $rc = 124
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: out }
   macos:
@@ -59,5 +64,11 @@ jobs:
           codesign --force --deep -s - "dmg/Chico Signalbox.app"
           ln -s /Applications dmg/Applications
           hdiutil create -volname "Chico Signalbox" -srcfolder dmg -ov -format UDZO out/chico-signalbox-macos.dmg
+      - name: App startet wirklich
+        run: |
+          "dmg/Chico Signalbox.app/Contents/MacOS/chico-signalbox" > start.log 2>&1 & p=$!
+          sleep 15
+          kill -0 $p || { cat start.log; exit 1; }
+          kill $p
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: out }

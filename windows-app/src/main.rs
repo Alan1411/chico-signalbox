@@ -735,7 +735,8 @@ fn fenster_icon() -> egui::IconData {
 fn glas_faehig() -> eframe::WgpuConfiguration {
     use eframe::{egui_wgpu::WgpuSetup, wgpu};
     let mut c = eframe::WgpuConfiguration::default();
-    if let WgpuSetup::CreateNew(neu) = &mut c.wgpu_setup {
+    // nur Windows: anderswo sperrte diese Auswahl Metal (macOS) aus, die App startete nicht
+    if let (true, WgpuSetup::CreateNew(neu)) = (cfg!(windows), &mut c.wgpu_setup) {
         neu.instance_descriptor.backends = wgpu::Backends::from_env().unwrap_or(wgpu::Backends::DX12 | wgpu::Backends::GL);
         neu.instance_descriptor.backend_options.dx12.presentation_system = wgpu::Dx12SwapchainKind::DxgiFromVisual;
     }
