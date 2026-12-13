@@ -76,6 +76,39 @@ fn glas(mut pal: Palette, durchsicht: u8) -> Palette {
     pal
 }
 
+/// Eigene Schrift- und Grundfarbe aus den Einstellungen (leer = Farbschema)
+static EIGENE: RwLock<(Option<[u8; 3]>, Option<[u8; 3]>)> = RwLock::new((None, None));
+
+pub fn hex_farbe(s: &str) -> Option<[u8; 3]> {
+    let z = s.strip_prefix('#')?;
+    if z.len() != 6 || !z.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+    let n = u32::from_str_radix(z, 16).ok()?;
+    Some([(n >> 16) as u8, (n >> 8) as u8, n as u8])
+}
+
+pub fn eigene_farben_merken(schrift: &str, grund: &str) {
+    *EIGENE.write().unwrap_or_else(|e| e.into_inner()) = (hex_farbe(schrift), hex_farbe(grund));
+}
+
+/// Nebentöne aus der gewählten Farbe ableiten: Flächen etwas heller oder dunkler, Nebenschrift Richtung Grund.
+fn eigene(mut pal: Palette, schrift: Option<[u8; 3]>, grund: Option<[u8; 3]>) -> Palette {
+    if let Some([r, g, b]) = grund {
+        let c = Color32::from_rgb(r, g, b);
+        let gegen = if u32::from(r) * 3 + u32::from(g) * 6 + u32::from(b) > 1280 { Color32::BLACK } else { Color32::WHITE };
+        pal.bg = c;
+        pal.bg2 = c.lerp_to_gamma(gegen, 0.03);
+        pal.card = c.lerp_to_gamma(gegen, 0.06);
+        pal.card2 = c.lerp_to_gamma(gegen, 0.10);
+    }
+    if let Some([r, g, b]) = schrift {
+        let c = Color32::from_rgb(r, g, b);
+        pal.text = c;
+        pal.text2 = c.lerp_to_gamma(pal.bg, 0.2);
+        pal.text3 = c.lerp_to_gamma(pal.bg, 0.4);
+    }
+    pal
+}
+
 pub fn ist_hell(theme: &str) -> bool {
     matches!(theme, "hell" | "weiss")
 }
@@ -284,7 +317,8 @@ fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
 /// Einmal beim Start und wieder, wenn Farbschema oder Signalfarbe wechseln.
 pub fn einrichten(ctx: &egui::Context, theme: &str, akzent: &str) {
     let hell = ist_hell(theme);
-    let fest = palette_fuer(theme, akzent);
+    let (schrift, grund) = *EIGENE.read().unwrap_or_else(|e| e.into_inner());
+    let fest = eigene(palette_fuer(theme, akzent), schrift, grund);
     let pal = glas(fest, DURCHSICHT.load(Ordering::Relaxed));
     IST_HELL.store(hell, Ordering::Relaxed);
     *AKTUELL.write().unwrap_or_else(|e| e.into_inner()) = pal;
@@ -547,4 +581,17 @@ pub fn fuss_zelle(ui: &mut Ui, led: Option<Color32>, text: &str, klickbar: bool)
     }
     pt.galley(egui::pos2(x, rect.center().y - g.size().y / 2.0), g, farbe);
     antwort
+}
+
+#[cfg(test)]
+mod farben_tests {
+    use super::*;
+    #[test]
+    fn eigene_farben_nur_wenn_gueltig() {
+        assert_eq!(hex_farbe("#ff8000"), Some([255, 128, 0]));
+        assert_eq!(hex_farbe("ff8000"), None);
+        assert_eq!(hex_farbe("#ff80zz"), None);
+        let pal = eigene(palette_fuer("dunkel", "orange"), Some([0, 255, 0]), None);
+        assert_eq!((pal.text, pal.bg), (Color32::from_rgb(0, 255, 0), DUNKEL.bg));
+    }
 }

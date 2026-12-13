@@ -11,6 +11,8 @@ mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
 mod deinstallieren;
+#[cfg(target_os = "macos")]
+mod menueleiste;
 #[cfg_attr(not(windows), path = "fenster_andere.rs")]
 mod fenster;
 mod format;
@@ -116,6 +118,8 @@ struct App {
     gestartet: bool,
     /// Die Windows-Titelleiste ist ausgeblendet (`fenster.rs`), dann zeichnet die App Fensterknöpfe und Rand selbst
     fenster_bereit: bool,
+    #[cfg(target_os = "macos")]
+    menue: Option<menueleiste::Menueleiste>,
     eigene_titelleiste: bool,
     design: speicher::Design,
     durchsicht_angewandt: u8,
@@ -150,6 +154,7 @@ impl App {
         let design = speicher::design_lesen();
         sprache::setzen(&design.sprache);
         theme::schriften_einrichten(&cc.egui_ctx, &design.schrift);
+        theme::eigene_farben_merken(&design.schriftfarbe, &design.grundfarbe);
         theme::einrichten(&cc.egui_ctx, &design.theme, &design.akzent);
         update::aufraeumen();
         bruecke::paket_aktualisieren();
@@ -194,6 +199,8 @@ impl App {
             angemeldet: token.is_some(),
             gestartet: false,
             fenster_bereit: false,
+            #[cfg(target_os = "macos")]
+            menue: menueleiste::bauen(&cc.egui_ctx),
             eigene_titelleiste: false,
             design,
             durchsicht_angewandt: 0,
@@ -457,15 +464,19 @@ impl eframe::App for App {
             };
             if let Some(neu) = server_design {
                 if neu != self.design {
-                    let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent;
+                    let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent
+                        || neu.schriftfarbe != self.design.schriftfarbe || neu.grundfarbe != self.design.grundfarbe;
                     let sprache_neu = neu.sprache != self.design.sprache;
                     let durchsicht_neu = neu.durchsicht != self.design.durchsicht;
                     let schrift_neu = neu.schrift != self.design.schrift;
                     self.design = neu;
                     speicher::design_speichern(&self.design);
+                    theme::eigene_farben_merken(&self.design.schriftfarbe, &self.design.grundfarbe);
                     if farbe_neu { theme::einrichten(&ctx, &self.design.theme, &self.design.akzent); }
                     if schrift_neu { theme::schriften_einrichten(&ctx, &self.design.schrift); }
                     if sprache_neu { sprache::setzen(&self.design.sprache); }
+                    #[cfg(target_os = "macos")]
+                    if sprache_neu { self.menue = None; self.menue = menueleiste::bauen(&ctx); }
                     if durchsicht_neu { theme::durchsicht_vorschau_setzen(None); }
                 }
             }
@@ -476,6 +487,8 @@ impl eframe::App for App {
             theme::durchsicht_merken(wunsch_durchsicht);
             theme::einrichten(&ctx, &self.design.theme, &self.design.akzent);
         }
+        #[cfg(target_os = "macos")]
+        if let Some(z) = self.menue.as_ref().and_then(|l| l.abholen(&ctx)) { self.ziel = Some(z); }
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
             self.anmelden_ui(ui, &ctx);
