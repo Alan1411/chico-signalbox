@@ -22,10 +22,12 @@ Eine eigene Tafel, auf die du schreibst, was deine KI (Claude Code, Codex, Antig
 
 ## ⚡ Schnellstart
 
-Du brauchst [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Es gibt keine npm-Pakete.
+**Windows-App (ohne Terminal):** `chico-signalbox-….exe` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) laden und starten. Beim ersten Start fragt die App, wie du Signalbox nutzen willst. Bei „Lokal, auf diesem PC“ installiert sie den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, lädt Node.js nach, falls es fehlt) und öffnet die Ersteinrichtung im Browser.
+
+**Oder mit npx** (Windows, Linux, macOS; braucht [Node.js](https://nodejs.org) 22.5 oder neuer und Git):
 
 ```
-npx chico-signalbox --modus lokal
+npx chico-signalbox
 ```
 
 Das lädt Signalbox mit Git nach `~/chico-signalbox` und startet das Setup.
@@ -38,8 +40,6 @@ Das Setup startet den Server und öffnet den Browser (`http://localhost:4321/ein
 - 📊 Token-Verbrauch pro Tag, Modell und Projekt mit geschätzten Kosten
 - 🏠 Local First: alles liegt als lesbares JSON bei dir
 - 🖥️ Web-App und native Windows-App, auf Englisch, Deutsch und Polnisch
-
-> **Windows, ganz ohne Terminal?** Starte die Setup-Datei. Beim ersten Start fragt die App, wie du Signalbox nutzen willst. Bei „Lokal, auf diesem PC“ installiert sie den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, lädt Node.js nach, falls es fehlt) und öffnet die Ersteinrichtung im Browser.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "chico-signalbox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Self-hosted board for projects, AI tasks and token usage (Claude Code, Codex, Antigravity). Installer.",
   "type": "module",
   "bin": {

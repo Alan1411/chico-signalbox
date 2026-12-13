@@ -24,10 +24,12 @@ Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Cod
 
 ## ⚡ Szybki start
 
-Potrzebujesz [Node.js](https://nodejs.org) 22.5 lub nowszego oraz Gita. Nie ma żadnych pakietów npm.
+**Aplikacja Windows (bez terminala):** pobierz `chico-signalbox-….exe` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) i uruchom. Przy pierwszym starcie aplikacja pyta, jak chcesz używać Signalbox. Przy „lokalnie, na tym PC” sama instaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, w razie potrzeby pobiera Node.js) i otwiera pierwszą konfigurację w przeglądarce.
+
+**Albo przez npx** (Windows, Linux, macOS; wymaga [Node.js](https://nodejs.org) 22.5 lub nowszego i Gita):
 
 ```
-npx chico-signalbox --modus lokal
+npx chico-signalbox
 ```
 
 Pobiera to Signalbox przez Git do `~/chico-signalbox` i uruchamia konfigurację.
@@ -40,8 +42,6 @@ Konfiguracja sama uruchamia serwer i otwiera przeglądarkę (`http://localhost:4
 - 📊 Zużycie tokenów według dnia, modelu i projektu, z szacowanym kosztem
 - 🏠 Local first: wszystko leży u ciebie jako czytelny JSON
 - 🖥️ Aplikacja webowa i natywna aplikacja Windows po angielsku, niemiecku i polsku
-
-> **Windows bez terminala?** Uruchom plik instalacyjny. Przy pierwszym starcie aplikacja pyta, jak chcesz używać Signalbox. Przy „lokalnie, na tym PC” sama instaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, w razie potrzeby pobiera Node.js) i otwiera pierwszą konfigurację w przeglądarce.
 
 ---
 

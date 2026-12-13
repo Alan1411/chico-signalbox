@@ -24,10 +24,12 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 
 ## ⚡ Quick start
 
-You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm packages.
+**Windows app (no terminal):** download `chico-signalbox-….exe` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) and run it. On first start it asks how you want to use Signalbox. For "Local, on this PC" it installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing) and opens the first-time setup in your browser.
+
+**Or with npx** (Windows, Linux, macOS; needs [Node.js](https://nodejs.org) 22.5 or newer and Git):
 
 ```
-npx chico-signalbox --modus lokal
+npx chico-signalbox
 ```
 
 This downloads Signalbox with Git into `~/chico-signalbox` and starts the setup.
@@ -40,8 +42,6 @@ The setup starts the server and opens your browser (`http://localhost:4321/einri
 - 📊 Token usage per day, model and project, with estimated cost
 - 🏠 Local first: everything is readable JSON on your machine
 - 🖥️ Web app and a native Windows app, in English, German and Polish
-
-> **Windows, without a terminal?** Run the setup file. On first start the app asks how you want to use Signalbox. For "Local, on this PC" it installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing) and opens the first-time setup in your browser.
 
 ---
 

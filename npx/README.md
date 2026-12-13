@@ -11,8 +11,12 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 
 ## Install
 
+**Windows app (no terminal):** get it from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest).
+
+**Or with npx:**
+
 ```
-npx chico-signalbox --modus lokal
+npx chico-signalbox
 ```
 
 On your own Linux server with a domain:
