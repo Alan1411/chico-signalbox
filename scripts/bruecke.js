@@ -6,6 +6,7 @@
 // Einstellungen in .env im Repo: KZ_SERVER=https://kz.example.com und KZ_SCHLUESSEL=<API-Schlüssel>
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,7 @@ const { modulAn } = await import('../server/konfig.js');
 const SERVER = (process.env.KZ_SERVER || '').replace(/\/+$/, '');
 const SCHLUESSEL = process.env.KZ_SCHLUESSEL || '';
 const PORT = Number(process.env.KZ_PORT || 4321);
+const GERAET = os.hostname(); // hält die Zahlen mehrerer Rechner auseinander
 if (!SERVER || !SCHLUESSEL) { console.error('KZ_SERVER und KZ_SCHLUESSEL fehlen in .env'); process.exit(1); }
 
 const kopf = { authorization: `Bearer ${SCHLUESSEL}` };
@@ -65,11 +67,11 @@ async function verbinden() {
     const fuettern = () => { clearTimeout(wachhund); wachhund = setTimeout(() => ab.abort(), 70000); }; // Server pingt alle 25 s
     try {
       fuettern();
-      const r = await fetch(SERVER + '/api/bruecke/verbinden', { headers: kopf, signal: ab.signal });
+      const r = await fetch(`${SERVER}/api/bruecke/verbinden?geraet=${encodeURIComponent(GERAET)}&system=${process.platform}`, { headers: kopf, signal: ab.signal });
       if (!r.ok) throw new Error(r.status === 401 ? 'API-Schlüssel ungültig (401)' : `HTTP ${r.status}`);
       Object.assign(status, { verbunden: true, seit: new Date().toISOString(), fehler: null });
       log(`Verbunden mit ${SERVER}`);
-      herz = setInterval(() => api('/api/bruecke/lebt', {}).catch(() => {}), 5000); // Herzschlag, siehe server/pc.js
+      herz = setInterval(() => api('/api/bruecke/lebt', { geraet: GERAET }).catch(() => {}), 5000); // Herzschlag, siehe server/pc.js
       warte = 1000;
       let puffer = '';
       for await (const teil of r.body.pipeThrough(new TextDecoderStream())) {
@@ -102,7 +104,7 @@ async function tokensHochladen() {
   const paket = await pcPaket(ein.daten.pfade, pr.daten.projekte);
   const signatur = crypto.createHash('sha256').update(JSON.stringify([paket.zeilen, paket.rtk])).digest('hex');
   if (signatur === letzteSignatur && Date.now() - letzterUpload < 10 * 60 * 1000) return;
-  const r = await api('/api/bruecke/tokens', paket);
+  const r = await api('/api/bruecke/tokens', { ...paket, geraet: GERAET });
   letzteSignatur = signatur;
   letzterUpload = Date.now();
   status.tokens = new Date().toISOString();
@@ -204,7 +206,7 @@ async function laeufeSchleife() {
       const ein = await api('/api/daten/einstellungen');
       const paket = await sammeln(ein.daten.laeufe, vorher);
       vorher = paket.laeufe;
-      await api('/api/bruecke/laeufe', paket);
+      await api('/api/bruecke/laeufe', { ...paket, geraet: GERAET });
       status.laeufe = paket.stand;
     } catch { log('Lauf-Monitor: Scan oder Upload fehlgeschlagen'); }
     await schlaf(15000);

@@ -1,17 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { route } from './router.js';
+import { route, rechnerId } from './router.js';
 import { ROOT, lesen } from './store.js';
 import { OEFFENTLICH } from './login.js';
 import { melden } from './meldungen.js';
 import { sammeln, schwaerzen } from './laeufe-scan.js';
 
 const CACHE = process.env.KZ_LAEUFE_CACHE || path.join(ROOT, 'cache', 'laeufe.json');
-let pc = null, eigen = { stand: null, laeufe: [], hinweise: [] }, scan;
+// je Rechner ein Stand; was einen Tag alt ist, fällt raus (Läufe sind nur eine Live-Anzeige)
+let rechner = {}, eigen = { stand: null, laeufe: [], hinweise: [] }, scan;
 try {
   const d = JSON.parse(fs.readFileSync(CACHE, 'utf8'));
-  pc = { ...paketPruefen(d), empfangen: Number.isFinite(Date.parse(d.empfangen)) ? d.empfangen : d.stand };
+  for (const [id, x] of Object.entries(d.rechner || { '~alt': d })) {
+    try { rechner[id] = { ...paketPruefen(x), geraet: x.geraet || '', empfangen: Number.isFinite(Date.parse(x.empfangen)) ? x.empfangen : x.stand }; } catch {}
+  }
 } catch {}
 
 export function paketPruefen(d) {
@@ -59,8 +62,11 @@ export function monitorStatus() {
   const quelle = (p, name) => ({ quelle: name, stand: p?.stand || null, empfangen: p?.empfangen || null,
     veraltet: !p?.stand || Date.now() - Date.parse(p.stand) > 60000 || Date.now() - Date.parse(p.empfangen || p.stand) > 60000,
     hinweise: p?.hinweise || ['Noch keine Daten; PC-Brücke neu starten.'] });
-  const quellen = OEFFENTLICH ? [quelle(pc, 'PC'), quelle(eigen, 'VPS')] : [quelle(eigen, 'PC')];
-  return { quellen, laeufe: [...(OEFFENTLICH ? (pc?.laeufe || []).map(l => ({ ...l, quelle: 'PC' })) : []),
+  const aktuell = Object.values(rechner).filter((p) => Date.now() - Date.parse(p.empfangen) < 24 * 3600 * 1000);
+  // ein Rechner heißt wie bisher „PC“, ab zweien stehen die Rechnernamen da
+  const pcs = aktuell.length > 1 ? aktuell.map((p, i) => ({ p, name: p.geraet || `PC ${i + 1}` })) : [{ p: aktuell[0], name: 'PC' }];
+  const quellen = OEFFENTLICH ? [...pcs.map((x) => quelle(x.p, x.name)), quelle(eigen, 'VPS')] : [quelle(eigen, 'PC')];
+  return { quellen, laeufe: [...(OEFFENTLICH ? pcs.flatMap((x) => (x.p?.laeufe || []).map(l => ({ ...l, quelle: x.name }))) : []),
     ...eigen.laeufe.map(l => ({ ...l, quelle: OEFFENTLICH ? 'VPS' : 'PC' }))].map(l => ({ ...l,
       veraltet: quellen.find(q => q.quelle === l.quelle).veraltet,
       laufzeit: Math.max(0, Math.floor((Date.parse(l.ende || quellen.find(q => q.quelle === l.quelle).stand) - Date.parse(l.start)) / 1000)) }))
@@ -80,12 +86,16 @@ route('GET', '/api/laeufe', async ({ json }) => {
 route('POST', '/api/bruecke/laeufe', async ({ req, body, json }) => {
   if (OEFFENTLICH && req.sitzung?.art !== 'schluessel') return json(403, { fehler: 'Nur mit API-Schlüssel' });
   let paket;
-  try { paket = paketPruefen(await body(512 * 1024)); } catch { return json(400, { fehler: 'Ungültiges Lauf-Paket' }); }
-  pc = { ...paket, empfangen: new Date().toISOString() };
+  let geraet;
+  try { const roh = await body(512 * 1024); geraet = String(roh.geraet || '').slice(0, 80); paket = paketPruefen(roh); } catch { return json(400, { fehler: 'Ungültiges Lauf-Paket' }); }
+  if (geraet) delete rechner[req.sitzung?.id];
+  delete rechner['~alt'];
+  const neu = { ...paket, geraet, empfangen: new Date().toISOString() };
+  rechner[rechnerId(req, geraet)] = neu;
   fs.mkdirSync(path.dirname(CACHE), { recursive: true });
-  fs.writeFileSync(CACHE + '.tmp', JSON.stringify(pc), { mode: 0o600 });
+  fs.writeFileSync(CACHE + '.tmp', JSON.stringify({ rechner }), { mode: 0o600 });
   fs.renameSync(CACHE + '.tmp', CACHE);
-  fehlerMelden(pc, 'PC');
+  fehlerMelden(neu, geraet || 'PC');
   return json(200, { ok: true });
 });
 

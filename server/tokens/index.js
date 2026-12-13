@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { route, bus } from '../router.js';
+import { route, bus, rechnerId } from '../router.js';
 import { ROOT, lesen } from '../store.js';
 import { OEFFENTLICH } from '../login.js';
 import { limitsPruefen } from '../meldungen.js';
@@ -153,10 +153,30 @@ export async function pcPaket(pfade, projekte) {
 }
 
 const PC_DATEI = path.join(path.dirname(CACHE), 'tokens-pc.json');
-let pc = null;
-try { pc = JSON.parse(fs.readFileSync(PC_DATEI, 'utf8')); } catch {}
+// Ein Paket je Rechner; die Anzeige zählt alle zusammen. Alte Datei (ein Paket) wird als „~alt“ übernommen (so heißt kein Rechner)
+let rechner = {};
+try { const d = JSON.parse(fs.readFileSync(PC_DATEI, 'utf8')); rechner = d.rechner || { '~alt': d }; } catch {}
+
+export function zusammen(pakete) {
+  if (!pakete.length) return null;
+  const nach = [...pakete].sort((a, b) => String(a.empfangen).localeCompare(String(b.empfangen)));
+  const quellen = {}, sitzungen = {}, rtk = {};
+  for (const p of nach) {
+    for (const [n, q] of Object.entries(p.quellen || {})) if (!quellen[n]?.ok || q?.ok) quellen[n] = q;
+    for (const [t, n] of Object.entries(p.sitzungen || {})) sitzungen[t] = (sitzungen[t] || 0) + n;
+    for (const d of p.rtk || []) {
+      const r = (rtk[d.tag] ||= { tag: d.tag, gespart: 0, befehle: 0 });
+      r.gespart += d.gespart || 0; r.befehle += d.befehle || 0;
+    }
+  }
+  return {
+    stand: nach.map((p) => p.stand).filter(Boolean).sort().at(-1), empfangen: nach.at(-1).empfangen,
+    quellen, sitzungen, zeilen: nach.flatMap((p) => p.zeilen), rtk: Object.values(rtk).sort((a, b) => a.tag.localeCompare(b.tag)),
+  };
+}
 
 function antwort() {
+  const pc = zusammen(Object.values(rechner));
   const eigen = eigeneAntwort(lesen('projekte').daten.projekte);
   if (!OEFFENTLICH) return eigen;
   const ohnePc = { ok: false, fehler: 'Noch keine Daten vom PC (PC-Brücke starten)' };
@@ -176,9 +196,12 @@ route('POST', '/api/bruecke/tokens', async ({ req, body, json }) => {
   if (OEFFENTLICH && req.sitzung?.art !== 'schluessel') return json(403, { fehler: 'Nur mit API-Schlüssel' });
   const d = await body();
   if (!Array.isArray(d.zeilen) || typeof d.quellen !== 'object') return json(400, { fehler: 'Kein Token-Paket' });
-  pc = { stand: d.stand, quellen: d.quellen, zeilen: d.zeilen, sitzungen: d.sitzungen || {}, rtk: d.rtk || [], empfangen: new Date().toISOString() };
+  // derselbe Rechner schickte vorher ohne Namen (ältere Brücke): sonst würde er doppelt gezählt
+  if (d.geraet) delete rechner[req.sitzung?.id];
+  delete rechner['~alt'];
+  rechner[rechnerId(req, d.geraet)] = { stand: d.stand, quellen: d.quellen, zeilen: d.zeilen, sitzungen: d.sitzungen || {}, rtk: d.rtk || [], empfangen: new Date().toISOString() };
   fs.mkdirSync(path.dirname(PC_DATEI), { recursive: true });
-  fs.writeFileSync(PC_DATEI + '.tmp', JSON.stringify(pc));
+  fs.writeFileSync(PC_DATEI + '.tmp', JSON.stringify({ rechner }));
   fs.renameSync(PC_DATEI + '.tmp', PC_DATEI);
   bus.dispatchEvent(new Event('tokens'));
   limitsMelden();
