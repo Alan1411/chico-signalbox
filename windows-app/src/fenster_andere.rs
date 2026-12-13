@@ -42,7 +42,7 @@ impl raw_window_handle::HasWindowHandle for Unterlage {
 pub fn ampel_ausrichten(frame: &eframe::Frame) {
     use objc2_app_kit::{NSView, NSWindowButton};
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    const MITTE: f64 = 20.5;
+    const MITTE: f64 = 21.0; // gemessen: auf dieser Höhe stehen Logo und Titel
     let Ok(h) = frame.window_handle() else { return };
     let RawWindowHandle::AppKit(h) = h.as_raw() else { return };
     // SAFETY: ns_view ist die lebende NSView des Fensters, wir sind im Oberflächen-Thread

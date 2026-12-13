@@ -220,6 +220,21 @@ fn schriften(wahl: &str) -> FontDefinitions {
     }
     let mut auffang_prop = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let mut auffang_mono = f.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
+    // ★ → ✓ ● ▸ fehlen unseren Schriften und den meisten eingebauten (am Mac standen leere Kästchen da).
+    // Ganz hinten anhängen: die eingebaute Hack und die Symbolschrift des Systems, andere Zeichen bleiben wie sie sind.
+    auffang_prop.push("Hack".into());
+    let symbole = [
+        ("Symbole", "/System/Library/Fonts/Apple Symbols.ttf"),
+        ("Haken", "/System/Library/Fonts/Menlo.ttc"),
+        ("DejaVu", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        ("SegoeSymbole", r"C:\Windows\Fonts\seguisym.ttf"),
+    ];
+    for (name, pfad) in symbole {
+        let Ok(bytes) = std::fs::read(pfad) else { continue };
+        f.font_data.insert(name.into(), Arc::new(FontData::from_owned(bytes)));
+        auffang_prop.push(name.into());
+        auffang_mono.push(name.into());
+    }
     // Unsere eingebetteten TTFs enthalten nur Latin; für polnische Sonderzeichen (ą ć ę ł ń ś ź ż) zuerst Windows-Schriften nutzen
     let mut lade_win = |schluessel: &str, datei: &str| -> Option<String> {
         let bytes = std::fs::read(format!(r"C:\Windows\Fonts\{datei}")).ok()?;
@@ -593,5 +608,25 @@ mod farben_tests {
         assert_eq!(hex_farbe("#ff80zz"), None);
         let pal = eigene(palette_fuer("dunkel", "orange"), Some([0, 255, 0]), None);
         assert_eq!((pal.text, pal.bg), (Color32::from_rgb(0, 255, 0), DUNKEL.bg));
+    }
+}
+
+#[cfg(test)]
+mod schrift_tests {
+    use super::*;
+
+    /// Alle Sonderzeichen der Oberfläche müssen in jeder Schriftfamilie ankommen, sonst stehen dort leere Kästchen
+    #[test]
+    fn sonderzeichen_sind_in_jeder_schrift_da() {
+        let ctx = egui::Context::default();
+        for (wahl, _) in SCHRIFTEN {
+            schriften_einrichten(&ctx, wahl);
+            ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+            for familie in [FontFamily::Proportional, FontFamily::Monospace, fett(), anzeige(), punkt(), mono_fett()] {
+                let id = egui::FontId::new(13.0, familie.clone());
+                let fehlen: String = "★←↑→↓▸●✓•…–„“€".chars().filter(|c| !ctx.fonts_mut(|f| f.has_glyph(&id, *c))).collect();
+                assert!(fehlen.is_empty(), "{wahl}/{familie:?} fehlen: {fehlen}");
+            }
+        }
     }
 }

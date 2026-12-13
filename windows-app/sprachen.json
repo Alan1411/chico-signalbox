@@ -156,6 +156,8 @@
   "Tokens diese Woche": ["Tokens this week", "Tokeny w tym tygodniu"],
   "kein Vergleich zur Vorwoche": ["no comparison to last week", "brak porównania z zeszłym tygodniem"],
   "{}{} zur Vorwoche": ["{}{} vs. last week", "{}{} względem zeszłego tygodnia"],
+  "Durchsichtig": ["Transparent", "Przezroczyste"],
+  "Dunkles Design": ["Dark mode", "Ciemny motyw"],
   "Offene Aufgaben": ["Open tasks", "Otwarte zadania"],
   "in {} Projekten": ["in {} projects", "w {} projektach"],
   "Aktive Projekte": ["Active projects", "Aktywne projekty"],

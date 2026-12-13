@@ -485,8 +485,8 @@ impl App {
              aktiv().filter(|p| p.status == "läuft").count(),
              d.bruecke.as_ref().and_then(|b| b.get("verbunden")).and_then(serde_json::Value::as_bool) == Some(true))
         };
-        let texte: std::collections::HashMap<&str, String> = ["Offene Aufgaben", "Neu im Eingang", "Laufende Projekte", "PC-Brücke", "verbunden", "aus", "Durchsicht",
-            "Dunkel", "Schwarz", "Hell", "Weiß", "Signalfarbe", "Signalbox öffnen", "Neues Projekt", "Einstellungen", "Nach Update suchen", "Beenden"]
+        let texte: std::collections::HashMap<&str, String> = ["Offene Aufgaben", "Neu im Eingang", "Laufende Projekte", "PC-Brücke", "verbunden", "aus", "Durchsichtig",
+            "Dunkles Design", "Signalfarbe", "Signalbox öffnen", "Neues Projekt", "Einstellungen", "Nach Update suchen", "Beenden"]
             .into_iter().map(|s| (s, t(s))).collect();
         let stand = serde_json::json!({
             "angemeldet": angemeldet,
