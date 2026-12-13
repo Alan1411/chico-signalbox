@@ -60,7 +60,8 @@ fn agent() -> ureq::Agent {
 
 /// Gibt es eine neuere Version? (ohne Anmeldung, der Server verlangt dafür keine)
 pub fn pruefen(basis: &str) -> Result<Option<Manifest>, String> {
-    if SCHLUESSEL.trim().is_empty() || basis.is_empty() { return Ok(None); }
+    // latest.json beschreibt die Windows-exe: anderswo nie installieren
+    if !cfg!(windows) || SCHLUESSEL.trim().is_empty() || basis.is_empty() { return Ok(None); }
     let basis = basis.trim_end_matches('/');
     let server = nachsehen(&format!("{basis}/api/app/neueste")).map(|m| m.map(|mut m| { m.url = format!("{basis}/api/app/datei/{}", m.datei); m }));
     if QUELLE.is_empty() || matches!(server, Ok(Some(_))) { return server; }

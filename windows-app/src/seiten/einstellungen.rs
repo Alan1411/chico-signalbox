@@ -57,10 +57,10 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     theme::karte(ui, "Diese App", |_| {}, |ui| {
         ui.label(t(&format!("Version {}", crate::update::VERSION)));
         ui.label(theme::klein(t(&format!("Server: {}", k.api.basis))));
-        ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie.")));
+        if cfg!(windows) { ui.label(theme::klein(t("Die App prüft regelmäßig, ob es eine neuere Version gibt. Mit dem Knopf suchst du sofort und installierst sie."))); }
         ui.add_space(4.0);
         let laeuft = z.update_laeuft.load(Ordering::Relaxed);
-        if ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
+        if cfg!(windows) && ui.add_enabled(!laeuft, egui::Button::new(t(if laeuft { "Suche nach Updates …" } else { "Nach Update suchen und installieren" }))).clicked() {
             z.update_laeuft.store(true, Ordering::Relaxed);
             let (basis, toasts, l) = (k.api.basis.to_string(), k.toasts.clone(), z.update_laeuft.clone());
             crate::app::hintergrund(&k.ctx, move || {
@@ -83,7 +83,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     tresor::gate(ui, k, "Sicherheit", "Terminal, Remote-Desktop, Handy-Meldungen und die Windows-App ein- oder ausschalten.", |ui, k| sicherheit(ui, k, z));
     ui.add_space(10.0);
 
-    if !crate::bruecke::ist_lokal(&k.api.basis) {
+    if cfg!(windows) && !crate::bruecke::ist_lokal(&k.api.basis) {
         remotedesktop(ui, k, z);
         ui.add_space(10.0);
     }
@@ -96,7 +96,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 theme::abzeichen(ui, if verbunden { "verbunden" } else { "nicht verbunden" }, if verbunden { theme::p().ok } else { theme::p().text3 });
                 ui.label(theme::klein(if verbunden { t(&format!("{} seit {}", txt(b, "name"), datum_zeit(&txt(b, "seit")))) } else { t("Am PC start.bat starten (Desktop-Verknüpfung „Chico Signalbox“).") }));
                 ui.label(theme::klein(t("Die Brücke liefert die Token-Zahlen, die Zwischenablage und Git vom PC.")));
-                if theme::knopf(ui, "PC-Brücke einrichten").clicked() { crate::bruecke::NOCHMAL.store(true, std::sync::atomic::Ordering::Relaxed); }
+                if cfg!(windows) && theme::knopf(ui, "PC-Brücke einrichten").clicked() { crate::bruecke::NOCHMAL.store(true, std::sync::atomic::Ordering::Relaxed); }
             });
             theme::karte(&mut sp[1], "VPS-Claude", |_| {}, |ui| {
                 let modus = e.get("vpsClaude").and_then(Value::as_str).unwrap_or("pcAus").to_string();

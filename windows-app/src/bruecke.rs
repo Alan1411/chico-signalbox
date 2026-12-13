@@ -27,7 +27,7 @@ fn installiert() -> bool {
 
 /// Braucht dieser PC noch eine Brücke? (Server im Netz und noch keine eingerichtet)
 pub fn fehlt(adresse: &str) -> bool {
-    !ist_lokal(adresse) && !installiert()
+    cfg!(windows) && !ist_lokal(adresse) && !installiert()
 }
 
 /// Eingerichtete Brücke starten, falls sie nicht läuft (start.bat prüft das selbst). Ohne Fenster und ohne Browser.
