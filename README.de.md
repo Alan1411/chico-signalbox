@@ -14,6 +14,11 @@
 
 Chico Signalbox ist eine selbst gehostete Tafel für die Arbeit mit Coding-KIs. Du schreibst auf, was Claude Code, Codex oder Antigravity tun sollen, behältst deine Projekte im Blick und siehst, wie viele Tokens sie verbraucht haben. Sie läuft auf deinem eigenen Rechner oder Server, ohne Cloud-Konto und ohne Tracking.
 
+<p align="center">
+<a href="docs/video/chico-signalbox.mp4"><img src="docs/video/chico-signalbox.gif" alt="Übersicht, Projekte, Tokens, Terminal und Mac-Menü im Kurzvideo" width="100%" /></a>
+<br /><a href="docs/video/chico-signalbox.mp4">▶ Ganzes Video ansehen (41 s, mit Ton)</a>
+</p>
+
 ## Auf dem Mac
 
 Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe. Diese zwei Bilder zeigen die deutsche Oberfläche.
