@@ -23,13 +23,13 @@ jobs:
           install -m755 windows-app/target/release/chico-signalbox $p/usr/bin/
           cp windows-app/assets/icon.png $p/usr/share/icons/hicolor/256x256/apps/chico-signalbox.png
           printf '[Desktop Entry]\nType=Application\nName=Chico Signalbox\nExec=chico-signalbox\nIcon=chico-signalbox\nCategories=Office;Development;\n' > $p/usr/share/applications/chico-signalbox.desktop
-          printf 'Package: chico-signalbox\nVersion: %s\nArchitecture: amd64\nMaintainer: Chico\nDepends: libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcursor1, libxrandr2, libxi6, libvulkan1 | libgl1, xdg-utils\nDescription: Chico Signalbox desktop client\n' "$v" > $p/DEBIAN/control
+          printf 'Package: chico-signalbox\nVersion: %s\nArchitecture: amd64\nMaintainer: Chico\nDepends: libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcursor1, libxrandr2, libxi6, libegl1, libgl1, libgl1-mesa-dri, libvulkan1, xdg-utils\nDescription: Chico Signalbox desktop client\n' "$v" > $p/DEBIAN/control
           dpkg-deb --build --root-owner-group $p out/chico-signalbox-linux-x86_64.deb
           tar -czf out/chico-signalbox-linux-x86_64.tar.gz -C windows-app/target/release chico-signalbox
       - name: App startet wirklich
         run: |
-          sudo apt-get install -y xvfb libgl1-mesa-dri libxkbcommon-x11-0
-          rc=0; xvfb-run -a timeout 15 windows-app/target/release/chico-signalbox || rc=$?
+          sudo apt-get install -y xvfb ./out/chico-signalbox-linux-x86_64.deb
+          rc=0; xvfb-run -a timeout 15 chico-signalbox || rc=$?
           test $rc = 124
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: out }
