@@ -2,7 +2,7 @@
   "name": "chico-signalbox",
   "version": "1.0.0",
   "private": true,
-  "author": "Chico",
+  "author": "Chico (https://github.com/Alan1411)",
   "type": "module",
   "description": "Lokale Chico Signalbox: Projekte, Eingang, Tokens aller KIs, Statistiken, Zwischenablage",
   "scripts": {
