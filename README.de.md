@@ -22,7 +22,7 @@ Eine eigene Tafel, auf die du schreibst, was deine KI (Claude Code, Codex, Antig
 
 ## ⚡ Schnellstart
 
-**Windows-App (ohne Terminal):** `chico-signalbox-….exe` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) laden und starten. Beim ersten Start fragt die App, wie du Signalbox nutzen willst. Bei „Lokal, auf diesem PC“ installiert sie den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, lädt Node.js nach, falls es fehlt) und öffnet die Ersteinrichtung im Browser.
+**Windows-App (ohne Terminal):** `chico-signalbox-….exe` (x86_64) aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) laden und starten. Beim ersten Start fragt die App, wie du Signalbox nutzen willst. Bei „Lokal, auf diesem PC“ installiert sie den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server`, lädt Node.js nach, falls es fehlt) und öffnet die Ersteinrichtung im Browser.
 
 **Linux- und macOS-App (neu, wenig getestet):** `chico-signalbox-linux-x86_64.deb` oder `chico-signalbox-macos.dmg` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest). Sie verbindet sich mit einem vorhandenen Signalbox-Server. Die PC-Brücke für Token-Zahlen braucht Node.js 22.5 oder neuer. Die macOS-App ist nicht von Apple beglaubigt: unter Systemeinstellungen → Datenschutz & Sicherheit erlauben.
 
