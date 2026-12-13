@@ -55,6 +55,15 @@ Z własnym serwerem korzystasz z aplikacji webowej skądkolwiek, na przykład ż
 
 <img src="docs/screenshots/phone.png" alt="Na telefonie" width="640" />
 
+### Na Macu
+
+Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału. Te dwa obrazy pokazują niemiecki interfejs.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="Aplikacja dla macOS" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menu na pasku macOS" width="19%" />
+</p>
+
 ### Aplikacje o pracę i terminy
 
 Dwa opcjonalne moduły: śledzenie podań o pracę oraz abonamentów i kończących się terminów.

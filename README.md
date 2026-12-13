@@ -55,6 +55,15 @@ With your own server you can use the web app from anywhere, for example to add a
 
 <img src="docs/screenshots/phone.png" alt="On your phone" width="640" />
 
+### On the Mac
+
+The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour. These two pictures show the German interface.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="The macOS app" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menu bar panel on macOS" width="19%" />
+</p>
+
 ### Applications and deadlines
 
 Two optional modules: keep track of job applications, and of subscriptions and dates that run out.

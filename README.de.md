@@ -55,6 +55,15 @@ Mit eigenem Server nutzt du die Web-App von überall, zum Beispiel um unterwegs 
 
 <img src="docs/screenshots/phone.png" alt="Auf dem Handy" width="640" />
 
+### Auf dem Mac
+
+Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe. Diese zwei Bilder zeigen die deutsche Oberfläche.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="Die macOS-App" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menü in der macOS-Menüleiste" width="19%" />
+</p>
+
 ### Bewerbungen und Fristen
 
 Zwei Module zum Zuschalten: Bewerbungen verfolgen, außerdem Abos und Termine, die auslaufen.
