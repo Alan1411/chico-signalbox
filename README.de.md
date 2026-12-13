@@ -218,3 +218,11 @@ Einen anderen `KZ_PORT` in `.env` eintragen.
 ## Lizenz
 
 [MIT](LICENSE), © 2026 Chico. Die Bibliotheken und Schriften unter `vendor/` und `windows-app/assets/` haben eigene Lizenzen ([vendor/lizenzen](vendor/lizenzen) und `vendor/*.LICENSE.txt`).
+
+<p align="center">
+<b>⭐ Wenn dir Signalbox Zeit spart, <a href="https://github.com/Alan1411/chico-signalbox">gib dem Projekt auf GitHub einen Stern</a>. So finden es auch andere.</b>
+</p>
+
+<p align="center">
+<a href="https://ko-fi.com/signalbox"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" /></a>
+</p>
