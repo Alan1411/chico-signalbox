@@ -69,6 +69,7 @@ jobs:
         run: |
           mkdir -p ~/.config/ChicoSignalbox
           echo '{"theme":"schwarz","akzent":"orange","durchsicht":45,"sprache":"de","schrift":"tafel"}' > ~/.config/ChicoSignalbox/design.json
+          osascript -e 'tell application "System Events" to set picture of every desktop to "/System/Library/CoreServices/DefaultDesktop.heic"' || true
           "dmg/Chico Signalbox.app/Contents/MacOS/chico-signalbox" > start.log 2>&1 & p=$!
           sleep 15
           screencapture -x out/bildschirm.png || true
