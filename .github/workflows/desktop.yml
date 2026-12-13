@@ -70,19 +70,9 @@ jobs:
           hdiutil create -volname "Chico Signalbox" -srcfolder dmg -ov -format UDZO out/chico-signalbox-macos.dmg
       - name: App startet wirklich
         run: |
-          mkdir -p ~/.config/ChicoSignalbox
-          echo '{"theme":"schwarz","akzent":"orange","durchsicht":45,"sprache":"de","schrift":"tafel"}' > ~/.config/ChicoSignalbox/design.json
-          osascript -e 'tell application "System Events" to set picture of every desktop to "/System/Library/CoreServices/DefaultDesktop.heic"' || true
           "dmg/Chico Signalbox.app/Contents/MacOS/chico-signalbox" > start.log 2>&1 & p=$!
           sleep 15
-          screencapture -x out/bildschirm.png || true
-          cat start.log
           kill -0 $p || { cat start.log; exit 1; }
           kill $p
-          sleep 2
-          stand='{"angemeldet":true,"status":"Angemeldet","offen":12,"eingang":2,"projekte":5,"bruecke":true,"version":"0.3.26","durchsicht":45,"theme":"schwarz","akzent":"orange","texte":{}}'
-          (echo "$stand"; sleep 12) | "dmg/Chico Signalbox.app/Contents/MacOS/signalbox-menu" --zeigen & sleep 7
-          screencapture -x out/menue.png || true
-          wait
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: out }
