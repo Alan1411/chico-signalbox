@@ -1,0 +1,11 @@
+{
+  "name": "chico-signalbox",
+  "version": "1.0.0",
+  "description": "Installer for Chico Signalbox: downloads it with Git and starts the setup",
+  "type": "module",
+  "bin": { "chico-signalbox": "install.js" },
+  "files": ["install.js"],
+  "engines": { "node": ">=22.5" },
+  "license": "MIT",
+  "author": "Chico"
+}
