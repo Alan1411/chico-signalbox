@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: the overview in the Windows app and the inbox on a phone" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: the overview in the desktop app" width="100%" />
 
 **English** · [Deutsch](README.de.md) · [Polski](README.pl.md)
 
@@ -13,6 +13,15 @@
 </div>
 
 Chico Signalbox is a self-hosted board for working with coding AIs. You write down what Claude Code, Codex or Antigravity should do, keep track of your projects and see how many tokens they used. It runs on your own computer or server, with no cloud account and no tracking.
+
+## On the Mac
+
+The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour. These two pictures show the German interface.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="The macOS app" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menu bar panel on macOS" width="19%" />
+</p>
 
 ## Install
 
@@ -48,21 +57,6 @@ Status, progress and the next step for every project, as cards, table or kanban,
 Usage per day, model and project, with cache share and estimated cost.
 
 <img src="docs/screenshots/tokens.png" alt="Tokens" width="820" />
-
-### On your phone
-
-With your own server you can use the web app from anywhere, for example to add a task on the way home.
-
-<img src="docs/screenshots/phone.png" alt="On your phone" width="640" />
-
-### On the Mac
-
-The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour. These two pictures show the German interface.
-
-<p>
-<img src="docs/screenshots/mac-window.png" alt="The macOS app" width="68%" />
-<img src="docs/screenshots/mac-menu.png" alt="Menu bar panel on macOS" width="19%" />
-</p>
 
 ### Applications and deadlines
 

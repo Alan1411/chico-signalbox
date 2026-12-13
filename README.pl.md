@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: przegląd w aplikacji dla Windows i skrzynka na telefonie" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: przegląd w aplikacji na komputer" width="100%" />
 
 [English](README.md) · [Deutsch](README.de.md) · **Polski**
 
@@ -13,6 +13,15 @@
 </div>
 
 Chico Signalbox to tablica do pracy z AI do programowania, którą hostujesz samodzielnie. Zapisujesz, co mają zrobić Claude Code, Codex lub Antigravity, pilnujesz swoich projektów i widzisz, ile tokenów zużyły. Działa na twoim komputerze albo serwerze, bez konta w chmurze i bez śledzenia.
+
+## Na Macu
+
+Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału. Te dwa obrazy pokazują niemiecki interfejs.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="Aplikacja dla macOS" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menu na pasku macOS" width="19%" />
+</p>
 
 ## Instalacja
 
@@ -48,21 +57,6 @@ Status, postęp i następny krok każdego projektu, jako karty, tabela lub kanba
 Zużycie według dnia, modelu i projektu, z udziałem cache i szacowanym kosztem.
 
 <img src="docs/screenshots/tokens.png" alt="Tokeny" width="820" />
-
-### Na telefonie
-
-Z własnym serwerem korzystasz z aplikacji webowej skądkolwiek, na przykład żeby dodać zadanie w drodze.
-
-<img src="docs/screenshots/phone.png" alt="Na telefonie" width="640" />
-
-### Na Macu
-
-Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału. Te dwa obrazy pokazują niemiecki interfejs.
-
-<p>
-<img src="docs/screenshots/mac-window.png" alt="Aplikacja dla macOS" width="68%" />
-<img src="docs/screenshots/mac-menu.png" alt="Menu na pasku macOS" width="19%" />
-</p>
 
 ### Aplikacje o pracę i terminy
 

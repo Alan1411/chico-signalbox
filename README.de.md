@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: die Übersicht in der Windows-App und der Eingang auf dem Handy" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: die Übersicht in der Desktop-App" width="100%" />
 
 [English](README.md) · **Deutsch** · [Polski](README.pl.md)
 
@@ -13,6 +13,15 @@
 </div>
 
 Chico Signalbox ist eine selbst gehostete Tafel für die Arbeit mit Coding-KIs. Du schreibst auf, was Claude Code, Codex oder Antigravity tun sollen, behältst deine Projekte im Blick und siehst, wie viele Tokens sie verbraucht haben. Sie läuft auf deinem eigenen Rechner oder Server, ohne Cloud-Konto und ohne Tracking.
+
+## Auf dem Mac
+
+Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe. Diese zwei Bilder zeigen die deutsche Oberfläche.
+
+<p>
+<img src="docs/screenshots/mac-window.png" alt="Die macOS-App" width="68%" />
+<img src="docs/screenshots/mac-menu.png" alt="Menü in der macOS-Menüleiste" width="19%" />
+</p>
 
 ## Installieren
 
@@ -48,21 +57,6 @@ Status, Fortschritt und nächster Schritt für jedes Projekt, als Karten, Tabell
 Verbrauch pro Tag, Modell und Projekt, mit Cache-Anteil und geschätzten Kosten.
 
 <img src="docs/screenshots/tokens.png" alt="Tokens" width="820" />
-
-### Auf dem Handy
-
-Mit eigenem Server nutzt du die Web-App von überall, zum Beispiel um unterwegs eine Aufgabe einzutragen.
-
-<img src="docs/screenshots/phone.png" alt="Auf dem Handy" width="640" />
-
-### Auf dem Mac
-
-Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe. Diese zwei Bilder zeigen die deutsche Oberfläche.
-
-<p>
-<img src="docs/screenshots/mac-window.png" alt="Die macOS-App" width="68%" />
-<img src="docs/screenshots/mac-menu.png" alt="Menü in der macOS-Menüleiste" width="19%" />
-</p>
 
 ### Bewerbungen und Fristen
 
