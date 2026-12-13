@@ -28,7 +28,7 @@ Du brauchst [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Es gibt keine
 npx chico-signalbox --modus lokal
 ```
 
-Das lädt Signalbox mit Git nach `~/chico-signalbox` und startet das Setup. Das Repository ist privat, dein GitHub-Konto braucht also Zugriff.
+Das lädt Signalbox mit Git nach `~/chico-signalbox` und startet das Setup.
 
 Das Setup startet den Server und öffnet den Browser (`http://localhost:4321/einrichtung.html`). Dort legst du Name, Passwort und Module fest, fertig.
 

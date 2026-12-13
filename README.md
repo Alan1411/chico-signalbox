@@ -30,7 +30,7 @@ You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm p
 npx chico-signalbox --modus lokal
 ```
 
-This downloads Signalbox with Git into `~/chico-signalbox` and starts the setup. The repository is private, so your GitHub account needs access.
+This downloads Signalbox with Git into `~/chico-signalbox` and starts the setup.
 
 The setup starts the server and opens your browser (`http://localhost:4321/einrichtung.html`). There you set your name, password and modules, done.
 

@@ -23,7 +23,7 @@ npx chico-signalbox --modus domain
 
 You need [Node.js](https://nodejs.org) 22.5 or newer and Git.
 
-> **Access required.** This package is only the installer. It downloads Signalbox from a private GitHub repository, so your GitHub account needs access to it.
+This package is only the installer. It downloads Signalbox from [GitHub](https://github.com/Alan1411/chico-signalbox) and starts the setup.
 
 ## What you get
 
@@ -51,8 +51,8 @@ The default folder is `~/chico-signalbox`. It is a normal Git folder: your data 
 
 ---
 
-**Deutsch:** Installieren mit `npx chico-signalbox`, du brauchst Node.js 22.5+, Git und Zugriff auf das GitHub-Repository.
+**Deutsch:** Installieren mit `npx chico-signalbox`, du brauchst Node.js 22.5+ und Git.
 
-**Polski:** Instalacja przez `npx chico-signalbox`, potrzebne są Node.js 22.5+, Git i dostęp do repozytorium na GitHubie.
+**Polski:** Instalacja przez `npx chico-signalbox`, potrzebne są Node.js 22.5+ i Git.
 
 [GitHub](https://github.com/Alan1411/chico-signalbox) · [Website](https://chico-signalbox.cc) · MIT, © 2026 Chico

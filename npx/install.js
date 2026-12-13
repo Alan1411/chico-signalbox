@@ -17,6 +17,6 @@ if (!fs.existsSync(path.join(folder, 'setup.js'))) {
   if (fs.existsSync(folder) && fs.readdirSync(folder).length) stop(`${folder} is not empty. Choose another folder: npx chico-signalbox <folder>`);
   const r = run('git', ['clone', repo, folder]);
   if (r.error) stop('Git is missing. Install it first: https://git-scm.com');
-  if (r.status !== 0) stop('Download failed. The repository is private: sign in to GitHub with an account that has access.');
+  if (r.status !== 0) stop('Download failed (see above). Check your internet connection and try again.');
 } else console.log(`Already installed in ${folder}, running the setup again. Update with: signalbox update`);
 process.exit(run(process.execPath, ['setup.js', ...args], folder).status ?? 1);
