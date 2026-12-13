@@ -289,7 +289,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             for ((tag, ki, modell, projekt), w) in &zeilen {
                 csv += &format!("{};{};{};\"{}\";{};{};{};{};{};{}\r\n", datum(tag), theme::ki_name(ki), modell, projekt_name(k.d, projekt).replace('"', "\"\""), w[0], w[1], w[2], w[3], w[0] + w[1] + w[2] + w[3], w[4]);
             }
-            let pfad = std::path::PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()).join("Downloads").join(format!("tokens-{heute_s}.csv"));
+            let pfad = super::dateien::downloads().join(format!("tokens-{heute_s}.csv"));
             match std::fs::write(&pfad, csv) { Ok(()) => k.toast(t(&format!("Gespeichert: {}", pfad.display()))), Err(e) => k.toasts.fehler(t(&format!("CSV nicht gespeichert: {e}"))) }
         }
         let n_z = zahl(zeilen.len() as f64);

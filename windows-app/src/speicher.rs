@@ -6,7 +6,8 @@ use serde_json::Value;
 use std::path::PathBuf;
 
 fn ordner() -> PathBuf {
-    let p = PathBuf::from(std::env::var("APPDATA").unwrap_or_else(|_| ".".into())).join("ChicoSignalbox");
+    let basis = std::env::var("APPDATA").unwrap_or_else(|_| format!("{}/.config", std::env::var("HOME").unwrap_or_else(|_| ".".into())));
+    let p = PathBuf::from(basis).join("ChicoSignalbox");
     let _ = std::fs::create_dir_all(&p);
     p
 }
@@ -33,7 +34,7 @@ fn dpapi(daten: &[u8], verschluesseln: bool) -> Option<Vec<u8>> {
 }
 #[cfg(not(windows))]
 fn dpapi(daten: &[u8], _verschluesseln: bool) -> Option<Vec<u8>> {
-    Some(daten.to_vec()) // nur damit der Code auch ohne Windows übersetzt (Tests); die App selbst ist nur für Windows
+    Some(daten.to_vec()) // Linux/macOS: unverschlüsselt, geschützt nur durch die Dateirechte (token_speichern)
 }
 
 pub fn server_lesen() -> String {
@@ -48,7 +49,10 @@ pub fn token_lesen() -> Option<String> {
 }
 pub fn token_speichern(token: &str) {
     if let Some(v) = dpapi(token.as_bytes(), true) {
-        let _ = std::fs::write(ordner().join("sitzung.bin"), v);
+        let datei = ordner().join("sitzung.bin");
+        let _ = std::fs::write(&datei, v);
+        #[cfg(unix)]
+        let _ = std::fs::set_permissions(&datei, std::os::unix::fs::PermissionsExt::from_mode(0o600));
     }
 }
 pub fn token_loeschen() {

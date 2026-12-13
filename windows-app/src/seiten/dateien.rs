@@ -47,7 +47,7 @@ pub(super) fn groesse(n: Option<f64>) -> String {
     else { format!("{} GB", crate::format::dezimal(n / 1024.0_f64.powi(3), 1)) }
 }
 pub(super) fn downloads() -> PathBuf {
-    PathBuf::from(std::env::var("USERPROFILE").unwrap_or_else(|_| ".".into())).join("Downloads")
+    PathBuf::from(std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into())).join("Downloads")
 }
 
 fn laden(k: &Kontext, z: &Zustand) {

@@ -82,17 +82,22 @@ fn noch_nicht(ui: &mut Ui, nr: usize) {
     });
 }
 
+fn oeffnen(url: &str) {
+    let (programm, erste): (&str, &[&str]) = if cfg!(windows) { ("rundll32", &["url.dll,FileProtocolHandler"]) } else if cfg!(target_os = "macos") { ("open", &[]) } else { ("xdg-open", &[]) };
+    let _ = std::process::Command::new(programm).args(erste).arg(url).spawn();
+}
+
 /// Adresse im Standard-Browser öffnen (nur Adressen, die die App selbst baut)
 pub fn im_browser(url: &str) {
     if url.starts_with("https://") || url.starts_with("http://") {
-        let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
+        oeffnen(url);
     }
 }
 
 /// mailto:-Adresse im Standard-Mailprogramm öffnen (nur Adressen, die die App selbst baut)
 pub fn mail_oeffnen(url: &str) {
     if url.starts_with("mailto:") {
-        let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
+        oeffnen(url);
     }
 }
 

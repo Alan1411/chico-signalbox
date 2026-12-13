@@ -1,0 +1,63 @@
+# Baut die App für Linux und macOS (Windows wird wie bisher lokal gebaut und signiert). Nur Artefakte, kein Release.
+name: desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-apps]
+permissions:
+  contents: read
+env:
+  KZ_OEFFENTLICH: "1"
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config
+      - run: cargo test --locked && cargo build --release --locked
+        working-directory: windows-app
+      - name: Pakete (.deb und .tar.gz)
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' windows-app/Cargo.toml | head -1)
+          p=paket; mkdir -p $p/DEBIAN $p/usr/bin $p/usr/share/applications $p/usr/share/icons/hicolor/256x256/apps out
+          install -m755 windows-app/target/release/chico-signalbox $p/usr/bin/
+          cp windows-app/assets/icon.png $p/usr/share/icons/hicolor/256x256/apps/chico-signalbox.png
+          printf '[Desktop Entry]\nType=Application\nName=Chico Signalbox\nExec=chico-signalbox\nIcon=chico-signalbox\nCategories=Office;Development;\n' > $p/usr/share/applications/chico-signalbox.desktop
+          printf 'Package: chico-signalbox\nVersion: %s\nArchitecture: amd64\nMaintainer: Chico\nDepends: libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libx11-6, libxcursor1, libxrandr2, libxi6, libvulkan1 | libgl1, xdg-utils\nDescription: Chico Signalbox desktop client\n' "$v" > $p/DEBIAN/control
+          dpkg-deb --build --root-owner-group $p out/chico-signalbox-linux-x86_64.deb
+          tar -czf out/chico-signalbox-linux-x86_64.tar.gz -C windows-app/target/release chico-signalbox
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: out }
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - run: |
+          cargo test --locked
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+        working-directory: windows-app
+      - name: App-Bündel und .dmg (Apple Silicon und Intel)
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' windows-app/Cargo.toml | head -1)
+          a="dmg/Chico Signalbox.app/Contents"; mkdir -p "$a/MacOS" "$a/Resources" out
+          lipo -create -output "$a/MacOS/chico-signalbox" windows-app/target/*-apple-darwin/release/chico-signalbox
+          sips -z 256 256 windows-app/assets/icon.png --out icon.png >/dev/null && sips -s format icns icon.png --out "$a/Resources/icon.icns"
+          cat > "$a/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>Chico Signalbox</string>
+          <key>CFBundleIdentifier</key><string>cc.chico-signalbox.app</string>
+          <key>CFBundleExecutable</key><string>chico-signalbox</string>
+          <key>CFBundleIconFile</key><string>icon</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>$v</string>
+          <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          PLIST
+          codesign --force --deep -s - "dmg/Chico Signalbox.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Chico Signalbox" -srcfolder dmg -ov -format UDZO out/chico-signalbox-macos.dmg
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: out }

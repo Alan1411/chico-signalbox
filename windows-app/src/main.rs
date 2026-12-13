@@ -10,6 +10,7 @@ mod einrichten;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
+#[cfg_attr(not(windows), path = "fenster_andere.rs")]
 mod fenster;
 mod format;
 mod fristen_modell;
@@ -167,7 +168,8 @@ impl App {
             // beim allerersten Start (noch kein Server gemerkt) gleich den Assistenten zeigen
             assistent: {
                 let mut a = einrichten::Assistent::default();
-                if server.is_empty() { a.schritt = einrichten::Schritt::Wahl; }
+                // der Assistent richtet Windows ein: anderswo gleich die Anmeldung
+                if server.is_empty() && cfg!(windows) { a.schritt = einrichten::Schritt::Wahl; }
                 // nur zum Testen (Debug-Build): KZ_APP_ASSISTENT=wahl|domain|lokal|netz|pc
                 #[cfg(debug_assertions)]
                 if let Ok(s) = std::env::var("KZ_APP_ASSISTENT") {
@@ -361,7 +363,7 @@ impl App {
                     }
                     ui.add_space(4.0);
                     ui.label(theme::klein(t("Dein Login auf deinem Server (Passwort + Code aus der 2FA-App).")));
-                    if !self.gestartet && theme::knopf(ui, "Neu hier? Einrichten").clicked() { self.assistent.schritt = einrichten::Schritt::Wahl; }
+                    if cfg!(windows) && !self.gestartet && theme::knopf(ui, "Neu hier? Einrichten").clicked() { self.assistent.schritt = einrichten::Schritt::Wahl; }
                     let upd = match &*sperre(&self.update) { UpdateInfo::Verfuegbar(m) => Some(format!("Update {} installieren", m.version)), _ => None };
                     if let Some(text) = upd {
                         ui.add_space(6.0);

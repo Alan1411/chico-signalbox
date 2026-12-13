@@ -17,8 +17,14 @@ sha2 = "0.11.1"
 tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
 ureq = { version = "2", features = ["json"] }
 vt100 = "0.18.1"
+
+[target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Memory", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_HiDpi", "Win32_Graphics_Dwm"] }
 raw-window-handle = "0.6.2"
+
+# Linux braucht für das Fenster X11 und Wayland ausdrücklich (default-features ist aus)
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.37.0", default-features = false, features = ["x11", "wayland"] }
 
 [profile.dev.package."*"]
 opt-level = 2
