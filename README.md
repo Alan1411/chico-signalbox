@@ -1,70 +1,51 @@
+<div align="center">
+
 # Chico Signalbox
 
-A web app for projects, tasks and an inbox where you write what your AI (Claude Code, Codex, Antigravity) should do. Plus token usage, statistics, deadlines, clipboard history and more if you want it. All data is stored as readable JSON on your own computer or server. No tracking.
+**English** · [Deutsch](README.de.md) · [Polski](README.pl.md)
 
-The web app, the Windows app and the setup are available in English (default), German and Polish.
+### Your projects, your AI tasks and your token usage in one place
 
-## Install
+A self-hosted board where you write down what your AI (Claude Code, Codex, Antigravity) should do, and see what it used. Runs on your own computer or server. No cloud account, no tracking.
 
-By Chico. Runs on Linux (Ubuntu), Windows and macOS. You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm packages.
+![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
+![Platforms](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
+![Windows app](https://img.shields.io/badge/Windows%20app-native%20(Rust)-0078D6)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
 
-Ubuntu:
+<img src="docs/screenshots/overview.png" alt="Overview page of the Windows app" width="820" />
+
+<sub>The screenshots show the German interface. English is the default.</sub>
+
+</div>
+
+---
+
+## ⚡ Quick start
+
+You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm packages.
 
 ```
-sudo apt install -y git curl
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs
 git clone https://github.com/Alan1411/chico-signalbox
 cd chico-signalbox
-node setup.js
-```
-
-The script only handles the technical part (port, and with a domain also the service, HTTPS and firewall) and asks before installing anything. At the end it shows a link to the **first-time setup**. There you set your name, password, 2FA (QR code) and modules in the browser. You can run the script again at any time, your data stays.
-
-### Local (your computer only)
-
-```
 node setup.js --modus lokal
 npm start
 ```
 
-Then open the link from the terminal (`http://localhost:4321/einrichtung.html`). 2FA is optional, server modules are hidden.
+Open the link from the terminal (`http://localhost:4321/einrichtung.html`), set your name, password and modules, done.
 
-### With your own domain (Linux server)
+**What you get**
 
-First point an A record at your server. Then on the server:
+- 📋 Projects with tasks, notes and history, plus an inbox your AI works through
+- 📊 Token usage per day, model and project, with estimated cost
+- 🏠 Local first: everything is readable JSON on your machine
+- 🖥️ Web app and a native Windows app, in English, German and Polish
 
-```
-node setup.js --modus domain
-```
+> **Windows, without a terminal?** Run the setup file. On first start the app asks how you want to use Signalbox. For "Local, on this PC" it installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing) and opens the first-time setup in your browser.
 
-The script asks for domain and e-mail, checks DNS and, if you want, sets up Caddy (HTTPS), the firewall (ufw, the SSH port stays open) and a systemd service. At the end it shows `https://your-domain/einrichtung.html?code=…`. The code works once and keeps anyone else from setting up your server first. With a domain, 2FA is mandatory. The server itself only listens on `127.0.0.1`; from outside you need ports 22, 80 and 443.
+---
 
-### Windows app
-
-On first start the app asks how you want to use Chico Signalbox:
-
-- **Local, on this PC:** the app installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing), starts it and opens the first-time setup in your browser. No Git or terminal needed.
-- **Local, on another computer:** instructions in the app.
-- **With your own domain:** instructions in the app.
-
-If you already have a server, enter its address and sign in with your password. On a PC without a bridge the app then sets one up by itself, with autostart.
-
-Build the setup file (with [Inno Setup 6](https://jrsoftware.org/isinfo.php)): first `cargo build --release` in `windows-app`, then `powershell -ExecutionPolicy Bypass -File windows-app\installer\bauen.ps1`.
-
-## Updating and removing
-
-- **Commands on the server:** `signalbox help | info | health | update | restart | stop | logs | uninstall`.
-- **Update:** on the server run `signalbox update`. It fetches the new version including the Windows app and restarts; the app then tells you about the update. Without your own Linux server the app gets updates from the GitHub releases.
-- **Remove:** on the server `signalbox uninstall` (asks first, also deletes the data). On Windows use "Apps"; the uninstaller stops everything and asks whether the data should go too.
-
-Publishing: `node scripts/app-veroeffentlichen.js github "What's new"`. If you distribute your own builds, create your own signing key with `node scripts/app-veroeffentlichen.js schluessel`.
-
-## Terminal, remote desktop and phone notifications
-
-Under **Settings → Security** (web and Windows app). Terminal and remote desktop are off in a new installation and only work with your own domain on a Linux server. Turn them on at your own risk. To set up: in the Windows app **Settings → Set up remote desktop**. The app sets up "My PC" itself (Windows Pro) and shows you a command for the server; `sudo bash scripts/vps-rdp-einrichten.sh --desktop` installs the server desktop. For notifications on your phone, enter an [ntfy](https://ntfy.sh) address there and subscribe to the same channel in the ntfy app.
-
-## Modules
+## ✨ Features
 
 Always on: overview, projects, inbox, settings. Turn everything else on or off in the first-time setup or in `config.json` under `module`, then restart the server.
 
@@ -82,30 +63,153 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 | `praktikumCheck` | reads replies to applications from Gmail (off by default) | server, app password |
 | `driveSicherung` | daily backup of your projects (off by default) | Windows |
 
-Chats, terminal and remote desktop additionally stay locked until you turn them on under Settings → Security.
+Chats, terminal and remote desktop stay locked until you turn them on under **Settings → Security**.
 
-## config.json
+---
 
-Your personal values (name, domain, paths, programs, modules) live in `config.json`. The file is not in Git. There is an example in [config.example.json](config.example.json). Your own terminal commands go into a list under `terminalBefehle` and replace the default list.
+## 🖼️ Preview
 
-## Connecting a Windows PC by hand
+**Tokens**: totals, cache share, estimated cost and the history per day
 
-The PC bridge sends token counts and the clipboard and, if you want, opens folders and programs on your PC. The Windows app sets it up by itself. Without the app, use the script (asks for address and API key, checks both, writes `.env`, sets up autostart if you want and starts the bridge):
+<img src="docs/screenshots/tokens.png" alt="Token page with totals and a chart per day" width="820" />
+
+---
+
+## 🔌 Supported AI tools
+
+| Tool | Read from | What is counted |
+|---|---|---|
+| **Claude Code** | `~/.claude/projects` | input, output, cache, model, project |
+| **Codex CLI** | `~/.codex/sessions` | the same, plus the usage limit |
+| **Antigravity** (experimental) | `~/.gemini/antigravity-cli` | input, output, model. Unofficial format, may break with updates |
+| **rtk** | `rtk gain` | tokens saved |
+
+Old chats count too, as long as their log files still exist. Claude Code deletes old ones by itself (by default after about 30 days).
+
+---
+
+## 🏗️ How it works
+
+```mermaid
+flowchart LR
+    A["AI tools on your PC<br/>Claude Code · Codex · Antigravity"] --> B[PC bridge]
+    B -->|numbers, clipboard| C[(Signalbox server<br/>JSON files)]
+    C --> D[Web app]
+    C --> E[Windows app]
+    C -.->|optional| F[Phone notifications via ntfy]
+```
+
+1. Your AI tools write log files as usual. Nothing is installed into them.
+2. The bridge reads them and sends the numbers to your server.
+3. Web and Windows app show the same data, live.
+
+In a local installation the server reads the logs directly.
+
+---
+
+## 🛡️ Privacy and security
+
+| | |
+|---|---|
+| **Your data stays with you** | It lives on your computer or your own server. There is no service of ours behind it. |
+| **No prompts, no code** | For token counting only numbers, time, model and project folder name are sent. |
+| **Clipboard** | With the clipboard module on, copied content is sent to your server. Text that looks like a password or key, password managers and entries Windows excludes are skipped. |
+| **Login** | Password, mandatory 2FA with your own domain. The server only listens on `127.0.0.1`. |
+| **Passwords tab** | Encrypted with AES-256-GCM. The key is on the same server, so it protects copies and backups, not against full server access. |
+| **Signed updates** | The Windows app only installs updates with a valid Ed25519 signature. |
+
+---
+
+## 📦 Install on your own server
+
+First point an A record of your domain at the server. On Ubuntu:
+
+```
+sudo apt install -y git curl
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+git clone https://github.com/Alan1411/chico-signalbox
+cd chico-signalbox
+node setup.js --modus domain
+```
+
+The script asks for domain and e-mail, checks DNS and, if you want, sets up Caddy (HTTPS), the firewall (ufw, the SSH port stays open) and a systemd service. It asks before installing anything. At the end it shows `https://your-domain/einrichtung.html?code=…`. The code works once and keeps anyone else from setting up your server first. From outside you need ports 22, 80 and 443.
+
+### Connect the Windows app
+
+Enter your server address and sign in. On a PC without a bridge the app sets one up by itself, with autostart.
+
+Without the app, use the script (asks for address and API key from **Settings → Access**):
 
 ```
 node scripts/bruecke-einrichten.js
 ```
 
-Create the key in the browser under Settings → Access. Start later with `start.bat`, stop with `stop.bat`. If something already uses port 4321 on the PC, the script suggests another one (`KZ_PORT` in `.env`).
+Start later with `start.bat`, stop with `stop.bat`. If port 4321 is taken, the script suggests another one (`KZ_PORT` in `.env`).
 
-## Development
+### Updating and removing
+
+| Command on the server | Does |
+|---|---|
+| `signalbox help` / `info` | list commands, show the installation |
+| `signalbox health` | health check |
+| `signalbox update` | new version including the Windows app, then restart |
+| `signalbox restart` / `stop` / `logs` | control the service |
+| `signalbox uninstall` | remove everything (asks first, **also deletes the data**) |
+
+Without your own Linux server the Windows app gets updates from the GitHub releases. On Windows remove it under "Apps"; the uninstaller asks whether the data should go too.
+
+### Terminal, remote desktop and notifications
+
+Both are off in a new installation and only work with your own domain on a Linux server. Turn them on at your own risk, under **Settings → Security**. In the Windows app, **Settings → Set up remote desktop** sets up "My PC" (Windows Pro) and shows the command for the server; `sudo bash scripts/vps-rdp-einrichten.sh --desktop` installs a server desktop. For phone notifications enter an [ntfy](https://ntfy.sh) address and subscribe to the same channel in the ntfy app.
+
+---
+
+## ⚙️ Configuration
+
+Your personal values (name, domain, paths, programs, modules) live in `config.json`, which is not in Git. See [config.example.json](config.example.json). Your own terminal commands go into `terminalBefehle` and replace the default list.
+
+---
+
+## 🛠️ Development
 
 ```
 npm start
 npm test
 ```
 
+Windows app: `cargo build --release` in `windows-app`. Setup file (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)): `powershell -ExecutionPolicy Bypass -File windows-app\installer\bauen.ps1`.
+
+Publishing: `node scripts/app-veroeffentlichen.js github "What's new"`. For your own builds create your own signing key first: `node scripts/app-veroeffentlichen.js schluessel`.
+
 Structure, data formats and rules for AI agents are in [CLAUDE.md](CLAUDE.md) (German).
+
+---
+
+## 🔧 Troubleshooting
+
+<details>
+<summary><b>The token page stays empty</b></summary>
+
+With your own server the numbers come from the PC bridge. Check that it is running (Windows app → Settings), wait a minute and press "Reload". The log is in `%LOCALAPPDATA%\ChicoSignalbox\bruecke\cache\bruecke.log`.
+
+</details>
+
+<details>
+<summary><b>Windows warns about the setup file</b></summary>
+
+The setup file is not code-signed, so SmartScreen shows a warning.
+
+</details>
+
+<details>
+<summary><b>Port 4321 is already in use</b></summary>
+
+Set another `KZ_PORT` in `.env`.
+
+</details>
+
+---
 
 ## License
 
