@@ -1,11 +1,33 @@
 {
   "name": "chico-signalbox",
-  "version": "1.0.0",
-  "description": "Installer for Chico Signalbox: downloads it with Git and starts the setup",
+  "version": "1.0.1",
+  "description": "Self-hosted board for projects, AI tasks and token usage (Claude Code, Codex, Antigravity). Installer.",
   "type": "module",
-  "bin": { "chico-signalbox": "install.js" },
-  "files": ["install.js"],
-  "engines": { "node": ">=22.5" },
+  "bin": {
+    "chico-signalbox": "install.js"
+  },
+  "files": [
+    "install.js"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
   "license": "MIT",
-  "author": "Chico"
+  "author": "Chico",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "token-usage",
+    "self-hosted",
+    "dashboard",
+    "projects",
+    "tasks"
+  ],
+  "homepage": "https://chico-signalbox.cc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alan1411/chico-signalbox.git",
+    "directory": "npx"
+  }
 }
