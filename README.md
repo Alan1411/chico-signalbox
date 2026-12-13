@@ -26,6 +26,8 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 
 **Windows app (no terminal):** download `chico-signalbox-….exe` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) and run it. On first start it asks how you want to use Signalbox. For "Local, on this PC" it installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, downloads Node.js if missing) and opens the first-time setup in your browser.
 
+**Linux and macOS app (new, little tested):** `chico-signalbox-linux-x86_64.deb` or `chico-signalbox-macos.dmg` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest). It connects to an existing Signalbox server. The PC bridge for token numbers needs Node.js 22.5 or newer. The macOS app is not notarised, so allow it under System Settings → Privacy & Security.
+
 **Or with npx** (Windows, Linux, macOS; needs [Node.js](https://nodejs.org) 22.5 or newer and Git):
 
 ```

@@ -26,6 +26,8 @@ Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Cod
 
 **Aplikacja Windows (bez terminala):** pobierz `chico-signalbox-….exe` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest) i uruchom. Przy pierwszym starcie aplikacja pyta, jak chcesz używać Signalbox. Przy „lokalnie, na tym PC” sama instaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, w razie potrzeby pobiera Node.js) i otwiera pierwszą konfigurację w przeglądarce.
 
+**Aplikacja na Linux i macOS (nowa, mało testowana):** `chico-signalbox-linux-x86_64.deb` lub `chico-signalbox-macos.dmg` z [najnowszego wydania](https://github.com/Alan1411/chico-signalbox/releases/latest). Łączy się z istniejącym serwerem Signalbox. Mostek PC do liczby tokenów wymaga Node.js 22.5 lub nowszego. Aplikacja macOS nie jest poświadczona przez Apple: zezwól na nią w Ustawieniach systemowych → Prywatność i ochrona.
+
 **Albo przez npx** (Windows, Linux, macOS; wymaga [Node.js](https://nodejs.org) 22.5 lub nowszego i Gita):
 
 ```
