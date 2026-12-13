@@ -746,7 +746,7 @@ fn glas_faehig() -> eframe::WgpuConfiguration {
 fn main() -> eframe::Result {
     let optionen = eframe::NativeOptions {
         // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
-        viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true),
+        viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(cfg!(windows)).with_title_shown(!cfg!(target_os = "macos")),
         wgpu_options: glas_faehig(),
         ..Default::default()
     };
