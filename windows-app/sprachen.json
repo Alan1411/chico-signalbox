@@ -1,4 +1,12 @@
 {
+  "Node.js 22.5 oder neuer fehlt. Bitte installieren (nodejs.org) und erneut versuchen.": ["Node.js 22.5 or newer is missing. Please install it (nodejs.org) and try again.", "Brakuje Node.js 22.5 lub nowszego. Zainstaluj go (nodejs.org) i spróbuj ponownie."],
+  "Dein Server läuft im Internet und kann nicht selbst auf diesen Rechner zugreifen. Die Brücke ist ein kleines Programm hier, das sich mit dem Server verbindet.": ["Your server is on the internet and cannot reach this computer by itself. The bridge is a small program here that connects to the server.", "Twój serwer działa w internecie i nie ma sam dostępu do tego komputera. Mostek to mały program tutaj, który łączy się z serwerem."],
+  "Ohne Brücke fehlen die Token-Zahlen von diesem Rechner. Alles andere läuft auch ohne.": ["Without the bridge the token numbers from this computer are missing. Everything else works without it.", "Bez mostka brakuje liczby tokenów z tego komputera. Reszta działa bez niego."],
+  "Die App richtet alles selbst ein. Node.js 22.5 oder neuer muss installiert sein.": ["The app sets everything up itself. Node.js 22.5 or newer must be installed.", "Aplikacja sama wszystko skonfiguruje. Musi być zainstalowany Node.js 22.5 lub nowszy."],
+  "Sie startet bei jeder Anmeldung mit.": ["It starts with every login.", "Uruchamia się przy każdym logowaniu."],
+  "Im Chico-Signalbox-Ordner als Datei .env speichern, dann „node scripts/bruecke.js“ starten.": ["Save it as a file .env in the Chico Signalbox folder, then run “node scripts/bruecke.js”.", "Zapisz jako plik .env w folderze Chico Signalbox, potem uruchom „node scripts/bruecke.js”."],
+  "Auf diesem Rechner die PC-Brücke einrichten.": ["Set up the PC bridge on this computer.", "Skonfiguruj mostek PC na tym komputerze."],
+  "Die Brücke liefert die Token-Zahlen und Git von diesem Rechner.": ["The bridge delivers token numbers and Git from this computer.", "Mostek dostarcza liczby tokenów i Git z tego komputera."],
   "Gespeichert": ["Saved", "Zapisano"],
   "Hello Claude und Chats": ["Hello Claude and chats", "Hello Claude i czaty"],
   "Windows-App dauerhaft entsperrt": ["Keep the Windows app unlocked", "Aplikacja Windows stale odblokowana"],

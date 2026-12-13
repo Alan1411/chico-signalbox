@@ -27,7 +27,7 @@ fn installiert() -> bool {
 
 /// Braucht dieser PC noch eine Brücke? (Server im Netz und noch keine eingerichtet)
 pub fn fehlt(adresse: &str) -> bool {
-    cfg!(windows) && !ist_lokal(adresse) && !installiert()
+    !ist_lokal(adresse) && !installiert()
 }
 
 /// Eingerichtete Brücke starten, falls sie nicht läuft (start.bat prüft das selbst). Ohne Fenster und ohne Browser.
@@ -44,6 +44,10 @@ fn autostart_datei() -> PathBuf {
 fn wecken_jetzt() {
     let basis = basisordner();
     let Ok(node) = node_besorgen(&basis, NODE_QUELLE) else { return };
+    if !cfg!(windows) {
+        let _ = befehl(&node, &["scripts/bruecke-einrichten.js", "--wecken"]).current_dir(basis.join("bruecke")).status();
+        return;
+    }
     // die Brücke soll bei jeder Windows-Anmeldung mitstarten
     if !autostart_datei().exists() {
         let _ = befehl(&node, &["scripts/bruecke-einrichten.js", "--nur-autostart"]).current_dir(basis.join("bruecke")).status();
@@ -72,7 +76,8 @@ const PAKET: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/bruecke-pake
 pub const NODE_QUELLE: &str = "https://nodejs.org/dist/latest-v22.x";
 
 pub fn basisordner() -> PathBuf {
-    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("ChicoSignalbox")
+    if cfg!(windows) { return PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("ChicoSignalbox"); }
+    PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share/ChicoSignalbox")
 }
 
 /// Brücken-Dateien aus der exe schreiben. `.env`, `config.json`, `data` und `cache` daneben bleiben unberührt.
@@ -97,6 +102,11 @@ pub fn paket_aktualisieren() {
 
 /// Node-Prozesse beenden, deren Befehlszeile genau dieses Skript nennt (voller Pfad).
 fn prozess_beenden(skript: &Path) {
+    if !cfg!(windows) {
+        // der Dienst (systemd/launchd) startet die Brücke danach selbst mit dem neuen Code
+        let _ = std::process::Command::new("pkill").arg("-f").arg(skript).status();
+        return;
+    }
     let pfad = skript.display().to_string().replace('\'', "''");
     let ps = format!("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object {{ $_.CommandLine -and $_.CommandLine.Contains('{pfad}') }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }}");
     let _ = befehl(Path::new("powershell"), &["-NoProfile", "-NonInteractive", "-Command", &ps]).status();
@@ -104,6 +114,11 @@ fn prozess_beenden(skript: &Path) {
 
 /// Vorhandenes Node.js nehmen, sonst das selbst geladene, sonst laden.
 pub fn node_besorgen(basis: &Path, quelle: &str) -> Result<PathBuf, String> {
+    if !cfg!(windows) {
+        // Programme mit Fenster haben unter macOS kein Homebrew im Suchpfad. Kein Download: Node kommt vom System.
+        return ["node", "/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node"].iter().find_map(|p| node_pfad(Path::new(p)))
+            .ok_or_else(|| t("Node.js 22.5 oder neuer fehlt. Bitte installieren (nodejs.org) und erneut versuchen."));
+    }
     let eigenes = basis.join("node/node.exe");
     if let Some(n) = node_pfad(Path::new("node")).or_else(|| node_pfad(&eigenes)) {
         return Ok(n);
@@ -286,15 +301,16 @@ impl Dialog {
             ui.set_max_width(520.0);
             ui.label(RichText::new(t("Was ist eine Brücke?")).strong());
             ui.add_space(2.0);
-            ui.label(t("Dein Server läuft im Internet und kann nicht selbst auf deinen Windows-PC zugreifen. Die Brücke ist ein kleines Programm auf deinem PC, das sich mit dem Server verbindet."));
+            let win = cfg!(windows);
+            ui.label(t(if win { "Dein Server läuft im Internet und kann nicht selbst auf deinen Windows-PC zugreifen. Die Brücke ist ein kleines Programm auf deinem PC, das sich mit dem Server verbindet." } else { "Dein Server läuft im Internet und kann nicht selbst auf diesen Rechner zugreifen. Die Brücke ist ein kleines Programm hier, das sich mit dem Server verbindet." }));
             ui.add_space(4.0);
-            ui.label(t("Sie macht drei Dinge:"));
-            for z in ["Sie meldet deine Token-Zahlen (Claude, Codex …) an den Server.", "Sie nimmt die Zwischenablage auf.", "Sie führt Aufträge am PC aus, z. B. Ordner oder VS Code öffnen."] {
+            let aufgaben: &[&str] = if win { &["Sie meldet deine Token-Zahlen (Claude, Codex …) an den Server.", "Sie nimmt die Zwischenablage auf.", "Sie führt Aufträge am PC aus, z. B. Ordner oder VS Code öffnen."] } else { &["Sie meldet deine Token-Zahlen (Claude, Codex …) an den Server."] };
+            for z in aufgaben {
                 ui.label(format!("•  {}", t(z)));
             }
             ui.add_space(4.0);
-            ui.label(theme::gedaempft(t("Ohne Brücke gehen Tokens, Zwischenablage und „Am PC öffnen“ nicht. Alles andere läuft auch ohne.")));
-            ui.label(theme::klein(t("Die App richtet alles selbst ein. Fehlt Node.js, lädt sie es von nodejs.org (ca. 90 MB).")));
+            ui.label(theme::gedaempft(t(if win { "Ohne Brücke gehen Tokens, Zwischenablage und „Am PC öffnen“ nicht. Alles andere läuft auch ohne." } else { "Ohne Brücke fehlen die Token-Zahlen von diesem Rechner. Alles andere läuft auch ohne." })));
+            ui.label(theme::klein(t(if win { "Die App richtet alles selbst ein. Fehlt Node.js, lädt sie es von nodejs.org (ca. 90 MB)." } else { "Die App richtet alles selbst ein. Node.js 22.5 oder neuer muss installiert sein." })));
             ui.add_space(8.0);
             match &schluessel {
                 None => {
@@ -318,7 +334,7 @@ impl Dialog {
                     fertig = theme::primaer(ui, "Fertig").clicked();
                 }
                 Some(s) => {
-                    ui.label(theme::klein(t("Sie startet bei jeder Windows-Anmeldung mit.")));
+                    ui.label(theme::klein(t(if cfg!(windows) { "Sie startet bei jeder Windows-Anmeldung mit." } else { "Sie startet bei jeder Anmeldung mit." })));
                     if let Some(Err(e)) = &ergebnis { theme::hinweisbox(ui, e); }
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
@@ -329,7 +345,7 @@ impl Dialog {
                     ui.add_space(4.0);
                     ui.collapsing(t("Von Hand"), |ui| {
                         let env = format!("KZ_SERVER={basis}\nKZ_SCHLUESSEL={s}\n");
-                        ui.label(t("Im Chico-Signalbox-Ordner als Datei .env speichern (ohne .txt), dann start.bat doppelklicken."));
+                        ui.label(t(if cfg!(windows) { "Im Chico-Signalbox-Ordner als Datei .env speichern (ohne .txt), dann start.bat doppelklicken." } else { "Im Chico-Signalbox-Ordner als Datei .env speichern, dann „node scripts/bruecke.js“ starten." }));
                         ui.label(RichText::new(&env).family(theme::mono()));
                         if theme::knopf(ui, "Kopieren").clicked() { ui.ctx().copy_text(env.clone()); }
                     });

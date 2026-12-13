@@ -10,6 +10,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { autostartUnix, startenOhneDienst, weckenUnix } from './bruecke-unix.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENV = path.join(ROOT, '.env');
@@ -64,6 +65,13 @@ function autostartAnlegen(port) {
 if (process.argv.includes('--nur-autostart')) {
   const env = fs.existsSync(ENV) ? fs.readFileSync(ENV, 'utf8') : '';
   if (env && process.platform === 'win32') autostartAnlegen(Number(/^KZ_PORT=(\d+)/m.exec(env)?.[1] || 4321));
+  process.exit(0);
+}
+
+// Linux/macOS: die App startet so eine eingerichtete Brücke, die gerade nicht läuft
+if (process.argv.includes('--wecken')) {
+  const env = fs.existsSync(ENV) ? fs.readFileSync(ENV, 'utf8') : '';
+  if (env && process.platform !== 'win32') await weckenUnix(ROOT, Number(/^KZ_PORT=(\d+)/m.exec(env)?.[1] || 4321));
   process.exit(0);
 }
 
@@ -123,7 +131,13 @@ if (process.platform === 'win32') {
     console.log(T('✓ Gestartet (start.bat). Beenden mit stop.bat. Log: cache\\bruecke.log', '✓ Started (start.bat). Stop with stop.bat. Log: cache\\bruecke.log'));
   } else console.log(T('Später starten: start.bat doppelklicken.', 'Start later: double-click start.bat.'));
 } else {
-  console.log(T('\nStarten mit:  node scripts/bruecke.js\n(Die PC-Funktionen wie Ordner öffnen sind für Windows gedacht, Token-Zahlen gehen überall.)', '\nStart with:  node scripts/bruecke.js\n(PC functions like opening folders are meant for Windows; token counts work everywhere.)'));
+  const dienst = (AUTO ? process.env.KZ_AUTOSTART === '1' : await jaNein(T('\nBrücke beim Anmelden automatisch starten?', '\nStart the bridge automatically at login?'), false)) && autostartUnix(ROOT);
+  if (dienst) console.log(T(`✓ Autostart angelegt und gestartet: ${dienst}`, `✓ Autostart created and started: ${dienst}`));
+  else if (AUTO ? process.env.KZ_START !== '0' : await jaNein(T('Brücke jetzt starten?', 'Start the bridge now?'), true)) {
+    startenOhneDienst(ROOT);
+    console.log(T('✓ Gestartet. Log: cache/bruecke.log', '✓ Started. Log: cache/bruecke.log'));
+  } else console.log(T('Später starten:  node scripts/bruecke.js', 'Start later:  node scripts/bruecke.js'));
+  console.log(T('(Token-Zahlen gehen überall; Zwischenablage und PC-Funktionen sind für Windows gedacht.)', '(Token counts work everywhere; clipboard and PC functions are meant for Windows.)'));
 }
 rl.close();
 process.exit(0);
