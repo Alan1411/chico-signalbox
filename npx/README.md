@@ -7,6 +7,7 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 ![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
 ![Platforms](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
 ## Install
 

@@ -12,6 +12,7 @@ Eine eigene Tafel, auf die du schreibst, was deine KI (Claude Code, Codex, Antig
 ![Plattformen](https://img.shields.io/badge/l%C3%A4uft%20auf-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
 ![Windows-App](https://img.shields.io/badge/Windows--App-nativ%20(Rust)-0078D6)
 ![Lizenz MIT](https://img.shields.io/badge/Lizenz-MIT-green)
+[![Unterstütz mich auf Ko-fi](https://img.shields.io/badge/Ko--fi-Unterst%C3%BCtz%20mich-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
 <img src="docs/screenshots/overview.png" alt="Übersicht in der Windows-App" width="820" />
 

@@ -12,6 +12,7 @@ Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Cod
 ![Platformy](https://img.shields.io/badge/dzia%C5%82a%20na-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
 ![Aplikacja Windows](https://img.shields.io/badge/aplikacja%20Windows-natywna%20(Rust)-0078D6)
 ![Licencja MIT](https://img.shields.io/badge/licencja-MIT-green)
+[![Wesprzyj mnie na Ko-fi](https://img.shields.io/badge/Ko--fi-Wesprzyj%20mnie-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
 <img src="docs/screenshots/overview.png" alt="Przegląd w aplikacji Windows" width="820" />
 

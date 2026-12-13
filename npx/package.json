@@ -1,6 +1,6 @@
 {
   "name": "chico-signalbox",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Self-hosted board for projects, AI tasks and token usage (Claude Code, Codex, Antigravity). Installer.",
   "type": "module",
   "bin": {
@@ -29,5 +29,6 @@
     "type": "git",
     "url": "git+https://github.com/Alan1411/chico-signalbox.git",
     "directory": "npx"
-  }
+  },
+  "funding": "https://ko-fi.com/signalbox"
 }

@@ -12,6 +12,7 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 ![Platforms](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
 ![Windows app](https://img.shields.io/badge/Windows%20app-native%20(Rust)-0078D6)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/signalbox)
 
 <img src="docs/screenshots/overview.png" alt="Overview page of the Windows app" width="820" />
 
