@@ -24,11 +24,12 @@ Eine eigene Tafel, auf die du schreibst, was deine KI (Claude Code, Codex, Antig
 Du brauchst [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Es gibt keine npm-Pakete.
 
 ```
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus lokal
+npx chico-signalbox --modus lokal
+cd ~/chico-signalbox
 npm start
 ```
+
+Das lädt Signalbox mit Git nach `~/chico-signalbox` und startet das Setup. Das Repository ist privat, dein GitHub-Konto braucht also Zugriff.
 
 Den Link aus dem Terminal öffnen (`http://localhost:4321/einrichtung.html`), Name, Passwort und Module festlegen, fertig.
 
@@ -126,9 +127,7 @@ Zuerst einen A-Record deiner Domain auf den Server zeigen lassen. Unter Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus domain
+npx chico-signalbox --modus domain
 ```
 
 Das Skript fragt nach Domain und E-Mail, prüft DNS und richtet auf Wunsch Caddy (HTTPS), die Firewall (ufw, der SSH-Port bleibt offen) und einen systemd-Dienst ein. Vor jeder Installation fragt es. Am Ende zeigt es `https://deine-domain/einrichtung.html?code=…`. Der Code gilt einmal und verhindert, dass jemand anderes deinen Server zuerst einrichtet. Von außen brauchst du die Ports 22, 80 und 443.

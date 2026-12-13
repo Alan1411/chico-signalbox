@@ -26,11 +26,12 @@ Własna tablica, na której zapisujesz, co ma zrobić twoja AI (Claude Code, Cod
 Potrzebujesz [Node.js](https://nodejs.org) 22.5 lub nowszego oraz Gita. Nie ma żadnych pakietów npm.
 
 ```
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus lokal
+npx chico-signalbox --modus lokal
+cd ~/chico-signalbox
 npm start
 ```
+
+Pobiera to Signalbox przez Git do `~/chico-signalbox` i uruchamia konfigurację. Repozytorium jest prywatne, więc twoje konto GitHub musi mieć dostęp.
 
 Otwórz link z terminala (`http://localhost:4321/einrichtung.html`), ustaw nazwę, hasło i moduły, gotowe.
 
@@ -128,9 +129,7 @@ Najpierw skieruj rekord A domeny na serwer. Na Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus domain
+npx chico-signalbox --modus domain
 ```
 
 Skrypt pyta o domenę i e-mail, sprawdza DNS i na życzenie ustawia Caddy (HTTPS), zaporę (ufw, port SSH zostaje otwarty) i usługę systemd. Przed każdą instalacją pyta. Na końcu pokazuje `https://twoja-domena/einrichtung.html?code=…`. Kod działa raz i nie pozwala nikomu innemu skonfigurować serwera przed tobą. Z zewnątrz potrzebne są porty 22, 80 i 443.

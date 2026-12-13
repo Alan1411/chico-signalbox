@@ -26,11 +26,12 @@ A self-hosted board where you write down what your AI (Claude Code, Codex, Antig
 You need [Node.js](https://nodejs.org) 22.5 or newer and Git. There are no npm packages.
 
 ```
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus lokal
+npx chico-signalbox --modus lokal
+cd ~/chico-signalbox
 npm start
 ```
+
+This downloads Signalbox with Git into `~/chico-signalbox` and starts the setup. The repository is private, so your GitHub account needs access.
 
 Open the link from the terminal (`http://localhost:4321/einrichtung.html`), set your name, password and modules, done.
 
@@ -128,9 +129,7 @@ First point an A record of your domain at the server. On Ubuntu:
 sudo apt install -y git curl
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
-git clone https://github.com/Alan1411/chico-signalbox
-cd chico-signalbox
-node setup.js --modus domain
+npx chico-signalbox --modus domain
 ```
 
 The script asks for domain and e-mail, checks DNS and, if you want, sets up Caddy (HTTPS), the firewall (ufw, the SSH port stays open) and a systemd service. It asks before installing anything. At the end it shows `https://your-domain/einrichtung.html?code=…`. The code works once and keeps anyone else from setting up your server first. From outside you need ports 22, 80 and 443.
