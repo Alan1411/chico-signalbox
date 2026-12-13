@@ -13,8 +13,11 @@ use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetWindowRect, IsZoomed, SetWindowPos, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT,
-    NCCALCSIZE_PARAMS, SM_CXFRAME, SM_CXPADDEDBORDER, SM_CYFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_NCCALCSIZE, WM_NCHITTEST,
+    NCCALCSIZE_PARAMS, SM_CXFRAME, SM_CXPADDEDBORDER, SM_CYFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCHITTEST,
 };
+
+/// Glas ist an: dann zeichnet Windows das Fenster auch ohne Fokus als aktiv, sonst wird das Acrylic grau
+static GLAS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 const KENNUNG: usize = 0x4B5A; // „KZ“, die Kennung dieser Unterklasse
 /// So viele Pixel (bei 100 % Skalierung) am Fensterrand zählen als Rand zum Vergrößern
@@ -40,6 +43,7 @@ pub fn durchsicht_setzen(frame: &eframe::Frame, durchsicht: u8) -> bool {
     let Ok(handle) = frame.window_handle() else { return false };
     let RawWindowHandle::Win32(w) = handle.as_raw() else { return false };
     let hwnd = w.hwnd.get() as HWND;
+    GLAS.store(durchsicht != 0, std::sync::atomic::Ordering::Relaxed);
     let art: i32 = if durchsicht == 0 { DWMSBT_AUTO } else { DWMSBT_TRANSIENTWINDOW };
     // SAFETY: hwnd gehört zu dieser App; der Aufruf liest nur den übergebenen Wert. Ältere Windows lehnen die Art ab (dann ohne Weichzeichner).
     unsafe {
@@ -50,6 +54,8 @@ pub fn durchsicht_setzen(frame: &eframe::Frame, durchsicht: u8) -> bool {
 
 unsafe extern "system" fn fenster_prozedur(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM, _kennung: usize, _daten: usize) -> LRESULT {
     match msg {
+        // wParam 1 = „aktiv“; die Titelleiste ist ausgeblendet, sichtbar ändert sich sonst nichts
+        WM_NCACTIVATE if GLAS.load(std::sync::atomic::Ordering::Relaxed) => unsafe { DefSubclassProc(hwnd, msg, 1, lparam) },
         WM_NCCALCSIZE if wparam != 0 => {
             // SAFETY: bei wparam != 0 zeigt lparam auf NCCALCSIZE_PARAMS (Vorgabe von Windows)
             if unsafe { IsZoomed(hwnd) } != 0 {

@@ -406,7 +406,7 @@ impl App {
             if flaeche.double_clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximiert)); }
             let mut leiste = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(Layout::left_to_right(Align::Center)));
             let ui = &mut leiste;
-            ui.add_space(12.0);
+            ui.add_space(if cfg!(target_os = "macos") { 80.0 } else { 12.0 }); // links sitzen am Mac die Ampel-Knöpfe
             let (logo, _) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::hover());
             ui.painter().rect_filled(logo, 3.0, pal.accent);
             ui.painter().text(logo.center(), Align2::CENTER_CENTER, "S", egui::FontId::new(13.0, theme::anzeige()), pal.on_accent);
@@ -746,7 +746,9 @@ fn glas_faehig() -> eframe::WgpuConfiguration {
 fn main() -> eframe::Result {
     let optionen = eframe::NativeOptions {
         // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
-        viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(cfg!(windows)).with_title_shown(!cfg!(target_os = "macos")),
+        viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true)
+            // macOS: die App malt auch die Titelzeile, sonst schiene dort der Schreibtisch ungefiltert durch
+            .with_title_shown(!cfg!(target_os = "macos")).with_titlebar_shown(!cfg!(target_os = "macos")).with_fullsize_content_view(cfg!(target_os = "macos")),
         wgpu_options: glas_faehig(),
         ..Default::default()
     };
