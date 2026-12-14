@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { route } from './router.js';
+import { route, bus } from './router.js';
+import { RCLONE, auswahl } from './cloud.js';
 import { protokoll } from './store.js';
 
-const VPS_RCLONE = path.join(os.homedir(), '.local', 'bin', 'rclone');
-const RCLONE = process.env.KZ_RCLONE || (fs.existsSync(VPS_RCLONE) ? VPS_RCLONE : 'rclone');
-const REMOTE = process.env.KZ_DRIVE || 'gdrive:'; // in Tests ein lokaler Ordner
+// der unter „Speicher verbinden“ gewählte, sonst KZ_DRIVE (in Tests ein lokaler Ordner) oder „gdrive:“
+const remote = () => auswahl()?.remote || process.env.KZ_DRIVE || 'gdrive:';
 const MAX_UPLOAD = 2 * 1024 ** 3;
 
 const fehler = (text, status = 400) => Object.assign(new Error(text), { status });
@@ -20,7 +20,7 @@ export function relPfad(p) {
   if (teile.some((t) => t === '..' || /[\x00-\x1f]/.test(t))) throw fehler('Ungültiger Pfad');
   return teile.join('/');
 }
-const ziel = (rel) => (REMOTE.endsWith(':') ? REMOTE + rel : rel ? `${REMOTE}/${rel}` : REMOTE);
+const ziel = (rel) => { const r = remote(); return r.endsWith(':') ? r + rel : rel ? `${r}/${rel}` : r; };
 
 // rclone ausführen, Ausgabe sammeln
 function rclone(args, { eingabe, zeit = 120000, prozess } = {}) {
@@ -38,9 +38,9 @@ function rclone(args, { eingabe, zeit = 120000, prozess } = {}) {
   });
 }
 function rcloneFehler(err, code) {
-  if (/didn't find section in config/i.test(err)) return fehler('Google Drive ist noch nicht verbunden (scripts\\drive-einrichten.ps1 am PC starten)', 503);
+  if (/didn't find section in config/i.test(err)) return fehler('Noch kein Speicher verbunden: in der Weboberfläche unter „Dateien“ auf „Speicher verbinden“', 503);
   if (/not found|doesn't exist|directory not found|object not found/i.test(err)) return fehler('Nicht gefunden', 404);
-  return fehler(`Google Drive: ${err.trim().split('\n').at(-1) || `rclone Code ${code}`}`, 502);
+  return fehler(`Speicher: ${err.trim().split('\n').at(-1) || `rclone Code ${code}`}`, 502);
 }
 
 // Ordner merken: jeder rclone-Aufruf dauert rund eine Sekunde. Gemerkte Ordner kommen sofort und werden im Hintergrund erneuert,
@@ -50,6 +50,7 @@ const merk = new Map(); // rel -> { zeit, eintraege }
 const laufend = new Map(); // rel -> Promise
 let stand = 0; // zählt Änderungen, damit eine ältere, noch laufende Abfrage nichts Veraltetes merkt
 const vergessen = () => { stand++; merk.clear(); laufend.clear(); };
+bus.addEventListener('speicher', () => { vergessen(); wartend = []; });
 
 function ordnerHolen(rel) {
   if (laufend.has(rel)) return laufend.get(rel);
@@ -197,12 +198,12 @@ route('POST', '/api/dateien/umbenennen', async ({ body, json }) => {
   return json(200, { ok: true, pfad: nach });
 });
 
-// Löschen: bei Google Drive landet es im Papierkorb (rclone-Standard), lässt sich also wiederholen
+// Löschen: bei Google Drive, OneDrive und Dropbox landet es im Papierkorb, bei den anderen Speichern ist es endgültig weg
 route('POST', '/api/dateien/loeschen', async ({ body, json }) => {
   const b = await body();
   const rel = relPfad(b.pfad);
   if (!rel) return json(400, { fehler: 'Das ganze Drive löschen geht nicht' });
   await rclone([b.ordner ? 'purge' : 'deletefile', ziel(rel)]).finally(vergessen);
-  protokoll({ wer: 'ich', text: `${b.ordner ? 'Ordner' : 'Datei'} gelöscht (Papierkorb): ${rel}`, art: 'system' });
+  protokoll({ wer: 'ich', text: `${b.ordner ? 'Ordner' : 'Datei'} gelöscht: ${rel}`, art: 'system' });
   return json(200, { ok: true });
 });

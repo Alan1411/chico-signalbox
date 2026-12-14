@@ -81,7 +81,7 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 | `zwischenablage` | clipboard history and snippets | Windows for the watcher |
 | `anmeldedaten` | encrypted password list | |
 | `chats` | ask Claude on your PC. **Claude works without asking for confirmation.** | Claude Code |
-| `dateien` | Google Drive, share links | server, rclone |
+| `dateien` | Files from Google Drive, iCloud, OneDrive, Dropbox, Nextcloud, SFTP, SMB, S3 and more ("Connect storage" on the Files page), share links | rclone |
 | `rdp`, `terminal` | remote desktop, server terminal | server, guacd, python3 |
 | `waechter`, `besucher` | attack detection, visitor counts | server |
 | `briefing` | morning message to your phone | server |
@@ -91,6 +91,14 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 Chats, terminal and remote desktop stay locked until you turn them on under **Settings → Security**.
 
 </details>
+
+## Chat on the sign-in page
+
+Settings → "Chat on the sign-in page": set a 4-digit PIN and anyone who knows it can read and write messages there without an account. Off until you set a PIN. Wrong PINs are limited (5 per address in 15 minutes, 30 a day in total), and so are messages.
+
+## Cloud storage
+
+Open the Files page and press "Connect storage". For Google Drive, OneDrive and Dropbox on a server you paste the text printed by `rclone authorize "drive"` (or `onedrive`, `dropbox`) run on your own PC. One storage is active at a time. iCloud is experimental: it needs your Apple password and 2FA code, Advanced Data Protection must be off, and you have to reconnect about every 30 days.
 
 ## Supported AI tools
 

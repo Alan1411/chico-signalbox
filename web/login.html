@@ -9,7 +9,7 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); }
-    form { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
+    form { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
     h1 { margin: 0; font: 700 15px/1.2 var(--display); letter-spacing: .01em; display: flex; gap: 10px; align-items: center; }
     h1 img { width: 24px; height: 24px; }
     button:hover:not(:disabled) { background: var(--accent-2); }
@@ -24,6 +24,19 @@
     #fehler { color: var(--danger); min-height: 1.5em; margin: 0; font-size: 14px; }
     .reihe { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: stretch; width: 100%; max-width: 720px; }
     .reihe > * { flex: 1 1 300px; max-width: 360px; }
+    [hidden] { display: none !important; }
+    #gast { background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
+    #gast form { max-width: none; background: none; border: 0; padding: 0; }
+    #gast h2 { margin: 0; font-size: 15px; }
+    #gast-liste { height: 260px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    #gast-liste p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+    #gast-liste p.ich b { color: var(--accent); }
+    #gast-liste small { color: var(--text-2); margin: 0 6px; font-size: 11px; }
+    #gast-liste span { display: block; }
+    #gast-webseite { position: absolute; left: -9999px; }
+    #pin { font-family: var(--mono); letter-spacing: .5em; font-size: 18px; }
+    .gast-fehler { color: var(--danger); margin: 0; font-size: 14px; }
+    .gast-fehler:empty { display: none; }
   </style>
 </head>
 <body>
@@ -35,9 +48,25 @@
     <button id="knopf">Anmelden</button>
     <p id="fehler" role="alert"></p>
   </form>
+  <section id="gast" hidden>
+    <h2>Chat</h2>
+    <form id="gast-pin">
+      <label>4-stellige PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <button>Chat öffnen</button>
+    </form>
+    <form id="gast-chat" hidden>
+      <div id="gast-liste" aria-live="polite"></div>
+      <label>Name<input id="gast-name" maxlength="30" required></label>
+      <label>Nachricht<input id="gast-text" maxlength="500" autocomplete="off" required></label>
+      <input id="gast-webseite" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button>Senden</button>
+    </form>
+    <p class="gast-fehler" role="alert"></p>
+  </section>
   </div>
   <script type="module" src="/design.js"></script>
   <script type="module" src="/sprache.js"></script>
   <script src="/login.js"></script>
+  <script src="/gaeste.js"></script>
 </body>
 </html>

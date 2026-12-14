@@ -194,7 +194,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             }
         });
         if let Some(s) = sperre(&z.status).as_ref().filter(|s| !s.is_empty()) { theme::hinweisbox(ui, s); }
-        ui.label(theme::klein(t("Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Löschen landet im Papierkorb von Google Drive.")));
+        ui.label(theme::klein(t("Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Je nach Speicher landet Gelöschtes im Papierkorb oder ist endgültig weg.")));
         ui.horizontal(|ui| {
             ui.label(theme::klein(t("Teilen: Link gültig für")));
             for (tg, n) in [(1u32, "1 Tag"), (7, "7 Tage"), (30, "30 Tage")] { if ui.selectable_label(tage_wert == tg, t(n)).clicked() { z.tage = tg; } }

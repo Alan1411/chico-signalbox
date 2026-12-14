@@ -39,7 +39,7 @@ export const MODULE = {
   zwischenablage: { name: ['Zwischenablage & Ablage', 'Clipboard & snippets'], api: ['/api/zwischenablage'] },
   anmeldedaten: { name: ['Anmeldedaten', 'Credentials'], api: ['/api/anmeldedaten'] },
   chats: { name: ['Chats mit Claude am PC', 'Chats with Claude on the PC'], api: ['/api/chat/'] },
-  dateien: { name: ['Dateien (Google Drive über rclone)', 'Files (Google Drive via rclone)'], api: ['/api/dateien', '/api/freigaben', '/t/'], server: true },
+  dateien: { name: ['Dateien (Cloud-Speicher über rclone)', 'Files (cloud storage via rclone)'], api: ['/api/dateien', '/api/cloud', '/api/freigaben', '/t/'] },
   rdp: { name: ['Remote-Desktop', 'Remote desktop'], api: ['/api/rdp'], server: true },
   terminal: { name: ['Server-Terminal', 'Server terminal'], api: ['/api/terminal'], server: true },
   waechter: { name: ['Wächter (Angriffserkennung)', 'Guard (attack detection)'], api: ['/api/waechter'], server: true },

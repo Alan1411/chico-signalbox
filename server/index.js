@@ -18,6 +18,8 @@ import './tokens/index.js';
 import './statistik.js';
 import './sicherung.js';
 import './zwischenablage.js';
+import './cloud.js';
+import './gaeste.js';
 import './dateien.js';
 import { teilenAnfrage } from './teilen.js';
 import './anmeldedaten.js';
@@ -151,7 +153,7 @@ const server = http.createServer(async (req, res) => {
     // Der Zwischenablage-Wächter am eigenen PC hat keine Anmeldung: lokal darf er ohne (ein Browser schickt immer einen Origin mit)
     const waechterAmPc = !OEFFENTLICH && p === '/api/zwischenablage' && !req.headers.origin;
     // Mit Anmeldung (Internet oder config.json modus lokal) braucht alles mit Daten eine Sitzung (Cookie oder Bearer-Token)
-    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'].includes(p) && !p.startsWith('/api/app/')) {
+    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'].includes(p) && !p.startsWith('/api/app/') && !p.startsWith('/api/gaeste/')) {
       req.sitzung = anmeldung(req);
       if (!req.sitzung) return json(res, 401, { fehler: 'Nicht angemeldet', login: true });
     }

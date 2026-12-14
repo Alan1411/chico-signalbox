@@ -604,7 +604,7 @@
   "Freigabe-Links ansehen oder zurückziehen": ["View or revoke share links", "Zobacz lub unieważnij linki udostępniania"],
   "Neuer Ordner": ["New folder", "Nowy folder"],
   "In diesem Ordner suchen": ["Search in this folder", "Szukaj w tym folderze"],
-  "Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Löschen landet im Papierkorb von Google Drive.": ["You can also drag files into the window. Download saves to Downloads. Delete moves to Google Drive trash.", "Pliki można też przeciągnąć do okna. Pobieranie zapisuje do Pobranych. Usunięcie przenosi do kosza Google Drive."],
+  "Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Je nach Speicher landet Gelöschtes im Papierkorb oder ist endgültig weg.": ["You can also drag files into the window. Download saves to Downloads. Depending on the storage, deleted items go to the trash or are gone for good.Depending on the storage, deleted items go to the trash or are gone for good.", "Pliki można też przeciągnąć do okna. Pobieranie zapisuje do Pobranych. Zależnie od dysku usunięte pliki trafiają do kosza albo znikają na zawsze.Zależnie od dysku usunięte pliki trafiają do kosza albo znikają na zawsze."],
   "Teilen: Link gültig für": ["Share: link valid for", "Udostępnij: link ważny przez"],
   "1 Tag": ["1 day", "1 dzień"],
   "· Originale, nichts wird komprimiert": ["· originals, nothing compressed", "· oryginały, bez kompresji"],

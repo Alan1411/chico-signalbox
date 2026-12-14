@@ -1,9 +1,10 @@
-// Dateimanager für dein Google Drive (über rclone auf dem Server). Pfad steht in der Adresse: #/dateien/Ordner/Unterordner
+// Dateimanager für deinen Cloud-Speicher (über rclone auf dem Server). Pfad steht in der Adresse: #/dateien/Ordner/Unterordner
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
 import { api, toast, useRoute, geh, datumZeit, groesse, dateiHochladen } from '../util.js';
 import { Fehler, Skeleton, Leer } from '../komponenten.js';
 import { TeilenDialog, LinksDialog } from './freigaben.js';
+import { SpeicherDialog } from './speicher.js';
 
 const ANSEHEN = /\.(pdf|png|jpe?g|gif|webp|heic|mp4|mov|mp3|m4a|wav|txt|md|json|csv|log)$/i;
 const BILD = /\.(png|jpe?g|gif|webp)$/i;
@@ -23,6 +24,11 @@ export function Dateien() {
   const [links, setLinks] = useState(0); // aktive Freigabe-Links
   const linksZaehlen = () => api('/api/freigaben').then((r) => setLinks(r.eintraege.filter((e) => !e.abgelaufen).length)).catch(() => {});
   useEffect(() => { linksZaehlen(); }, []);
+  const [cloud, setCloud] = useState(null);
+  const [speicherOffen, setSpeicherOffen] = useState(false);
+  const cloudLaden = () => api('/api/cloud').then(setCloud).catch(() => {});
+  useEffect(() => { cloudLaden(); }, []);
+  const speicher = cloud?.aktiv?.name || 'Google Drive';
 
   const laden = () => api(`/api/dateien?pfad=${encodeURIComponent(pfad)}`).then(setD).catch((e) => setD({ fehler: e.message, eintraege: [] }));
   useEffect(() => { setD(null); setSuche(''); laden(); }, [pfad]);
@@ -51,7 +57,7 @@ export function Dateien() {
     if (name && name !== e.name) await api('/api/dateien/umbenennen', { body: { von: verbinden(pfad, e.name), nach: verbinden(pfad, name) } });
   });
   const loeschen = (e) => versuch(async () => {
-    if (confirm(`${e.ordner ? 'Ordner' : 'Datei'} „${e.name}“ löschen?${e.ordner ? '\nAlles darin wird mitgelöscht.' : ''}\n\nLandet im Papierkorb von Google Drive.`))
+    if (confirm(`${e.ordner ? 'Ordner' : 'Datei'} „${e.name}“ löschen?${e.ordner ? '\nAlles darin wird mitgelöscht.' : ''}\n\n${cloud?.aktiv && !cloud.aktiv.papierkorb ? 'Achtung: endgültig gelöscht, kein Papierkorb.' : `Landet im Papierkorb von ${speicher}.`}`))
       await api('/api/dateien/loeschen', { body: { pfad: verbinden(pfad, e.name), ordner: e.ordner } });
   });
 
@@ -63,11 +69,12 @@ export function Dateien() {
       onDrop=${(e) => { e.preventDefault(); setZiehen(false); if (e.dataTransfer.files.length) hochladen([...e.dataTransfer.files]); }}>
     <div class="karte-kopf" style="flex-wrap:wrap">
       <nav class="pfad" aria-label="Ordnerpfad">
-        <button class="knopf klein" onClick=${() => zuOrdner('')}><${Icon} n="dateien" /> Google Drive</button>
+        <button class="knopf klein" onClick=${() => zuOrdner('')}><${Icon} n="dateien" /> ${speicher}</button>
         ${teile.map((t, i) => html`<span class="muted">/</span><button class="knopf klein" onClick=${() => zuOrdner(teile.slice(0, i + 1).join('/'))}>${t}</button>`)}
       </nav>
       <div class="rechts">
         <input type="search" placeholder="In diesem Ordner suchen" value=${suche} onInput=${(e) => setSuche(e.target.value)} style="width:200px" aria-label="Suchen" />
+        ${cloud && html`<button class="knopf klein" onClick=${() => setSpeicherOffen(true)} title="Google Drive, iCloud, OneDrive, Dropbox und andere">Speicher verbinden</button>`}
         <button class="knopf klein" onClick=${neuerOrdner}><${Icon} n="ordnerPlus" /> Ordner</button>
         <button class="knopf klein" onClick=${() => setTeilen('senden')} title="Dateien oder Fotos im Original per Link verschicken"><${Icon} n="senden" /> Senden</button>
         <button class="knopf klein" onClick=${() => setLinksOffen(true)} title="Freigabe-Links ansehen oder zurückziehen"><${Icon} n="link" /> Links${links ? ` (${links})` : ''}</button>
@@ -97,5 +104,6 @@ export function Dateien() {
       </tbody></table></div>`}
   </section>
   ${teilen && html`<${TeilenDialog} eintrag=${teilen === 'senden' ? null : teilen} pfad=${pfad} onClose=${() => { setTeilen(null); laden(); }} danach=${linksZaehlen} />`}
+  ${speicherOffen && html`<${SpeicherDialog} cloud=${cloud} onClose=${() => setSpeicherOffen(false)} danach=${() => { cloudLaden(); linksZaehlen(); setD(null); zuOrdner(''); laden(); }} />`}
   ${linksOffen && html`<${LinksDialog} onClose=${() => setLinksOffen(false)} danach=${linksZaehlen} />`}`;
 }

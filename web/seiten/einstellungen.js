@@ -3,6 +3,7 @@ import { Icon } from '../icons.js';
 import { useStore, aktion, api, toast, KIS, WER, werName, datum, datumZeit, zahl, cssVar } from '../util.js';
 import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
+import { GaesteChat } from './gaestechat.js';
 import { SPRACHEN } from '../sprache.js';
 import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
@@ -50,6 +51,7 @@ export function Einstellungen() {
       ${an('briefing') && html`<${Briefing} e=${e} />`}
     </div>
     ${an('tokens') && html`<${Preise} e=${e} />`}
+    <${Tresor} titel="Chat auf der Login-Seite" hinweis="PIN setzen und Nachrichten verwalten."><${GaesteChat} /></${Tresor}>
     <${Tresor} titel="Sicherungen" hinweis="Sicherungen enthalten alle deine Daten und lassen sich zurückspielen."><${Sicherung} /></${Tresor}>`;
 }
 
