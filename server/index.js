@@ -76,10 +76,14 @@ export async function body(req, limit = 30 * 1024 * 1024) {
 const BILD_ENDUNGEN = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 function statisch(res, basis, rel, anhang = false) {
   const datei = path.resolve(basis, '.' + path.posix.normalize('/' + rel));
-  if (!datei.startsWith(basis + path.sep) || !fs.existsSync(datei) || fs.statSync(datei).isDirectory()) return false;
+  if (!datei.startsWith(basis + path.sep) || !fs.existsSync(datei)) return false;
+  const st = fs.statSync(datei);
+  if (st.isDirectory()) return false;
   const ext = path.extname(datei).toLowerCase();
-  // Schriften und KI-Modelle (.bin, 7 MB) ändern sich nie: eine Woche zwischenspeichern, sonst lädt jeder Seitenaufruf alles neu
-  const kopf = { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.woff2' || ext === '.bin' ? 'public, max-age=604800' : 'no-cache' };
+  // Schriften und KI-Modelle (.bin, 7 MB) ändern sich nie: eine Woche zwischenspeichern, sonst lädt jeder Seitenaufruf alles neu.
+  // Alles andere fragt der Browser jedes Mal nach; mit der Kennung (Größe und Änderungszeit) heißt die Antwort meist nur 304.
+  const kopf = { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.woff2' || ext === '.bin' ? 'public, max-age=604800' : 'no-cache',
+    etag: `"${st.size.toString(36)}-${Math.trunc(st.mtimeMs).toString(36)}"` };
   // Anhänge können beliebige Dateien sein (Eingang in Originalqualität): im Browser angezeigt werden nur echte Bilder,
   // alles andere (HTML, SVG, Skripte …) nur als Download und in der Sandbox
   if (anhang) {
@@ -89,6 +93,11 @@ function statisch(res, basis, rel, anhang = false) {
       kopf['content-type'] = 'application/octet-stream';
       kopf['content-disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(datei))}`;
     }
+  }
+  if (String(res.req?.headers['if-none-match'] || '').split(',').some((t) => t.trim().replace(/^W\//, '') === kopf.etag)) {
+    res.writeHead(304, kopf);
+    res.end();
+    return true;
   }
   res.writeHead(200, kopf);
   fs.createReadStream(datei).pipe(res);

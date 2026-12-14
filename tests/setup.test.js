@@ -84,6 +84,15 @@ test('frische lokale Installation: einrichten, starten, anmelden, leere Seiten l
   for (const p of ['/', '/app.js', '/app.css', ...fs.readdirSync(path.join(ziel, 'web', 'seiten')).map((d) => `/seiten/${d}`)]) {
     assert.equal((await hole(p)).status, 200, p);
   }
+  // Neuladen: unveränderte Dateien kommen als 304 ohne Inhalt, eine geänderte wieder ganz
+  const etag = (await hole('/app.js')).headers.get('etag');
+  assert.match(etag, /^"[0-9a-z]+-[0-9a-z]+"$/);
+  const nochmal = (marke) => fetch(basis + '/app.js', { headers: { Cookie: cookie, 'If-None-Match': marke } });
+  const gleich = await nochmal(`"x", W/${etag}`);
+  assert.equal(gleich.status, 304);
+  assert.equal(await gleich.text(), '');
+  fs.appendFileSync(path.join(ziel, 'web', 'app.js'), '\n// geändert\n');
+  assert.equal((await nochmal(etag)).status, 200);
   assert.equal((await hole('/api/fristen/gibtsnicht')).status, 404);
   assert.equal((await hole('/api/terminal/befehle')).status, 404, 'Server-Modul ist lokal aus');
 });
