@@ -62,8 +62,24 @@ test('Dateimanager: Liste, Hochladen, Laden, Ordner, Umbenennen, Löschen', { sk
     assert.equal((await post('/api/dateien/umbenennen', { von: 'notiz.txt', nach: 'seite.html' })).status, 409);
     assert.equal((await post('/api/dateien/umbenennen', { von: 'notiz.txt', nach: 'Neu/notiz2.txt' })).status, 200);
     assert.equal(fs.readFileSync(path.join(drive, 'Neu', 'notiz2.txt'), 'utf8'), 'Hallo Drive');
-    assert.equal((await post('/api/dateien/loeschen', { pfad: 'Neu', ordner: true })).status, 200);
+    assert.equal(fs.readFileSync(path.join(drive, 'seite.html'), 'utf8'), '<script>alert(1)</script>'); // die 409 hat nichts überschrieben
+
+    // Verschieben: ein Ordner samt Inhalt in einen anderen, nie in sich selbst; beide Ordner zeigen es sofort
+    const namenIn = async (p) => (await (await holen('/api/dateien?pfad=' + encodeURIComponent(p))).json()).eintraege.map((e) => e.name);
+    assert.equal((await post('/api/dateien/ordner', { pfad: 'Ablage' })).status, 200);
+    assert.deepEqual(await namenIn('Ablage'), []);
+    assert.ok((await namenIn('')).includes('Neu'));
+    assert.equal((await post('/api/dateien/umbenennen', { von: 'Neu', nach: 'Neu/Unter/Neu' })).status, 400);
+    assert.equal((await post('/api/dateien/umbenennen', { von: 'Neu', nach: 'Ablage/Neu' })).status, 200);
+    assert.equal(fs.readFileSync(path.join(drive, 'Ablage', 'Neu', 'notiz2.txt'), 'utf8'), 'Hallo Drive');
     assert.equal(fs.existsSync(path.join(drive, 'Neu')), false);
+    assert.deepEqual(await namenIn('Ablage'), ['Neu']);
+    assert.ok(!(await namenIn('')).includes('Neu'));
+    assert.equal((await post('/api/dateien/umbenennen', { von: 'seite.html', nach: 'Ablage/Neu/seite.html' })).status, 200);
+    assert.deepEqual(await namenIn('Ablage/Neu'), ['notiz2.txt', 'seite.html']);
+    assert.equal((await post('/api/dateien/umbenennen', { von: 'gibtsnicht.txt', nach: 'Ablage/x.txt' })).status, 404);
+    assert.equal((await post('/api/dateien/loeschen', { pfad: 'Ablage', ordner: true })).status, 200);
+    assert.equal(fs.existsSync(path.join(drive, 'Ablage')), false);
     assert.equal((await post('/api/dateien/loeschen', { pfad: '' })).status, 400);
 
     // Gemerkte Ordner: Änderung von außen erst nach dem Nachladen im Hintergrund, Änderung über die API sofort

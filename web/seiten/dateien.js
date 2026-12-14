@@ -2,7 +2,7 @@
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
 import { api, toast, useRoute, geh, datumZeit, groesse, dateiHochladen } from '../util.js';
-import { Fehler, Skeleton, Leer } from '../komponenten.js';
+import { Fehler, Skeleton, Leer, Dialog } from '../komponenten.js';
 import { TeilenDialog, LinksDialog } from './freigaben.js';
 import { SpeicherDialog } from './speicher.js';
 
@@ -20,6 +20,7 @@ export function Dateien() {
   const [hoch, setHoch] = useState(null); // { name, prozent }
   const [ziehen, setZiehen] = useState(false);
   const [teilen, setTeilen] = useState(null); // null | 'senden' | Eintrag aus der Liste
+  const [schieben, setSchieben] = useState(null); // Eintrag, der in einen anderen Ordner soll
   const [linksOffen, setLinksOffen] = useState(false);
   const [links, setLinks] = useState(0); // aktive Freigabe-Links
   const linksZaehlen = () => api('/api/freigaben').then((r) => setLinks(r.eintraege.filter((e) => !e.abgelaufen).length)).catch(() => {});
@@ -99,11 +100,58 @@ export function Dateien() {
               ${!e.ordner && html`<a class="icon-knopf" href=${ladenUrl(p)} download=${e.name} aria-label=${`${e.name} herunterladen`} title="Herunterladen"><${Icon} n="download" /></a>`}
               <button class="icon-knopf" onClick=${() => setTeilen(e)} aria-label=${`${e.name} per Link teilen`} title="Per Link teilen (Original)"><${Icon} n="link" /></button>
               <button class="icon-knopf" onClick=${umbenennen(e)} aria-label=${`${e.name} umbenennen`} title="Umbenennen"><${Icon} n="stift" /></button>
+              <button class="icon-knopf" onClick=${() => setSchieben(e)} aria-label=${`${e.name} verschieben`} title="In einen anderen Ordner verschieben"><${Icon} n="verschieben" /></button>
               <button class="icon-knopf" onClick=${loeschen(e)} aria-label=${`${e.name} löschen`} title="Löschen"><${Icon} n="loeschen" /></button></td></tr>`;
         })}
       </tbody></table></div>`}
   </section>
   ${teilen && html`<${TeilenDialog} eintrag=${teilen === 'senden' ? null : teilen} pfad=${pfad} onClose=${() => { setTeilen(null); laden(); }} danach=${linksZaehlen} />`}
+  ${schieben && html`<${VerschiebenDialog} eintrag=${schieben} pfad=${pfad} speicher=${speicher} onClose=${() => setSchieben(null)} fertig=${() => { setSchieben(null); laden(); }} />`}
   ${speicherOffen && html`<${SpeicherDialog} cloud=${cloud} onClose=${() => setSpeicherOffen(false)} danach=${() => { cloudLaden(); linksZaehlen(); setD(null); zuOrdner(''); laden(); }} />`}
   ${linksOffen && html`<${LinksDialog} onClose=${() => setLinksOffen(false)} danach=${linksZaehlen} />`}`;
+}
+
+// Zielordner wählen und dorthin verschieben (Server: /api/dateien/umbenennen mit dem neuen Pfad)
+function VerschiebenDialog({ eintrag, pfad, speicher, onClose, fertig }) {
+  const quelle = verbinden(pfad, eintrag.name);
+  const [ort, setOrt] = useState(pfad);
+  const [ordner, setOrdner] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState('');
+  useEffect(() => {
+    let weg = false;
+    setOrdner(null);
+    api(`/api/dateien?pfad=${encodeURIComponent(ort)}`).then((r) => { if (!weg) setOrdner(r.eintraege.filter((e) => e.ordner)); },
+      (e) => { if (!weg) { setOrdner([]); setFehler(e.message); } });
+    return () => { weg = true; };
+  }, [ort]);
+  const innen = (p) => eintrag.ordner && (p === quelle || p.startsWith(quelle + '/')); // ein Ordner passt nicht in sich selbst
+  const teile = ort ? ort.split('/') : [];
+  const los = async () => {
+    setBusy(true); setFehler('');
+    try {
+      await api('/api/dateien/umbenennen', { body: { von: quelle, nach: verbinden(ort, eintrag.name) } });
+      toast(`Verschoben nach ${teile.at(-1) || speicher}`);
+      fertig();
+    } catch (e) { setFehler(e.message); setBusy(false); }
+  };
+  return html`<${Dialog} titel=${`„${eintrag.name}“ verschieben`} onClose=${onClose} fuss=${html`
+      <button class="knopf" onClick=${onClose}>Abbrechen</button>
+      <button class="knopf primaer" disabled=${busy || ort === pfad || innen(ort)} onClick=${los}><${Icon} n="verschieben" /> ${busy ? 'Verschiebt …' : 'Hierher verschieben'}</button>`}>
+    <nav class="pfad" aria-label="Zielordner" style="margin-bottom:10px">
+      <button class="knopf klein" onClick=${() => setOrt('')}><${Icon} n="dateien" /> ${speicher}</button>
+      ${teile.map((t, i) => html`<span class="muted">/</span><button class="knopf klein" onClick=${() => setOrt(teile.slice(0, i + 1).join('/'))}>${t}</button>`)}
+    </nav>
+    ${!ordner ? html`<${Skeleton} zeilen=${5} />` : html`<div class="tabelle-huelle" style="max-height:50vh"><table class="tabelle dateien"><tbody>
+      ${teile.length > 0 && html`<tr><td><button class="link-knopf" onClick=${() => setOrt(teile.slice(0, -1).join('/'))}><${Icon} n="zurueck" /> eine Ebene hoch</button></td></tr>`}
+      ${ordner.map((o) => {
+        const p = verbinden(ort, o.name);
+        return html`<tr key=${o.name}><td>${innen(p) ? html`<span class="muted"><${Icon} n="ordner" /> ${o.name}</span>`
+          : html`<button class="link-knopf" onClick=${() => setOrt(p)}><${Icon} n="ordner" /> ${o.name}</button>`}</td></tr>`;
+      })}
+      ${!ordner.length && html`<tr><td class="muted">Hier sind keine Unterordner.</td></tr>`}
+    </tbody></table></div>`}
+    <p class="muted klein" style="margin-top:10px">${ort === pfad ? 'Liegt schon hier. Öffne den Ordner, in den es soll.' : innen(ort) ? 'Ein Ordner kann nicht in sich selbst.' : 'Wird in den geöffneten Ordner verschoben.'}</p>
+    <${Fehler} text=${fehler} />
+  </${Dialog}>`;
 }

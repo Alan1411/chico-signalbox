@@ -1,7 +1,7 @@
 // Dateimanager: dein Google Drive über rclone (Remote „gdrive:“, einrichten mit scripts/drive-einrichten.ps1).
 // Liste, Ansehen/Herunterladen, Hochladen, Ordner anlegen, Umbenennen/Verschieben, Löschen (landet im Drive-Papierkorb).
-import fs from 'node:fs';
-import os from 'node:os';
+import crypto from 'node:crypto';
+import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { route, bus } from './router.js';
@@ -43,20 +43,73 @@ function rcloneFehler(err, code) {
   return fehler(`Speicher: ${err.trim().split('\n').at(-1) || `rclone Code ${code}`}`, 502);
 }
 
-// Ordner merken: jeder rclone-Aufruf dauert rund eine Sekunde. Gemerkte Ordner kommen sofort und werden im Hintergrund erneuert,
-// Unterordner werden vorausgeladen. Änderungen über die Signalbox leeren alles; Änderungen von außen sieht man beim zweiten Öffnen.
+// Ein dauerhaft laufendes rclone („rcd“) spart bei jedem Aufruf den Programmstart und das Auflösen des Pfads
+// (Google Drive: rund 300 ms je Ordnerebene). Nur auf 127.0.0.1, das Passwort steht in der Umgebung, nie in der Befehlszeile
+// (die kann jeder Benutzer des Servers lesen). Lesen und Schreiben im Speicher läuft darüber, Hoch- und Herunterladen
+// weiter über eigene rclone-Aufrufe (Datenströme). Stirbt der Dienst, startet ihn der nächste Aufruf neu.
+let dienst = null, dienstProzess = null;
+const freierPort = () => new Promise((ok, nein) => {
+  const s = net.createServer().once('error', nein);
+  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
+});
+function dienstHolen() {
+  if (dienst) return dienst;
+  const d = dienst = (async () => {
+    const port = await freierPort();
+    const pass = crypto.randomBytes(24).toString('base64url');
+    const p = dienstProzess = spawn(RCLONE, ['rcd', '--rc-addr', `127.0.0.1:${port}`], { windowsHide: true, stdio: 'ignore', env: { ...process.env, RCLONE_RC_USER: 'signalbox', RCLONE_RC_PASS: pass } });
+    let tot = null;
+    p.on('error', (e) => { tot = e; });
+    p.on('exit', () => { tot ||= new Error('rclone beendet'); if (dienst === d) dienst = null; });
+    p.unref();
+    const x = { url: `http://127.0.0.1:${port}/`, auth: `Basic ${Buffer.from(`signalbox:${pass}`).toString('base64')}` };
+    for (let i = 0; i < 100 && !tot; i++) { // höchstens 10 s
+      if (await fetch(x.url + 'rc/noop', { method: 'POST', headers: { authorization: x.auth } }).then((r) => r.ok, () => false)) return x;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    p.kill();
+    throw tot?.code === 'ENOENT' ? fehler('rclone ist nicht installiert', 503) : fehler('Speicher: rclone startet nicht', 503);
+  })();
+  d.catch(() => { if (dienst === d) dienst = null; });
+  return d;
+}
+// rclone mit beenden. Bei Signalen sorgen systemd (ganze Dienstgruppe) und Windows (Job-Objekt) dafür.
+process.on('exit', () => dienstProzess?.kill());
+// Ordner, die außerhalb der Signalbox umbenannt oder gelöscht wurden, merkt sich rclone sonst, solange es läuft
+setInterval(() => { if (dienst) rc('fscache/clear').catch(() => {}); }, 10 * 60 * 1000).unref();
+
+async function rc(befehl, werte = {}, zeit = 120000) {
+  const d = await dienstHolen();
+  const r = await fetch(d.url + befehl, { method: 'POST', headers: { authorization: d.auth, 'content-type': 'application/json' }, body: JSON.stringify(werte), signal: AbortSignal.timeout(zeit) })
+    .catch((e) => { throw fehler(`Speicher: ${e.name === 'TimeoutError' ? 'keine Antwort' : 'Verbindung zu rclone abgebrochen'}`, 502); });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw rcloneFehler(String(j.error || ''), r.status);
+  return j;
+}
+const liste = async (rel, opt = {}) => (await rc('operations/list', { fs: remote(), remote: rel, opt })).list || [];
+const gibtEs = async (rel) => !!(await rc('operations/stat', { fs: remote(), remote: rel })).item;
+const eltern = (rel) => rel.split('/').slice(0, -1).join('/');
+
+// Ordner merken: jeder Abruf beim Speicher dauert einige hundert Millisekunden. Gemerkte Ordner kommen sofort und werden im Hintergrund erneuert,
+// Unterordner werden vorausgeladen. Eine Änderung über die Signalbox vergisst nur die betroffenen Ordner; Änderungen von außen sieht man beim zweiten Öffnen.
 const MERK_MS = Number(process.env.KZ_DRIVE_MERKEN_MS ?? 15 * 60 * 1000);
 const merk = new Map(); // rel -> { zeit, eintraege }
 const laufend = new Map(); // rel -> Promise
 let stand = 0; // zählt Änderungen, damit eine ältere, noch laufende Abfrage nichts Veraltetes merkt
-const vergessen = () => { stand++; merk.clear(); laufend.clear(); };
-bus.addEventListener('speicher', () => { vergessen(); wartend = []; });
+// geänderte Pfade: deren Ordner, sie selbst und alles darunter
+function vergessen(...pfade) {
+  stand++;
+  for (const k of new Set([...merk.keys(), ...laufend.keys()])) {
+    if (pfade.some((p) => k === eltern(p) || k === p || k.startsWith(p + '/'))) { merk.delete(k); laufend.delete(k); }
+  }
+}
+bus.addEventListener('speicher', () => { stand++; merk.clear(); laufend.clear(); wartend = []; if (dienst) rc('fscache/clear').catch(() => {}); });
 
 function ordnerHolen(rel) {
   if (laufend.has(rel)) return laufend.get(rel);
   const vorher = stand;
-  const p = rclone(['lsjson', ziel(rel), '--max-depth', '1']).then((aus) => {
-    const eintraege = JSON.parse(aus || '[]').map((x) => ({ name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size, typ: x.MimeType || null, geaendert: x.ModTime || null }))
+  const p = liste(rel).then((roh) => {
+    const eintraege = roh.map((x) => ({ name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size, typ: x.MimeType || null, geaendert: x.ModTime || null }))
       .sort((a, b) => (b.ordner - a.ordner) || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }));
     if (vorher === stand) merk.set(rel, { zeit: Date.now(), eintraege });
     return eintraege;
@@ -104,20 +157,18 @@ route('GET', '/api/dateien/laden', ({ url, res, json }) => {
 
 // Was zu einem Pfad im Drive gehört (Ordner? Größe?). Wirft 404, wenn es ihn nicht gibt.
 export async function dateiInfo(rel) {
-  const teile = rel.split('/');
-  const name = teile.pop();
-  const liste = JSON.parse(await rclone(['lsjson', ziel(teile.join('/')), '--max-depth', '1']) || '[]');
-  const x = liste.find((e) => e.Name === name);
+  const name = rel.split('/').pop();
+  const x = (await liste(eltern(rel))).find((e) => e.Name === name);
   if (!x) throw fehler('Nicht gefunden', 404);
   return { name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size };
 }
 
 // Alle Dateien in einem Ordner, auch in Unterordnern (für Freigabe-Links). Halbfertige Uploads zählen nicht.
 export async function dateiListe(rel, max = 1000) {
-  const liste = JSON.parse(await rclone(['lsjson', ziel(rel), '-R', '--files-only']) || '[]');
-  return liste.filter((x) => !x.Name.includes('.kz-upload-'))
-    .sort((a, b) => a.Path.localeCompare(b.Path, 'de', { numeric: true, sensitivity: 'base' })).slice(0, max)
-    .map((x) => ({ rel: x.Path, name: x.Name, groesse: x.Size }));
+  const vorne = rel ? rel.length + 1 : 0; // rclone nennt die Pfade ab der Wurzel des Speichers
+  return (await liste(rel, { recurse: true, filesOnly: true })).filter((x) => !x.Name.includes('.kz-upload-'))
+    .map((x) => ({ rel: x.Path.slice(vorne), name: x.Name, groesse: x.Size }))
+    .sort((a, b) => a.rel.localeCompare(b.rel, 'de', { numeric: true, sensitivity: 'base' })).slice(0, max);
 }
 
 // Eine Datei aus dem Drive an den Browser schicken (Download oder, bei harmlosen Typen, Ansehen). `json(status, daten)` meldet Fehler.
@@ -165,13 +216,14 @@ route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
   req.on('aborted', abbrechen);
   // erst unter Zwischennamen, dann umbenennen: ein Abbruch zerstört nie eine vorhandene Datei gleichen Namens
   const tmp = `${rel}.kz-upload-${process.pid}-${Date.now()}`;
-  try { await rclone(['rcat', ziel(tmp)], { eingabe: req, zeit: 60 * 60 * 1000, prozess: (p) => (kind = p) }); } catch (e) { if (!abgebrochen) { await rclone(['deletefile', ziel(tmp)]).catch(() => {}); throw e; } }
+  const wegraeumen = () => rc('operations/deletefile', { fs: remote(), remote: tmp }).catch(() => {});
+  try { await rclone(['rcat', ziel(tmp)], { eingabe: req, zeit: 60 * 60 * 1000, prozess: (p) => (kind = p) }); } catch (e) { if (!abgebrochen) { await wegraeumen(); throw e; } }
   if (abgebrochen) {
-    await rclone(['deletefile', ziel(tmp)]).catch(() => {});
+    await wegraeumen();
     return json(413, { fehler: 'Hochladen abgebrochen (zu groß oder Verbindung weg)' });
   }
-  await rclone(['moveto', ziel(tmp), ziel(rel)]);
-  vergessen();
+  await bewegen(tmp, rel, false);
+  vergessen(rel);
   protokoll({ wer: 'ich', text: `Datei hochgeladen: ${rel}`, art: 'system' });
   return json(200, { ok: true, pfad: rel, groesse: n });
 });
@@ -179,22 +231,31 @@ route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
 route('POST', '/api/dateien/ordner', async ({ body, json }) => {
   const rel = relPfad((await body()).pfad);
   if (!rel) return json(400, { fehler: 'Name fehlt' });
-  await rclone(['mkdir', ziel(rel)]);
-  vergessen();
+  await rc('operations/mkdir', { fs: remote(), remote: rel });
+  vergessen(rel);
   return json(200, { ok: true, pfad: rel });
 });
 
+// Ordner mit allem darin oder eine einzelne Datei; Achtung: rclone überschreibt hier ein vorhandenes Ziel ohne zu fragen
+const bewegen = (von, nach, ordner) => (ordner
+  ? rc('sync/move', { srcFs: ziel(von), dstFs: ziel(nach), deleteEmptySrcDirs: true, createEmptySrcDirs: true }, 30 * 60 * 1000) // Speicher ohne eigenes Verschieben kopieren Datei für Datei
+  : rc('operations/movefile', { srcFs: remote(), srcRemote: von, dstFs: remote(), dstRemote: nach }));
+
+// Umbenennen und Verschieben (nach = neuer Pfad, auch in einem anderen Ordner)
 route('POST', '/api/dateien/umbenennen', async ({ body, json }) => {
   const b = await body();
   const von = relPfad(b.von), nach = relPfad(b.nach);
   if (!von || !nach) return json(400, { fehler: 'Pfad fehlt' });
   if (von === nach) return json(200, { ok: true });
-  // nichts überschreiben
-  // nur „nicht gefunden“ heißt frei; jeder andere Fehler bricht ab. --immutable: vorhandene Dateien nie überschreiben
-  const da = await rclone(['lsjson', ziel(nach), '--max-depth', '0']).then((t) => JSON.parse(t || '[]').length > 0, (e) => { if (e.status === 404) return false; throw e; });
-  if (da) return json(409, { fehler: 'Das Ziel gibt es schon' });
-  await rclone(['moveto', '--immutable', ziel(von), ziel(nach)]).finally(vergessen);
-  protokoll({ wer: 'ich', text: `Datei umbenannt: ${von} → ${nach}`, art: 'system' });
+  if (nach.startsWith(von + '/')) return json(400, { fehler: 'Ein Ordner kann nicht in sich selbst verschoben werden' });
+  // Ordner oder Datei? Steht meist schon in der gemerkten Liste, sonst beim Speicher nachfragen
+  const gemerkt = frisch(eltern(von))?.eintraege.find((e) => e.name === von.split('/').pop());
+  const ordner = gemerkt ? gemerkt.ordner : (await rc('operations/stat', { fs: remote(), remote: von })).item?.IsDir;
+  if (ordner === undefined) return json(404, { fehler: 'Nicht gefunden' });
+  // nichts überschreiben: direkt davor nachsehen (rclone selbst würde das Ziel ersetzen)
+  if (await gibtEs(nach)) return json(409, { fehler: 'Das Ziel gibt es schon' });
+  await bewegen(von, nach, ordner).finally(() => vergessen(von, nach));
+  protokoll({ wer: 'ich', text: `${ordner ? 'Ordner' : 'Datei'} ${eltern(von) === eltern(nach) ? 'umbenannt' : 'verschoben'}: ${von} → ${nach}`, art: 'system' });
   return json(200, { ok: true, pfad: nach });
 });
 
@@ -203,7 +264,7 @@ route('POST', '/api/dateien/loeschen', async ({ body, json }) => {
   const b = await body();
   const rel = relPfad(b.pfad);
   if (!rel) return json(400, { fehler: 'Das ganze Drive löschen geht nicht' });
-  await rclone([b.ordner ? 'purge' : 'deletefile', ziel(rel)]).finally(vergessen);
+  await rc(b.ordner ? 'operations/purge' : 'operations/deletefile', { fs: remote(), remote: rel }).finally(() => vergessen(rel));
   protokoll({ wer: 'ich', text: `${b.ordner ? 'Ordner' : 'Datei'} gelöscht: ${rel}`, art: 'system' });
   return json(200, { ok: true });
 });

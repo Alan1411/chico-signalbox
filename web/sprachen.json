@@ -3964,5 +3964,18 @@
  "Alle löschen": ["Delete all", "Usuń wszystko"],
  "Antworten": ["Reply", "Odpowiedz"],
  "Neue PIN (4 Ziffern)": ["New PIN (4 digits)", "Nowy PIN (4 cyfry)"],
- "Falsche PIN": ["Wrong PIN", "Błędny PIN"]
+ "Falsche PIN": ["Wrong PIN", "Błędny PIN"],
+ "{} verschieben": ["Move {}", "Przenieś {}"],
+ "„{}“ verschieben": ["Move “{}”", "Przenieś „{}”"],
+ "In einen anderen Ordner verschieben": ["Move to another folder", "Przenieś do innego folderu"],
+ "Hierher verschieben": ["Move here", "Przenieś tutaj"],
+ "Verschiebt …": ["Moving …", "Przenoszenie …"],
+ "Verschoben nach {}": ["Moved to {}", "Przeniesiono do {}"],
+ "Zielordner": ["Destination folder", "Folder docelowy"],
+ "Hier sind keine Unterordner.": ["No subfolders here.", "Brak podfolderów."],
+ "Liegt schon hier. Öffne den Ordner, in den es soll.": ["Already here. Open the folder it should go to.", "Już tu jest. Otwórz folder docelowy."],
+ "Ein Ordner kann nicht in sich selbst.": ["A folder can't go inside itself.", "Folder nie może trafić do samego siebie."],
+ "Wird in den geöffneten Ordner verschoben.": ["Goes into the folder that is open.", "Trafi do otwartego folderu."],
+ "Das Ziel gibt es schon": ["That already exists there", "To już tam istnieje"],
+ "Ein Ordner kann nicht in sich selbst verschoben werden": ["A folder can't be moved into itself", "Folderu nie można przenieść do samego siebie"]
 }

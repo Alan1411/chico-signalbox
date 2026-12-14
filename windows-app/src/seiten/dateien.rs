@@ -20,6 +20,8 @@ pub struct Zustand {
     suche: String,
     neuer_ordner: String,
     umbenennen: Option<(String, String)>,
+    /// wird gerade verschoben: (Pfad, Name, Ordner?); Ziel ist der Ordner, den man danach öffnet
+    schieben: Option<(String, String, bool)>,
     loeschen: Option<String>,
     status: Arc<Mutex<Option<String>>>,
     /// Gültigkeit neuer Links in Tagen (0 = nicht gewählt, gilt als 7)
@@ -38,6 +40,13 @@ pub(super) fn kodieren(s: &str) -> String {
 }
 fn verbinden(a: &str, b: &str) -> String {
     if a.is_empty() { b.to_string() } else { format!("{a}/{b}") }
+}
+fn eltern(p: &str) -> &str {
+    p.rsplit_once('/').map_or("", |(a, _)| a)
+}
+/// Darf `quelle` in den Ordner `ziel`? Nicht dorthin, wo es schon liegt, und ein Ordner nie in sich selbst.
+fn darf_hierher(quelle: &str, ordner: bool, ziel: &str) -> bool {
+    eltern(quelle) != ziel && !(ordner && (ziel == quelle || ziel.starts_with(&format!("{quelle}/"))))
 }
 pub(super) fn groesse(n: Option<f64>) -> String {
     let Some(n) = n.filter(|n| *n >= 0.0) else { return "–".into() };
@@ -194,6 +203,24 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             }
         });
         if let Some(s) = sperre(&z.status).as_ref().filter(|s| !s.is_empty()) { theme::hinweisbox(ui, s); }
+        if let Some((quelle, name, ordner)) = z.schieben.clone() {
+            theme::hinweisbox(ui, &t(&format!("„{name}“ verschieben: Zielordner öffnen, dann „Hierher verschieben“.")));
+            ui.horizontal(|ui| {
+                let geht = darf_hierher(&quelle, ordner, &z.pfad);
+                if ui.add_enabled_ui(geht, |ui| theme::primaer(ui, "Hierher verschieben")).inner.clicked() {
+                    let (von, nach) = (quelle.clone(), verbinden(&z.pfad, &name));
+                    let ziel = teile.last().cloned().unwrap_or_else(|| "Google Drive".into());
+                    let (api, liste, ordner_pfad, toasts) = (k.api.clone(), z.liste.clone(), z.pfad.clone(), k.toasts.clone());
+                    k.aufruf(move |a| a.post("/api/dateien/umbenennen", &json!({ "von": von, "nach": nach })), move |_| {
+                        toasts.zeige(t(&format!("Verschoben nach {ziel}")));
+                        if let Ok(j) = api.get(&format!("/api/dateien?pfad={}", kodieren(&ordner_pfad))) { *sperre(&liste) = Some(Ok(j.get("eintraege").and_then(Value::as_array).cloned().unwrap_or_default())); }
+                    });
+                    z.schieben = None;
+                }
+                if theme::knopf_klein(ui, "Abbrechen").clicked() { z.schieben = None; }
+                if !geht { ui.label(theme::klein(t(if eltern(&quelle) == z.pfad { "Liegt schon hier." } else { "Ein Ordner kann nicht in sich selbst." }))); }
+            });
+        }
         ui.label(theme::klein(t("Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Je nach Speicher landet Gelöschtes im Papierkorb oder ist endgültig weg.")));
         ui.horizontal(|ui| {
             ui.label(theme::klein(t("Teilen: Link gültig für")));
@@ -282,6 +309,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                         }
                         _ => { if theme::knopf_klein(ui, "Umbenennen").clicked() { z.umbenennen = Some((name.clone(), name.clone())); } }
                     }
+                    if theme::knopf_klein(ui, "Verschieben").on_hover_text(t("In einen anderen Ordner verschieben")).clicked() { z.schieben = Some((pfad.clone(), name.clone(), ist_ordner)); }
                     if zweistufig(ui, &mut z.loeschen, &pfad, "Löschen", if ist_ordner { "Ordner samt Inhalt löschen" } else { "Wirklich löschen" }) {
                         let (api, liste, ordner_pfad) = (k.api.clone(), z.liste.clone(), z.pfad.clone());
                         let body = json!({ "pfad": pfad, "ordner": ist_ordner });
@@ -301,6 +329,17 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn verschieben_nur_wohin_es_geht() {
+        assert!(super::darf_hierher("A/x.txt", false, "B"));
+        assert!(super::darf_hierher("A/x.txt", false, ""));
+        assert!(!super::darf_hierher("A/x.txt", false, "A"));
+        assert!(!super::darf_hierher("x.txt", false, ""));
+        assert!(!super::darf_hierher("A/Ordner", true, "A/Ordner"));
+        assert!(!super::darf_hierher("A/Ordner", true, "A/Ordner/Unter"));
+        assert!(super::darf_hierher("A/Ordner", true, "A/Ordner2"));
+    }
+
     #[test]
     fn adressen_kodieren() {
         assert_eq!(super::kodieren("Ordner/Datei äö.txt"), "Ordner%2FDatei%20%C3%A4%C3%B6.txt");

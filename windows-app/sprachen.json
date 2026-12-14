@@ -604,7 +604,7 @@
   "Freigabe-Links ansehen oder zurückziehen": ["View or revoke share links", "Zobacz lub unieważnij linki udostępniania"],
   "Neuer Ordner": ["New folder", "Nowy folder"],
   "In diesem Ordner suchen": ["Search in this folder", "Szukaj w tym folderze"],
-  "Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Je nach Speicher landet Gelöschtes im Papierkorb oder ist endgültig weg.": ["You can also drag files into the window. Download saves to Downloads. Depending on the storage, deleted items go to the trash or are gone for good.Depending on the storage, deleted items go to the trash or are gone for good.", "Pliki można też przeciągnąć do okna. Pobieranie zapisuje do Pobranych. Zależnie od dysku usunięte pliki trafiają do kosza albo znikają na zawsze.Zależnie od dysku usunięte pliki trafiają do kosza albo znikają na zawsze."],
+  "Dateien lassen sich auch ins Fenster ziehen. Herunterladen speichert nach Downloads. Je nach Speicher landet Gelöschtes im Papierkorb oder ist endgültig weg.": ["You can also drag files into the window. Download saves to Downloads. Depending on the storage, deleted items go to the trash or are gone for good.", "Pliki można też przeciągnąć do okna. Pobieranie zapisuje do Pobranych. Zależnie od dysku usunięte pliki trafiają do kosza albo znikają na zawsze."],
   "Teilen: Link gültig für": ["Share: link valid for", "Udostępnij: link ważny przez"],
   "1 Tag": ["1 day", "1 dzień"],
   "· Originale, nichts wird komprimiert": ["· originals, nothing compressed", "· oryginały, bez kompresji"],
@@ -1019,5 +1019,11 @@
   "Das SSH-Ziel muss so aussehen: benutzer@server": ["The SSH target must look like user@server", "Cel SSH musi wyglądać tak: użytkownik@serwer"],
   "Richte zuerst die PC-Brücke ein.": ["Set up the PC bridge first.", "Najpierw skonfiguruj mostek PC."],
   "Windows Home kann nicht per Remotedesktop gesteuert werden. Dafür braucht es Windows Pro.": ["Windows Home cannot be controlled via Remote Desktop. You need Windows Pro.", "Windows Home nie może być sterowany przez pulpit zdalny. Potrzebny jest Windows Pro."],
-  "Remotedesktop wurde nicht eingeschaltet (Administratorrechte abgelehnt?).": ["Remote Desktop was not enabled (administrator rights denied?).", "Pulpit zdalny nie został włączony (odmówiono uprawnień administratora?)."]
+  "Remotedesktop wurde nicht eingeschaltet (Administratorrechte abgelehnt?).": ["Remote Desktop was not enabled (administrator rights denied?).", "Pulpit zdalny nie został włączony (odmówiono uprawnień administratora?)."],
+  "„{}“ verschieben: Zielordner öffnen, dann „Hierher verschieben“.": ["Moving “{}”: open the destination folder, then press “Move here”.", "Przenoszenie „{}”: otwórz folder docelowy, potem „Przenieś tutaj”."],
+  "Hierher verschieben": ["Move here", "Przenieś tutaj"],
+  "Verschoben nach {}": ["Moved to {}", "Przeniesiono do {}"],
+  "Liegt schon hier.": ["Already here.", "Już tu jest."],
+  "Ein Ordner kann nicht in sich selbst.": ["A folder can't go inside itself.", "Folder nie może trafić do samego siebie."],
+  "In einen anderen Ordner verschieben": ["Move to another folder", "Przenieś do innego folderu"]
 }
