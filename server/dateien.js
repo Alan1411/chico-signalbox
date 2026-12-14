@@ -43,11 +43,50 @@ function rcloneFehler(err, code) {
   return fehler(`Google Drive: ${err.trim().split('\n').at(-1) || `rclone Code ${code}`}`, 502);
 }
 
+// Ordner merken: jeder rclone-Aufruf dauert rund eine Sekunde. Gemerkte Ordner kommen sofort und werden im Hintergrund erneuert,
+// Unterordner werden vorausgeladen. Änderungen über die Signalbox leeren alles; Änderungen von außen sieht man beim zweiten Öffnen.
+const MERK_MS = Number(process.env.KZ_DRIVE_MERKEN_MS ?? 15 * 60 * 1000);
+const merk = new Map(); // rel -> { zeit, eintraege }
+const laufend = new Map(); // rel -> Promise
+let stand = 0; // zählt Änderungen, damit eine ältere, noch laufende Abfrage nichts Veraltetes merkt
+const vergessen = () => { stand++; merk.clear(); laufend.clear(); };
+
+function ordnerHolen(rel) {
+  if (laufend.has(rel)) return laufend.get(rel);
+  const vorher = stand;
+  const p = rclone(['lsjson', ziel(rel), '--max-depth', '1']).then((aus) => {
+    const eintraege = JSON.parse(aus || '[]').map((x) => ({ name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size, typ: x.MimeType || null, geaendert: x.ModTime || null }))
+      .sort((a, b) => (b.ordner - a.ordner) || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }));
+    if (vorher === stand) merk.set(rel, { zeit: Date.now(), eintraege });
+    return eintraege;
+  }).finally(() => { if (laufend.get(rel) === p) laufend.delete(rel); });
+  laufend.set(rel, p);
+  return p;
+}
+
+const frisch = (rel) => { const m = merk.get(rel); return m && Date.now() - m.zeit < MERK_MS ? m : null; };
+
+// höchstens 20 Unterordner, 3 gleichzeitig; Fehler zeigen sich erst beim echten Öffnen
+let wartend = [], aktiv = 0;
+function weiterladen() {
+  while (aktiv < 3 && wartend.length) {
+    const rel = wartend.shift();
+    if (frisch(rel)) continue;
+    aktiv++;
+    ordnerHolen(rel).catch(() => {}).finally(() => { aktiv--; weiterladen(); });
+  }
+}
+function vorausladen(rel, eintraege) {
+  wartend = eintraege.filter((e) => e.ordner).slice(0, 20).map((e) => (rel ? `${rel}/${e.name}` : e.name));
+  weiterladen();
+}
+
 route('GET', '/api/dateien', async ({ url, json }) => {
   const rel = relPfad(url.searchParams.get('pfad'));
-  const liste = JSON.parse(await rclone(['lsjson', ziel(rel), '--max-depth', '1']) || '[]');
-  const eintraege = liste.map((x) => ({ name: x.Name, ordner: !!x.IsDir, groesse: x.IsDir ? null : x.Size, typ: x.MimeType || null, geaendert: x.ModTime || null }))
-    .sort((a, b) => (b.ordner - a.ordner) || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }));
+  const m = frisch(rel);
+  if (m && Date.now() - m.zeit > 10000) ordnerHolen(rel).catch(() => merk.delete(rel));
+  const eintraege = m ? m.eintraege : await ordnerHolen(rel);
+  vorausladen(rel, eintraege);
   return json(200, { pfad: rel, eintraege });
 });
 
@@ -131,6 +170,7 @@ route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
     return json(413, { fehler: 'Hochladen abgebrochen (zu groß oder Verbindung weg)' });
   }
   await rclone(['moveto', ziel(tmp), ziel(rel)]);
+  vergessen();
   protokoll({ wer: 'ich', text: `Datei hochgeladen: ${rel}`, art: 'system' });
   return json(200, { ok: true, pfad: rel, groesse: n });
 });
@@ -139,6 +179,7 @@ route('POST', '/api/dateien/ordner', async ({ body, json }) => {
   const rel = relPfad((await body()).pfad);
   if (!rel) return json(400, { fehler: 'Name fehlt' });
   await rclone(['mkdir', ziel(rel)]);
+  vergessen();
   return json(200, { ok: true, pfad: rel });
 });
 
@@ -151,7 +192,7 @@ route('POST', '/api/dateien/umbenennen', async ({ body, json }) => {
   // nur „nicht gefunden“ heißt frei; jeder andere Fehler bricht ab. --immutable: vorhandene Dateien nie überschreiben
   const da = await rclone(['lsjson', ziel(nach), '--max-depth', '0']).then((t) => JSON.parse(t || '[]').length > 0, (e) => { if (e.status === 404) return false; throw e; });
   if (da) return json(409, { fehler: 'Das Ziel gibt es schon' });
-  await rclone(['moveto', '--immutable', ziel(von), ziel(nach)]);
+  await rclone(['moveto', '--immutable', ziel(von), ziel(nach)]).finally(vergessen);
   protokoll({ wer: 'ich', text: `Datei umbenannt: ${von} → ${nach}`, art: 'system' });
   return json(200, { ok: true, pfad: nach });
 });
@@ -161,7 +202,7 @@ route('POST', '/api/dateien/loeschen', async ({ body, json }) => {
   const b = await body();
   const rel = relPfad(b.pfad);
   if (!rel) return json(400, { fehler: 'Das ganze Drive löschen geht nicht' });
-  await rclone([b.ordner ? 'purge' : 'deletefile', ziel(rel)]);
+  await rclone([b.ordner ? 'purge' : 'deletefile', ziel(rel)]).finally(vergessen);
   protokoll({ wer: 'ich', text: `${b.ordner ? 'Ordner' : 'Datei'} gelöscht (Papierkorb): ${rel}`, art: 'system' });
   return json(200, { ok: true });
 });

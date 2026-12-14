@@ -65,6 +65,14 @@ test('Dateimanager: Liste, Hochladen, Laden, Ordner, Umbenennen, Löschen', { sk
     assert.equal((await post('/api/dateien/loeschen', { pfad: 'Neu', ordner: true })).status, 200);
     assert.equal(fs.existsSync(path.join(drive, 'Neu')), false);
     assert.equal((await post('/api/dateien/loeschen', { pfad: '' })).status, 400);
+
+    // Gemerkte Ordner: Änderung von außen erst nach dem Nachladen im Hintergrund, Änderung über die API sofort
+    const namen = async () => (await (await holen('/api/dateien?pfad=Fotos')).json()).eintraege.map((e) => e.name);
+    assert.deepEqual(await namen(), ['Bild ä.png']);
+    fs.writeFileSync(path.join(drive, 'Fotos', 'vom-pc.txt'), 'x');
+    assert.deepEqual(await namen(), ['Bild ä.png']);
+    assert.equal((await post('/api/dateien/ordner', { pfad: 'Fotos/Unter' })).status, 200);
+    assert.deepEqual(await namen(), ['Unter', 'Bild ä.png', 'vom-pc.txt']);
   } finally {
     srv.kill();
     await new Promise((r) => setTimeout(r, 200));
