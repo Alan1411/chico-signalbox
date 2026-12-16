@@ -30,6 +30,15 @@ const fn rgb(h: u32) -> Color32 {
     Color32::from_rgb((h >> 16) as u8, (h >> 8) as u8, h as u8)
 }
 pub const SCHEMEN: [(&str, &str); 4] = [("dunkel", "Dunkel"), ("schwarz", "Schwarz"), ("hell", "Hell"), ("weiss", "Weiß")];
+/// Vorschläge für die Schriftfarbe eines Designs (wie SCHRIFTFARBEN in web/seiten/einstellungen.js)
+pub const SCHRIFTFARBEN: [(&str, &str, Color32); 5] = [
+    ("weiss", "Weiß", rgb(0xffffff)),
+    ("creme", "Creme", rgb(0xf5ead8)),
+    ("eis", "Eis", rgb(0xd8ecff)),
+    ("mint", "Mint", rgb(0xc9f5df)),
+    ("rosa", "Rosa", rgb(0xffd6e4)),
+];
+
 pub const AKZENTE: [(&str, &str, Color32); 5] = [
     ("orange", "Orange", rgb(0xff4a1c)),
     ("blau", "Blau", rgb(0x3d8bff)),
@@ -57,6 +66,94 @@ const WEISS: Palette = Palette {
     border: rgb(0xdddddd), border2: rgb(0xbbbbbb), text: rgb(0x000000), text2: rgb(0x333333), text3: rgb(0x5c5c5c), ..HELL
 };
 
+// ---------- Designs (Einstellungen → Darstellung → Designs, Feld `look`) ----------
+// Dieselben Farben wie in web/theme.css. Jedes Design bringt Palette, Titelschrift, Ecken und oft einen bewegten Hintergrund (effekte.rs) mit;
+// Farbschema, Signalfarbe, Schriftart und eigene Farben gelten nur für die „Abfahrtstafel“.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Effekt { Keiner, Koernung, Glut, Sterne, Raster, Winter, Fusion }
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Titelschrift { Unbounded, Geist, Georgia, GeorgiaKursiv }
+
+#[derive(Clone, Copy)]
+pub struct Look {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub vorbild: &'static str,
+    pub hell: bool,
+    pub pal: Palette,
+    pub titel: Titelschrift,
+    pub titel_groesse: f32,
+    pub grossbuchstaben: bool,
+    /// Ecken: Knöpfe und Felder, Karten
+    pub rund: u8,
+    pub rund_karte: u8,
+    pub effekt: Effekt,
+    /// so viel Prozent lassen Leisten und Karten vom bewegten Hintergrund durch
+    pub glas: u8,
+}
+
+const fn pal(bg: u32, bg2: u32, card: u32, card2: u32, hover: u32, border: u32, border2: u32, text: u32, text2: u32, text3: u32, accent: u32, accent2: u32, on_accent: u32, hell: bool) -> Palette {
+    let basis = if hell { HELL } else { DUNKEL };
+    Palette {
+        bg: rgb(bg), bg2: rgb(bg2), card: rgb(card), card2: rgb(card2), hover: rgb(hover), border: rgb(border), border2: rgb(border2),
+        text: rgb(text), text2: rgb(text2), text3: rgb(text3), accent: rgb(accent), accent2: rgb(accent2), on_accent: rgb(on_accent), ..basis
+    }
+}
+
+pub const LOOKS: [Look; 10] = [
+    Look { id: "tafel", name: "Abfahrtstafel", vorbild: "Das Original", hell: false, pal: DUNKEL, titel: Titelschrift::Unbounded, titel_groesse: 22.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Keiner, glas: 0 },
+    Look { id: "werkstatt", name: "Werkstatt", vorbild: "Schwarz mit Filmkorn", hell: false,
+        pal: pal(0x000000, 0x000000, 0x0d0d0d, 0x1a1a1a, 0x2e2e2e, 0x1f1f1f, 0x2e2e2e, 0xe6e6e6, 0xa3a3a3, 0x808080, 0xff4d00, 0xff7033, 0x000000, false),
+        titel: Titelschrift::Geist, titel_groesse: 28.0, grossbuchstaben: false, rund: 14, rund_karte: 6, effekt: Effekt::Koernung, glas: 0 },
+    Look { id: "sog", name: "Sog", vorbild: "Pink, große Buchstaben", hell: false,
+        pal: pal(0x000000, 0x0a0a0a, 0x111111, 0x1a1a1a, 0x262626, 0x242424, 0x3a3a3a, 0xefefef, 0xb0b0b0, 0x8c8c8c, 0xff98a2, 0xffb3ba, 0x000000, false),
+        titel: Titelschrift::Unbounded, titel_groesse: 26.0, grossbuchstaben: true, rund: 14, rund_karte: 8, effekt: Effekt::Keiner, glas: 0 },
+    Look { id: "glut", name: "Glut", vorbild: "Glühender Verlauf", hell: false,
+        pal: pal(0x0b0605, 0x0f0907, 0x160d0a, 0x1f1410, 0x2c1c16, 0x3a2219, 0x4d3026, 0xfff4ee, 0xd6bcb0, 0xab8f82, 0xff430a, 0xff6a33, 0x1a0600, false),
+        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 6, rund_karte: 10, effekt: Effekt::Glut, glas: 45 },
+    Look { id: "nachtzug", name: "Nachtzug", vorbild: "Sternenhimmel", hell: false,
+        pal: pal(0x0a0f19, 0x070b13, 0x0f1623, 0x151e2e, 0x1c2740, 0x1c2638, 0x2b3850, 0xf6f6f4, 0xaab3c5, 0x8790a4, 0xfa5532, 0xff7a5c, 0x1a0500, false),
+        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 4, rund_karte: 6, effekt: Effekt::Sterne, glas: 25 },
+    Look { id: "studio", name: "Studio", vorbild: "Pixel-Raster", hell: false,
+        pal: pal(0x181818, 0x101010, 0x1c1c1c, 0x242424, 0x2e2e2e, 0x2a2a2a, 0x343434, 0xdfdfdf, 0x9c9c9c, 0x8c8c8c, 0x8b78ff, 0xa596ff, 0x0d0826, false),
+        titel: Titelschrift::Geist, titel_groesse: 28.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Raster, glas: 0 },
+    Look { id: "galerie", name: "Galerie", vorbild: "Serif, runde Karten", hell: false,
+        pal: pal(0x09090b, 0x000000, 0x18181b, 0x27272a, 0x3f3f46, 0x27272a, 0x3f3f46, 0xf4f4f5, 0xa1a1aa, 0x8b8b94, 0x3f6ff8, 0x6b8fff, 0xffffff, false),
+        titel: Titelschrift::Georgia, titel_groesse: 28.0, grossbuchstaben: false, rund: 14, rund_karte: 12, effekt: Effekt::Keiner, glas: 0 },
+    Look { id: "papier", name: "Papier", vorbild: "Hell und kursiv", hell: true,
+        pal: pal(0xfcfcfa, 0xf3f3ef, 0xffffff, 0xf6f6f2, 0xecece6, 0xe4e4de, 0xc9c9c1, 0x0a0a0a, 0x3d3d3d, 0x5f5f5f, 0x0000ee, 0x0000b8, 0xffffff, true),
+        titel: Titelschrift::GeorgiaKursiv, titel_groesse: 28.0, grossbuchstaben: false, rund: 0, rund_karte: 0, effekt: Effekt::Keiner, glas: 0 },
+    // Winter: Nachtblau mit Nordlicht, Eisblau als Signal, Schnee fällt immer
+    Look { id: "winter", name: "Winter", vorbild: "Schneefall", hell: false,
+        pal: pal(0x0b1420, 0x08101a, 0x101c2c, 0x16243a, 0x1f3150, 0x1c2c44, 0x2b4060, 0xeef6ff, 0xa9bdd6, 0x8aa0bc, 0x7cc8ff, 0xa6dbff, 0x04121f, false),
+        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 14, rund_karte: 10, effekt: Effekt::Winter, glas: 25 },
+    // Fusion: alle zehn Vorbilder zusammen (Verlauf, Raster, Sterne, Korn, Großbuchstaben, Pillen, Eckmarken, Glas)
+    Look { id: "fusion", name: "Fusion", vorbild: "Alle 10 Seiten zusammen", hell: false,
+        pal: pal(0x07070c, 0x050509, 0x0f0e17, 0x15131f, 0x221e33, 0x221f30, 0x36304a, 0xf3f1ee, 0xb9b3c6, 0x938ca3, 0xff5a36, 0xff7c5e, 0x160400, false),
+        titel: Titelschrift::Unbounded, titel_groesse: 24.0, grossbuchstaben: true, rund: 14, rund_karte: 10, effekt: Effekt::Fusion, glas: 40 },
+];
+
+static LOOK_NR: AtomicU8 = AtomicU8::new(0);
+static R_KLEIN: AtomicU8 = AtomicU8::new(3);
+static R_KARTE: AtomicU8 = AtomicU8::new(4);
+
+pub fn look_nach_id(id: &str) -> (usize, &'static Look) {
+    LOOKS.iter().enumerate().find(|(_, l)| l.id == id).unwrap_or((0, &LOOKS[0]))
+}
+/// Das gerade gewählte Design
+pub fn look() -> &'static Look {
+    &LOOKS[usize::from(LOOK_NR.load(Ordering::Relaxed)).min(LOOKS.len() - 1)]
+}
+/// Ecken des gewählten Designs: kleine Bausteine (Gleisschilder, Auswahl) und Karten
+pub fn r_klein() -> CornerRadius { CornerRadius::same(R_KLEIN.load(Ordering::Relaxed).min(6)) }
+pub fn r_karte() -> CornerRadius { CornerRadius::same(R_KARTE.load(Ordering::Relaxed)) }
+
+/// Seitentitel oben auf der Tafel in der Schrift des Designs
+pub fn seitentitel(text: String) -> RichText {
+    let l = look();
+    RichText::new(if l.grossbuchstaben { text.to_uppercase() } else { text }).family(anzeige()).size(l.titel_groesse)
+}
+
 static IST_HELL: AtomicBool = AtomicBool::new(false);
 static AKTUELL: RwLock<Palette> = RwLock::new(DUNKEL);
 static DURCHSICHT_VORSCHAU: AtomicU8 = AtomicU8::new(255);
@@ -70,14 +167,47 @@ pub fn durchsicht_merken(wert: u8) {
 fn glas(mut pal: Palette, durchsicht: u8) -> Palette {
     let d = f32::from(durchsicht.min(70)) / 100.0;
     pal.bg = pal.bg.gamma_multiply(1.0 - d);
-    pal.bg2 = pal.bg2.gamma_multiply(1.0 - d * 0.7);
-    pal.card = pal.card.gamma_multiply(1.0 - d * 0.7);
-    pal.card2 = pal.card2.gamma_multiply(1.0 - d * 0.5);
+    // wie im Web (`--deck`): Leisten und Karten decken zu (100 − Durchsicht) %
+    pal.bg2 = pal.bg2.gamma_multiply(1.0 - d);
+    pal.card = pal.card.gamma_multiply(1.0 - d);
+    pal.card2 = pal.card2.gamma_multiply(1.0 - d * 0.7);
     pal
 }
 
 /// Eigene Schrift- und Grundfarbe aus den Einstellungen (leer = Farbschema)
 static EIGENE: RwLock<(Option<[u8; 3]>, Option<[u8; 3]>)> = RwLock::new((None, None));
+/// Eigene Signal- und Schriftfarbe des gewählten Designs (nicht Abfahrtstafel), Einstellung `lookFarben`
+static LOOK_EIGENE: RwLock<(Option<[u8; 3]>, Option<[u8; 3]>)> = RwLock::new((None, None));
+/// Um so viel (Bogenmaß) dreht der Shader-Hintergrund seinen Farbton, damit er zur eigenen Signalfarbe passt
+static FARBDREHUNG: RwLock<f32> = RwLock::new(0.0);
+
+pub fn look_farben_merken(akzent: &str, schrift: &str) {
+    *LOOK_EIGENE.write().unwrap_or_else(|e| e.into_inner()) = (hex_farbe(akzent), hex_farbe(schrift));
+}
+
+pub fn farbdrehung() -> f32 {
+    *FARBDREHUNG.read().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Farbton (HSL) in Grad, wie `farbton` in web/design.js
+pub fn farbton(c: Color32) -> f32 {
+    let [r, g, b] = [c.r(), c.g(), c.b()].map(|x| f32::from(x) / 255.0);
+    let max = r.max(g).max(b);
+    let d = max - r.min(g).min(b);
+    if d == 0.0 { return 0.0; }
+    let h = if max == r { ((g - b) / d).rem_euclid(6.0) } else if max == g { (b - r) / d + 2.0 } else { (r - g) / d + 4.0 };
+    (h * 60.0).rem_euclid(360.0)
+}
+
+/// Signalfarbe eines Designs ersetzen: Nebenton etwas heller (dunkel) oder dunkler (hell), Schrift darauf schwarz oder weiß
+fn mit_akzent(mut pal: Palette, [r, g, b]: [u8; 3], hell: bool) -> Palette {
+    let c = Color32::from_rgb(r, g, b);
+    pal.accent = c;
+    pal.accent2 = c.lerp_to_gamma(if hell { Color32::BLACK } else { Color32::WHITE }, 0.2);
+    let licht = 0.299 * f32::from(r) + 0.587 * f32::from(g) + 0.114 * f32::from(b);
+    pal.on_accent = if licht > 140.0 { Color32::BLACK } else { Color32::WHITE };
+    pal
+}
 
 pub fn hex_farbe(s: &str) -> Option<[u8; 3]> {
     let z = s.strip_prefix('#')?;
@@ -202,10 +332,12 @@ pub fn anzeige() -> FontFamily { FontFamily::Name("Anzeige".into()) } // Unbound
 pub fn punkt() -> FontFamily { FontFamily::Name("Punkt".into()) } // Doto: Punktmatrix für Uhr, Gleisnummer, große Zahlen
 pub fn mono() -> FontFamily { FontFamily::Monospace }
 pub fn mono_fett() -> FontFamily { FontFamily::Name("MonoFett".into()) }
+/// Titelschrift eines Designs (für die Vorschau-Kacheln in den Einstellungen)
+pub fn titel_familie(t: Titelschrift) -> FontFamily { FontFamily::Name(format!("Titel{t:?}").into()) }
 
 pub const SCHRIFTEN: [(&str, &str); 5] = [("tafel", "Tafel"), ("system", "System"), ("verdana", "Verdana"), ("serif", "Serifen"), ("mono", "Schreibmaschine")];
 
-fn schriften(wahl: &str) -> FontDefinitions {
+fn schriften(wahl: &str, titel: Titelschrift) -> FontDefinitions {
     let mut f = FontDefinitions::default(); // die eingebauten bleiben als Auffang für Zeichen, die unsere Schriften nicht haben (Pfeile, Symbole)
     let dateien: [(&str, &'static [u8]); 6] = [
         ("Geist", include_bytes!("../assets/Geist-Regular.ttf")),
@@ -254,7 +386,19 @@ fn schriften(wahl: &str) -> FontDefinitions {
     f.families.insert(FontFamily::Proportional, mit_auffang(&["Geist"], None, &auffang_prop));
     f.families.insert(FontFamily::Monospace, mit_auffang(&["GeistMono"], None, &auffang_mono));
     f.families.insert(fett(), mit_auffang(&["GeistFett"], win_fett.as_deref(), &auffang_prop));
-    f.families.insert(anzeige(), mit_auffang(&["Unbounded", "GeistFett"], win_fett.as_deref(), &auffang_prop));
+    let georgia = lade_win("TitelGeorgiaDatei", "georgia.ttf");
+    let georgia_kursiv = lade_win("TitelGeorgiaKursivDatei", "georgiai.ttf").or_else(|| georgia.clone());
+    for (art, vorn) in [
+        (Titelschrift::Unbounded, vec!["Unbounded".to_string(), "GeistFett".into()]),
+        (Titelschrift::Geist, vec!["GeistFett".to_string()]),
+        (Titelschrift::Georgia, georgia.iter().cloned().chain(["GeistFett".to_string()]).collect()),
+        (Titelschrift::GeorgiaKursiv, georgia_kursiv.iter().cloned().chain(["GeistFett".to_string()]).collect()),
+    ] {
+        let vorn: Vec<&str> = vorn.iter().map(String::as_str).collect();
+        f.families.insert(titel_familie(art), mit_auffang(&vorn, win_fett.as_deref(), &auffang_prop));
+    }
+    let anzeige_liste = f.families[&titel_familie(titel)].clone();
+    f.families.insert(anzeige(), anzeige_liste);
     f.families.insert(mono_fett(), mit_auffang(&["GeistMonoFett"], win_mono_fett.as_deref(), &auffang_mono));
     f.families.insert(punkt(), mit_auffang(&["Doto", "GeistMono"], None, &auffang_mono));
     // Gewählte Schrift (Einstellungen → Darstellung) vor die Standardschrift setzen
@@ -280,18 +424,20 @@ fn schriften(wahl: &str) -> FontDefinitions {
     f
 }
 
-pub fn schriften_einrichten(ctx: &egui::Context, wahl: &str) {
-    ctx.set_fonts(schriften(wahl));
+/// Schriften setzen. Ein anderes Design als die Abfahrtstafel nimmt immer Geist und seine eigene Titelschrift.
+pub fn schriften_einrichten(ctx: &egui::Context, wahl: &str, look_id: &str) {
+    let (_, l) = look_nach_id(look_id);
+    ctx.set_fonts(schriften(if l.id == "tafel" { wahl } else { "tafel" }, l.titel));
 }
 
-fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
+fn visuals(pal: Palette, dunkel: bool, l: &Look) -> egui::Visuals {
     let mut v = if dunkel { egui::Visuals::dark() } else { egui::Visuals::light() };
-    let r = CornerRadius::same(3);
+    let r = CornerRadius::same(l.rund);
     v.panel_fill = pal.bg;
     v.window_fill = pal.card;
     v.window_stroke = Stroke::new(1.0, pal.border2);
-    v.window_corner_radius = CornerRadius::same(4);
-    v.menu_corner_radius = r;
+    v.window_corner_radius = CornerRadius::same(l.rund_karte);
+    v.menu_corner_radius = CornerRadius::same(l.rund.min(8));
     v.extreme_bg_color = pal.bg2; // Eingabefelder
     v.faint_bg_color = pal.card;
     v.code_bg_color = pal.bg2;
@@ -329,15 +475,34 @@ fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
     v
 }
 
-/// Einmal beim Start und wieder, wenn Farbschema oder Signalfarbe wechseln.
-pub fn einrichten(ctx: &egui::Context, theme: &str, akzent: &str) {
-    let hell = ist_hell(theme);
+/// Einmal beim Start und wieder, wenn Design, Farbschema oder Signalfarbe wechseln.
+pub fn einrichten(ctx: &egui::Context, look_id: &str, theme: &str, akzent: &str) {
+    let (nr, l) = look_nach_id(look_id);
+    let tafel = l.id == "tafel";
+    let hell = if tafel { ist_hell(theme) } else { l.hell };
     let (schrift, grund) = *EIGENE.read().unwrap_or_else(|e| e.into_inner());
-    let fest = eigene(palette_fuer(theme, akzent), schrift, grund);
-    let pal = glas(fest, DURCHSICHT.load(Ordering::Relaxed));
+    let (l_akzent, l_schrift) = *LOOK_EIGENE.read().unwrap_or_else(|e| e.into_inner());
+    let fest = if tafel {
+        eigene(palette_fuer(theme, akzent), schrift, grund)
+    } else {
+        let pal = eigene(l.pal, l_schrift, None);
+        match l_akzent { Some(a) => mit_akzent(pal, a, hell), None => pal }
+    };
+    let drehung = if tafel { 0.0 } else { l_akzent.map_or(0.0, |_| (farbton(fest.accent) - farbton(l.pal.accent)).to_radians()) };
+    *FARBDREHUNG.write().unwrap_or_else(|e| e.into_inner()) = drehung;
+    let bewegt = l.effekt != Effekt::Keiner && l.effekt != Effekt::Koernung;
+    // wie im Web: es gilt die größere Durchsicht von Design und Einstellung
+    let mut pal = glas(fest, if bewegt { DURCHSICHT.load(Ordering::Relaxed).max(l.glas) } else { DURCHSICHT.load(Ordering::Relaxed) });
+    if bewegt {
+        // Der bewegte Hintergrund liegt unter allem: die Tafel ist frei, Leisten und Karten lassen ihn ein Stück durch
+        pal.bg = Color32::TRANSPARENT;
+    }
+    LOOK_NR.store(nr as u8, Ordering::Relaxed);
+    R_KLEIN.store(l.rund, Ordering::Relaxed);
+    R_KARTE.store(l.rund_karte, Ordering::Relaxed);
     IST_HELL.store(hell, Ordering::Relaxed);
     *AKTUELL.write().unwrap_or_else(|e| e.into_inner()) = pal;
-    let mut v = visuals(pal, !hell);
+    let mut v = visuals(pal, !hell, l);
     v.window_fill = fest.card; // Popups und Menüs deckend, sonst liest man sie nicht
     ctx.set_visuals_of(if hell { Theme::Light } else { Theme::Dark }, v);
     ctx.set_theme(if hell { ThemePreference::Light } else { ThemePreference::Dark });
@@ -369,15 +534,97 @@ pub fn karte<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: 
 /// Karte mit unübersetztem Titel (für Nutzereingaben wie Projektnamen).
 pub fn karte_roh<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: impl FnOnce(&mut Ui) -> R) -> R {
     let pal = p();
-    egui::Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(CornerRadius::same(4)).inner_margin(Margin::same(14)).show(ui, |ui| {
+    let antwort = egui::Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(r_karte()).inner_margin(Margin::same(14)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
-            ui.label(RichText::new(titel).family(fett()).size(15.0));
+            let t = if look().grossbuchstaben { titel.to_uppercase() } else { titel.to_string() };
+            ui.label(RichText::new(t).family(fett()).size(15.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), rechts);
         });
         ui.add_space(6.0);
         inhalt(ui)
-    }).inner
+    });
+    if matches!(look().effekt, Effekt::Raster | Effekt::Fusion) {
+        eckmarken(ui.painter(), antwort.response.rect, if look().effekt == Effekt::Fusion { pal.accent.gamma_multiply(0.7) } else { pal.text3 });
+    }
+    antwort.inner
+}
+
+/// Vorschau-Kachel eines Designs (Einstellungen → Darstellung → Designs): Grund, Titel in seiner Schrift, Fläche, Signal, angedeuteter Effekt.
+pub fn look_kachel(ui: &mut Ui, l: &Look, aktiv: bool) -> Response {
+    let pal = p();
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(132.0, 112.0), Sense::click());
+    let pt = ui.painter();
+    let rand = if aktiv { pal.accent } else if antwort.hovered() { pal.text3 } else { pal.border2 };
+    pt.rect_filled(rect, r_karte(), pal.card2);
+    pt.rect_stroke(rect, r_karte(), Stroke::new(if aktiv { 2.0 } else { 1.0 }, rand), StrokeKind::Inside);
+    let v = l.pal;
+    let bild = Rect::from_min_size(rect.min + Vec2::splat(6.0), Vec2::new(rect.width() - 12.0, 62.0));
+    let ecke = CornerRadius::same(l.rund_karte.min(6));
+    pt.rect_filled(bild, ecke, v.bg);
+    let innen = pt.with_clip_rect(bild.shrink(1.0));
+    match l.effekt {
+        Effekt::Glut => {
+            innen.circle_filled(bild.right_top() + Vec2::new(-14.0, 10.0), 26.0, v.accent.gamma_multiply(0.55));
+            innen.circle_filled(bild.left_bottom() + Vec2::new(14.0, -6.0), 22.0, rgb(0x6b1404).gamma_multiply(0.7));
+        }
+        Effekt::Sterne => {
+            for (x, y) in [(0.2, 0.3), (0.7, 0.2), (0.45, 0.55), (0.85, 0.6), (0.6, 0.85), (0.3, 0.8)] {
+                innen.rect_filled(Rect::from_min_size(bild.min + Vec2::new(bild.width() * x, bild.height() * y), Vec2::splat(1.5)), 0.0, Color32::WHITE);
+            }
+        }
+        Effekt::Raster => {
+            for j in 0..(bild.height() / 4.0) as i32 {
+                for i in 0..(bild.width() / 4.0) as i32 {
+                    if (i + j) % 2 == 0 && (i as f32) > (bild.width() / 4.0) * 0.45 - j as f32 * 0.6 {
+                        innen.rect_filled(Rect::from_min_size(bild.min + Vec2::new(i as f32 * 4.0, j as f32 * 4.0), Vec2::splat(4.0)), 0.0, rgb(0x2a2640));
+                    }
+                }
+            }
+        }
+        Effekt::Winter => {
+            for k in 0..3 {
+                let y = bild.top() + bild.height() * (0.3 + k as f32 * 0.1);
+                innen.line_segment([pos(bild.left(), y + 8.0), pos(bild.right(), y - 6.0)], Stroke::new(6.0 - k as f32, rgb(0x28d2a0).lerp_to_gamma(rgb(0x6eaaff), k as f32 / 2.0).gamma_multiply(0.3)));
+            }
+            for (x, y) in [(0.15, 0.25), (0.6, 0.15), (0.8, 0.45), (0.35, 0.6), (0.9, 0.8), (0.5, 0.85)] {
+                innen.circle_filled(bild.min + Vec2::new(bild.width() * x, bild.height() * y), 1.3, Color32::WHITE);
+            }
+        }
+        Effekt::Fusion => {
+            innen.circle_filled(bild.right_top() + Vec2::new(-12.0, 8.0), 28.0, v.accent.gamma_multiply(0.5));
+            innen.circle_filled(bild.left_bottom() + Vec2::new(10.0, -4.0), 26.0, rgb(0x5032aa).gamma_multiply(0.6));
+            for (x, y) in [(0.25, 0.2), (0.7, 0.35), (0.5, 0.7)] {
+                innen.rect_filled(Rect::from_min_size(bild.min + Vec2::new(bild.width() * x, bild.height() * y), Vec2::splat(1.5)), 0.0, Color32::WHITE);
+            }
+        }
+        _ => {}
+    }
+    pt.rect_stroke(bild, ecke, Stroke::new(1.0, v.text.gamma_multiply(0.14)), StrokeKind::Inside);
+    pt.text(bild.min + Vec2::new(8.0, 6.0), Align2::LEFT_TOP, if l.grossbuchstaben { "AA" } else { "Aa" }, FontId::new(20.0, titel_familie(l.titel)), v.text);
+    pt.rect_filled(Rect::from_min_size(bild.right_top() + Vec2::new(-34.0, 8.0), Vec2::new(26.0, 11.0)), CornerRadius::same(l.rund.min(6)), v.accent);
+    let flaeche = Rect::from_min_max(bild.left_bottom() + Vec2::new(8.0, -24.0), bild.right_bottom() + Vec2::new(-8.0, -8.0));
+    pt.rect_filled(flaeche, CornerRadius::same(l.rund_karte.min(3)), v.card2);
+    for (i, anteil) in [0.85, 0.55].into_iter().enumerate() {
+        let y = flaeche.top() + 5.0 + i as f32 * 5.0;
+        pt.line_segment([pos(flaeche.left() + 5.0, y), pos(flaeche.left() + 5.0 + (flaeche.width() - 10.0) * anteil, y)], Stroke::new(2.0, v.text.gamma_multiply(0.45)));
+    }
+    if matches!(l.effekt, Effekt::Raster | Effekt::Fusion) { eckmarken(pt, flaeche, if l.effekt == Effekt::Fusion { v.accent } else { v.text3 }); }
+    pt.text(rect.left_top() + Vec2::new(8.0, 74.0), Align2::LEFT_TOP, t(l.name), FontId::new(13.0, fett()), pal.text);
+    let vorbild = t(l.vorbild);
+    pt.text(rect.left_top() + Vec2::new(8.0, 92.0), Align2::LEFT_TOP, vorbild, FontId::new(11.0, FontFamily::Proportional), pal.text3);
+    antwort
+}
+fn pos(x: f32, y: f32) -> egui::Pos2 { egui::pos2(x, y) }
+
+/// Eckmarken wie ein Zeichenrahmen (Design „Studio“, Vorbild unicorn.studio)
+pub fn eckmarken(pt: &egui::Painter, r: Rect, farbe: Color32) {
+    let s = Stroke::new(1.0, farbe);
+    let l = 10.0;
+    for (ecke, dx, dy) in [(r.left_top(), 1.0, 1.0), (r.right_top(), -1.0, 1.0), (r.left_bottom(), 1.0, -1.0), (r.right_bottom(), -1.0, -1.0)] {
+        pt.line_segment([ecke, ecke + Vec2::new(l * dx, 0.0)], s);
+        pt.line_segment([ecke, ecke + Vec2::new(0.0, l * dy)], s);
+    }
 }
 
 pub fn linie(ui: &mut Ui) {
@@ -398,7 +645,7 @@ pub fn hinweisbox(ui: &mut Ui, text: &str) {
     meldungsbox(ui, &t(text), p().warn);
 }
 fn meldungsbox(ui: &mut Ui, text: &str, f: Color32) {
-    egui::Frame::new().fill(f.gamma_multiply(0.12)).stroke(Stroke::new(1.0, f.gamma_multiply(0.6))).corner_radius(CornerRadius::same(4)).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
+    egui::Frame::new().fill(f.gamma_multiply(0.12)).stroke(Stroke::new(1.0, f.gamma_multiply(0.6))).corner_radius(r_karte()).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.label(RichText::new(text).color(p().text));
     });
@@ -447,8 +694,8 @@ pub fn wahl_punkt(ui: &mut Ui, aktiv: bool, farbe: Color32, text: &str) -> Respo
     } else {
         (pal.card2, pal.border2)
     };
-    pt.rect_filled(rect, CornerRadius::same(3), bg);
-    pt.rect_stroke(rect, CornerRadius::same(3), Stroke::new(1.0, rand), StrokeKind::Inside);
+    pt.rect_filled(rect, r_klein(), bg);
+    pt.rect_stroke(rect, r_klein(), Stroke::new(1.0, rand), StrokeKind::Inside);
     let punkt_mitte = egui::pos2(rect.left() + pad.x + 5.0, rect.center().y);
     pt.circle_filled(punkt_mitte, 5.0, farbe);
     if aktiv {
@@ -474,13 +721,30 @@ pub fn wer_punkt(ui: &mut Ui, wer: &str) {
     ui.painter().circle_filled(rect.center(), 4.0, ki_farbe(wer));
 }
 
+static WECHSEL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// Zeitpunkt des letzten Seitenwechsels (main.rs): ab da wachsen Säulen und Balken neu herauf
+pub fn wechsel_merken(zeit: f64) { WECHSEL.store(zeit.to_bits(), Ordering::Relaxed); }
+/// Wie weit Säulen und Balken seit dem Seitenwechsel gewachsen sind (0 bis 1, mit `ueber` ein Stück darüber und zurück wie im Web).
+/// `verz` in Sekunden staffelt die Säulen nacheinander.
+pub fn wachstum(ui: &Ui, verz: f32, ueber: bool) -> f32 {
+    let jetzt = ui.input(|i| i.time);
+    let a = (((jetzt - f64::from_bits(WECHSEL.load(Ordering::Relaxed))) as f32 - verz) / 0.9).clamp(0.0, 1.0);
+    if a < 1.0 { ui.ctx().request_repaint(); }
+    if ueber {
+        let (c1, c3) = (1.4_f32, 2.4_f32); // easeOutBack
+        1.0 + c3 * (a - 1.0).powi(3) + c1 * (a - 1.0).powi(2)
+    } else {
+        1.0 - (1.0 - a).powi(4)
+    }
+}
+
 /// Fortschritt als Raster aus Zellen wie die LED-Zeile einer Anzeigetafel.
 pub fn led_balken(ui: &mut Ui, anteil: f64, breite: f32, farbe: Color32) {
     let zelle = 5.0;
     let luecke = 2.0;
     let n = ((breite + luecke) / (zelle + luecke)).floor().max(1.0) as usize;
-    let an = ((anteil.clamp(0.0, 100.0) / 100.0) * n as f64).round() as usize;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(breite, 10.0), Sense::hover());
+    let an = ((anteil.clamp(0.0, 100.0) / 100.0) * n as f64 * f64::from(wachstum(ui, 0.1, false))).round() as usize; // Zellen leuchten nacheinander auf
     let pt = ui.painter();
     for i in 0..n {
         let x = rect.left() + i as f32 * (zelle + luecke);
@@ -500,11 +764,10 @@ pub fn gleisschild(ui: &mut Ui, nr: usize, name: &str, aktiv: bool, zahl: usize)
     let breite = 10.0 + g_nr.size().x + 8.0 + g_name.size().x + if zahl > 0 { 26.0 } else { 0.0 } + 12.0;
     let (rect, antwort) = ui.allocate_exact_size(Vec2::new(breite, 34.0), Sense::click());
     let pt = ui.painter();
-    if aktiv {
-        pt.rect_filled(rect, CornerRadius::same(3), pal.accent);
-    } else if antwort.hovered() {
-        pt.rect_filled(rect, CornerRadius::same(3), pal.hover);
+    if antwort.hovered() && !aktiv {
+        pt.rect_filled(rect, r_klein(), pal.hover);
     }
+    aktiv_fuellen(ui, antwort.id, rect, aktiv);
     let mut x = rect.left() + 10.0;
     let y = rect.center().y;
     pt.galley(egui::pos2(x, y - g_nr.size().y / 2.0), g_nr.clone(), nr_farbe);
@@ -512,6 +775,69 @@ pub fn gleisschild(ui: &mut Ui, nr: usize, name: &str, aktiv: bool, zahl: usize)
     pt.galley(egui::pos2(x, y - g_name.size().y / 2.0), g_name.clone(), fg);
     if zahl > 0 {
         let z = egui::pos2(rect.right() - 16.0, y);
+        pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
+        pt.text(z, Align2::CENTER_CENTER, zahl.min(99).to_string(), FontId::new(11.0, mono()), if aktiv { pal.accent } else { pal.on_accent });
+    }
+    antwort
+}
+
+/// Das aktive Gleis füllt sich in Signalfarbe von links (wie im Web), ein verlassenes leert sich wieder
+fn aktiv_fuellen(ui: &Ui, id: egui::Id, rect: Rect, aktiv: bool) {
+    let a = ui.ctx().animate_bool_with_time(id.with("an"), aktiv, 0.45);
+    if a <= 0.0 { return; }
+    let weich = 1.0 - (1.0 - a).powi(3);
+    let pal = p();
+    let farbe = if look().id == "fusion" { pal.accent.lerp_to_gamma(rgb(0xff98a2), 0.25) } else { pal.accent };
+    ui.painter().rect_filled(Rect::from_min_size(rect.min, Vec2::new(rect.width() * weich, rect.height())), r_klein(), farbe);
+}
+
+/// Kategorie-Überschrift in der Seitenleiste (Arbeit, KI-Zahlen, Alltag, Server & Zugang)
+pub fn leisten_gruppe(ui: &mut Ui, text: &str) {
+    ui.add_space(12.0);
+    ui.horizontal(|ui| {
+        ui.add_space(10.0);
+        ui.label(RichText::new(t(text).to_uppercase()).family(mono()).size(10.5).color(p().text3));
+    });
+    ui.add_space(4.0);
+}
+
+/// Eintrag der Seitenleiste (Navigation links oder rechts): voller Name, Gleisnummer rechts, Zähler; rückt unter der Maus ein Stück zur Seite
+/// Lucide-Symbol (aus web/icons.js, siehe `icons.rs`) in ein Quadrat zeichnen; `seite` ist die Nummer aus `SEITEN`
+pub fn symbol(pt: &egui::Painter, quadrat: Rect, seite: usize, farbe: Color32) {
+    let Some((_, zuege)) = crate::icons::ICONS.get(seite.wrapping_sub(1)) else { return };
+    let m = quadrat.width() / 24.0;
+    let strich = Stroke::new((1.6 * m * 1.25).max(1.1), farbe);
+    for zug in zuege.iter() {
+        let punkte: Vec<egui::Pos2> = zug.iter().map(|[x, y]| quadrat.min + Vec2::new(x * m, y * m)).collect();
+        pt.add(egui::Shape::line(punkte, strich));
+    }
+}
+
+pub fn leisten_eintrag(ui: &mut Ui, seite: usize, nr: Option<usize>, name: &str, aktiv: bool, zahl: usize, nach_rechts: bool) -> Response {
+    let pal = p();
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
+    let schub = ui.ctx().animate_bool_with_time(antwort.id.with("schub"), antwort.hovered() && !aktiv, 0.2) * 3.0 * if nach_rechts { -1.0 } else { 1.0 };
+    if antwort.hovered() && !aktiv { ui.painter().rect_filled(rect, r_klein(), pal.hover); }
+    aktiv_fuellen(ui, antwort.id, rect, aktiv);
+    let pt = ui.painter();
+    let fg = if aktiv { pal.on_accent } else { pal.text2 };
+    let y = rect.center().y;
+    symbol(pt, Rect::from_center_size(egui::pos2(rect.left() + 20.0 + schub, y), Vec2::splat(16.0)), seite, fg);
+    // Name bis vor Nummer und Zähler, zu lange mit „…“ gekürzt
+    let frei = rect.width() - 36.0 - 10.0 - if nr.is_some() { 30.0 } else { 0.0 } - if zahl > 0 { 24.0 } else { 0.0 } - 4.0;
+    let job = egui::text::LayoutJob { wrap: egui::text::TextWrapping::truncate_at_width(frei.max(20.0)), ..egui::text::LayoutJob::simple_singleline(t(name), FontId::new(13.5, if aktiv { fett() } else { FontFamily::Proportional }), fg) };
+    let g = ui.fonts_mut(|f| f.layout_job(job));
+    let pt = ui.painter();
+    pt.galley(egui::pos2(rect.left() + 36.0 + schub, y - g.size().y / 2.0), g, fg);
+    let mut rechts = rect.right() - 10.0;
+    if let Some(nr) = nr {
+        let kasten = Rect::from_min_max(egui::pos2(rechts - 22.0, y - 9.0), egui::pos2(rechts, y + 9.0));
+        pt.rect_stroke(kasten, r_klein(), Stroke::new(1.0, if aktiv { pal.on_accent.gamma_multiply(0.5) } else { pal.border }), StrokeKind::Inside);
+        pt.text(kasten.center(), Align2::CENTER_CENTER, nr.to_string(), FontId::new(10.0, mono()), if aktiv { pal.on_accent } else { pal.text3 });
+        rechts -= 30.0;
+    }
+    if zahl > 0 {
+        let z = egui::pos2(rechts - 9.0, y);
         pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
         pt.text(z, Align2::CENTER_CENTER, zahl.min(99).to_string(), FontId::new(11.0, mono()), if aktiv { pal.accent } else { pal.on_accent });
     }
@@ -561,12 +887,9 @@ pub fn zahnrad(ui: &mut Ui, aktiv: bool) -> Response {
     let pal = p();
     let farbe = if aktiv { pal.on_accent } else { pal.text2 };
     let (rect, antwort) = ui.allocate_exact_size(Vec2::new(40.0, 34.0), Sense::click());
+    if antwort.hovered() && !aktiv { ui.painter().rect_filled(rect, r_klein(), pal.hover); }
+    aktiv_fuellen(ui, antwort.id, rect, aktiv);
     let pt = ui.painter();
-    if aktiv {
-        pt.rect_filled(rect, CornerRadius::same(3), pal.accent);
-    } else if antwort.hovered() {
-        pt.rect_filled(rect, CornerRadius::same(3), pal.hover);
-    }
     let mitte = rect.center();
     pt.circle_stroke(mitte, 5.5, Stroke::new(1.8, farbe));
     pt.circle_filled(mitte, 1.8, farbe);
@@ -619,13 +942,15 @@ mod schrift_tests {
     #[test]
     fn sonderzeichen_sind_in_jeder_schrift_da() {
         let ctx = egui::Context::default();
-        for (wahl, _) in SCHRIFTEN {
-            schriften_einrichten(&ctx, wahl);
+        let faelle = SCHRIFTEN.iter().map(|(w, _)| (*w, "tafel")).chain(LOOKS.iter().map(|l| ("tafel", l.id)));
+        for (wahl, look_id) in faelle {
+            schriften_einrichten(&ctx, wahl, look_id);
             ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
-            for familie in [FontFamily::Proportional, FontFamily::Monospace, fett(), anzeige(), punkt(), mono_fett()] {
+            let titel = [Titelschrift::Unbounded, Titelschrift::Geist, Titelschrift::Georgia, Titelschrift::GeorgiaKursiv].map(titel_familie);
+            for familie in [FontFamily::Proportional, FontFamily::Monospace, fett(), anzeige(), punkt(), mono_fett()].into_iter().chain(titel) {
                 let id = egui::FontId::new(13.0, familie.clone());
                 let fehlen: String = "★←↑→↓▸●✓•…–„“€".chars().filter(|c| !ctx.fonts_mut(|f| f.has_glyph(&id, *c))).collect();
-                assert!(fehlen.is_empty(), "{wahl}/{familie:?} fehlen: {fehlen}");
+                assert!(fehlen.is_empty(), "{wahl}/{look_id}/{familie:?} fehlen: {fehlen}");
             }
         }
     }

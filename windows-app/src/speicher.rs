@@ -86,11 +86,20 @@ pub struct Design {
     /// Eigene Farben als #rrggbb, leer = die des Farbschemas
     pub schriftfarbe: String,
     pub grundfarbe: String,
+    /// Ganzes Design (theme::LOOKS), „tafel“ = Farbschema, Signalfarbe und Schrift wie oben
+    pub look: String,
+    /// Navigation: oben (Gleisleiste), links/rechts (Seitenleiste mit Kategorien), unten
+    pub navigation: String,
+    /// Schneefall über allem (beim Design Winter immer)
+    pub schnee: bool,
+    /// Eigene Signal- und Schriftfarbe des gewählten Designs (aus `lookFarben`, nicht bei der Abfahrtstafel), #rrggbb oder leer
+    pub look_akzent: String,
+    pub look_schrift: String,
 }
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new(), look: "tafel".into(), navigation: "oben".into(), schnee: false, look_akzent: String::new(), look_schrift: String::new() }
     }
 }
 
@@ -101,7 +110,10 @@ impl Design {
         self.durchsicht = self.durchsicht.min(70);
         if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "en".into(); }
         if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
-        for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe] {
+        if !crate::theme::LOOKS.iter().any(|l| l.id == self.look) { self.look = "tafel".into(); }
+        if !matches!(self.navigation.as_str(), "oben" | "links" | "rechts" | "unten") { self.navigation = "oben".into(); }
+        if self.look == "tafel" { self.look_akzent.clear(); self.look_schrift.clear(); }
+        for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe, &mut self.look_akzent, &mut self.look_schrift] {
             if crate::theme::hex_farbe(farbe).is_none() { farbe.clear(); }
         }
         self
@@ -109,7 +121,10 @@ impl Design {
 
     pub fn aus_einstellungen(e: &Value) -> Self {
         let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+        let lf = |k: &str| e.pointer(&format!("/lookFarben/{}/{k}", s("look"))).and_then(Value::as_str).unwrap_or("").to_string();
         Self {
+            look_akzent: lf("akzent"),
+            look_schrift: lf("schrift"),
             theme: s("theme"),
             akzent: s("akzent"),
             durchsicht: e.get("durchsicht").and_then(Value::as_f64).unwrap_or(0.0).round().clamp(0.0, 70.0) as u8,
@@ -117,6 +132,9 @@ impl Design {
             schrift: s("schrift"),
             schriftfarbe: s("schriftfarbe"),
             grundfarbe: s("grundfarbe"),
+            look: s("look"),
+            navigation: s("navigation"),
+            schnee: e.get("schnee").and_then(Value::as_bool).unwrap_or(false),
         }
         .bereinigt()
     }

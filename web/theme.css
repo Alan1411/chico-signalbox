@@ -128,3 +128,134 @@
 :root[data-schrift="verdana"] { --font: Verdana, "DejaVu Sans", sans-serif; --display: var(--font); }
 :root[data-schrift="serif"] { --font: Georgia, "DejaVu Serif", serif; --display: var(--font); }
 :root[data-schrift="mono"] { --font: "Geist Mono", "Cascadia Mono", Consolas, monospace; --display: var(--font); }
+
+/* ===== Designs (Einstellungen → Darstellung → Designs, Feld `look`) =====
+   Jedes Design setzt seine ganze Palette, Schriften, Ecken und Bewegung. design.js stellt Farbschema, Signalfarbe und Schriftart
+   dabei auf Standard, damit hier nichts dazwischenfunkt. Dieselben Farben stehen in windows-app/src/theme.rs (LOOKS). */
+
+/* Werkstatt – nach basement.studio: tiefes Schwarz, Geist halbfett und eng, Signal #ff4d00, Pillen-Knöpfe, Filmkorn */
+:root[data-look="werkstatt"] {
+  --bg: #000000; --bg-2: #000000; --card: #0d0d0d; --card-2: #1a1a1a; --hover: #2e2e2e; --border: #1f1f1f; --border-2: #2e2e2e;
+  --text: #e6e6e6; --text-2: #a3a3a3; --text-3: #808080; --accent: #ff4d00; --accent-2: #ff7033; --on-accent: #000000; --focus: #ff7033;
+  --display: "Geist", system-ui, sans-serif; --r-sm: 4px; --r: 6px; --r-lg: 10px; --t: 300ms cubic-bezier(.4, 0, .2, 1);
+}
+:root[data-look="werkstatt"] .tafelkopf h1 { font-size: 30px; font-weight: 600; letter-spacing: -.04em; }
+:root[data-look="werkstatt"] .marke { font-weight: 600; font-size: 14px; letter-spacing: -.03em; }
+:root[data-look="werkstatt"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+:root[data-look="werkstatt"] body::after {
+  content: ""; position: fixed; inset: -50%; z-index: 9000; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='k'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23k)'/></svg>");
+  animation: korn .6s steps(5) infinite;
+}
+@keyframes korn { 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); } 60% { transform: translate(-4%, -1%); } 80% { transform: translate(3%, 3%); } }
+
+/* Sog – nach lenis.dev: Schwarz, Lachs-Pink #ff98a2, breite Großbuchstaben, lange Expo-Bewegung */
+:root[data-look="sog"] {
+  --bg: #000000; --bg-2: #0a0a0a; --card: #111111; --card-2: #1a1a1a; --hover: #262626; --border: #242424; --border-2: #3a3a3a;
+  --text: #efefef; --text-2: #b0b0b0; --text-3: #8c8c8c; --accent: #ff98a2; --accent-2: #ffb3ba; --on-accent: #000000; --focus: #ffb3ba;
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --t: 600ms cubic-bezier(.19, 1, .22, 1); --wechsel: 900ms; --weg: 28px;
+}
+:root[data-look="sog"] .tafelkopf h1 { font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
+:root[data-look="sog"] .karte > h2, :root[data-look="sog"] .karte-kopf h2 { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+:root[data-look="sog"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+
+/* Glut – nach shadergradient.co und den Orange-auf-Schwarz-Bildern von background.supply: bewegter Shader-Verlauf, Glasflächen */
+:root[data-look="glut"] {
+  --bg: #0b0605; --bg-2: #0f0907; --card: #160d0a; --card-2: #1f1410; --hover: #2c1c16; --border: #3a2219; --border-2: #4d3026;
+  --text: #fff4ee; --text-2: #d6bcb0; --text-3: #ab8f82; --accent: #ff430a; --accent-2: #ff6a33; --on-accent: #1a0600; --focus: #ff8a5c;
+  --display: "Geist", system-ui, sans-serif; --r-sm: 6px; --r: 10px; --r-lg: 14px; --t: 250ms cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-look="glut"] .tafelkopf h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
+:root[data-look="glut"][data-glas] :is(.kopf, .gleise, .fuss, .dock, .spalte, .bw-jetzt, .karte, .kachel, .projekt-karten, .lauf-quelle, .lauf-karte) { backdrop-filter: blur(22px) saturate(1.2); }
+
+/* Nachtzug – nach threlte.xyz: Nachtblau, ziehendes Sternfeld, Koralle als Signal, Rosa im Fokus */
+:root[data-look="nachtzug"] {
+  --bg: #0a0f19; --bg-2: #070b13; --card: #0f1623; --card-2: #151e2e; --hover: #1c2740; --border: #1c2638; --border-2: #2b3850;
+  --text: #f6f6f4; --text-2: #aab3c5; --text-3: #8790a4; --accent: #fa5532; --accent-2: #ff7a5c; --on-accent: #1a0500; --focus: #f286c4;
+  --display: "Geist", system-ui, sans-serif; --r-sm: 4px; --r: 6px; --r-lg: 8px;
+}
+:root[data-look="nachtzug"] .tafelkopf h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+
+/* Studio – nach unicorn.studio: Graphit, Dither-Raster im Hintergrund, Karten mit Eckmarken wie ein Zeichenrahmen, Violett */
+:root[data-look="studio"] {
+  --bg: #181818; --bg-2: #101010; --card: #1c1c1c; --card-2: #242424; --hover: #2e2e2e; --border: #2a2a2a; --border-2: #343434;
+  --text: #dfdfdf; --text-2: #9c9c9c; --text-3: #8c8c8c; --accent: #8b78ff; --accent-2: #a596ff; --on-accent: #0d0826; --focus: #a596ff;
+  --display: "Geist", system-ui, sans-serif; --r-sm: 3px; --r: 4px; --r-lg: 5px; --t: 400ms cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-look="studio"] .tafelkopf h1 { font-size: 30px; font-weight: 400; letter-spacing: -.035em; }
+:root[data-look="studio"] .karte { position: relative; }
+:root[data-look="studio"] .karte::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; --e: var(--text-3);
+  background:
+    linear-gradient(var(--e), var(--e)) top left / 10px 1px no-repeat, linear-gradient(var(--e), var(--e)) top left / 1px 10px no-repeat,
+    linear-gradient(var(--e), var(--e)) top right / 10px 1px no-repeat, linear-gradient(var(--e), var(--e)) top right / 1px 10px no-repeat,
+    linear-gradient(var(--e), var(--e)) bottom left / 10px 1px no-repeat, linear-gradient(var(--e), var(--e)) bottom left / 1px 10px no-repeat,
+    linear-gradient(var(--e), var(--e)) bottom right / 10px 1px no-repeat, linear-gradient(var(--e), var(--e)) bottom right / 1px 10px no-repeat;
+}
+
+/* Galerie – nach godly.design, deck.gallery und animos: Zink, runde Karten, Georgia als Titel, Karten gleiten gestaffelt herein */
+:root[data-look="galerie"] {
+  --bg: #09090b; --bg-2: #000000; --card: #18181b; --card-2: #27272a; --hover: #3f3f46; --border: #27272a; --border-2: #3f3f46;
+  --text: #f4f4f5; --text-2: #a1a1aa; --text-3: #8b8b94; --accent: #3f6ff8; --accent-2: #6b8fff; --on-accent: #ffffff; --focus: #6b8fff;
+  --display: Georgia, "DejaVu Serif", serif; --r-sm: 8px; --r: 12px; --r-lg: 16px; --t: 300ms cubic-bezier(.4, 0, .2, 1);
+}
+:root[data-look="galerie"] .tafelkopf h1 { font-size: 32px; font-weight: 500; letter-spacing: -.01em; }
+:root[data-look="galerie"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+:root[data-look="galerie"] { --auftauchen: .95s; --hoch: 18px; }
+
+/* Papier – hell und redaktionell (background.supply, deck.gallery): gebrochenes Weiß, Georgia, Linkblau als Signal, keine Rundungen */
+:root[data-look="papier"] {
+  --bg: #fcfcfa; --bg-2: #f3f3ef; --card: #ffffff; --card-2: #f6f6f2; --hover: #ececE6; --border: #e4e4de; --border-2: #c9c9c1;
+  --text: #0a0a0a; --text-2: #3d3d3d; --text-3: #5f5f5f; --accent: #0000ee; --accent-2: #0000b8; --on-accent: #ffffff; --focus: #0000ee; --warn: #8f5500;
+  --display: Georgia, "DejaVu Serif", serif; --r-sm: 0px; --r: 0px; --r-lg: 0px; --t: 200ms cubic-bezier(.44, 0, .56, 1);
+}
+:root[data-look="papier"] .tafelkopf h1 { font-size: 32px; font-weight: 400; font-style: italic; letter-spacing: -.01em; }
+:root[data-look="papier"] a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+/* Winter – Nachtblau, Nordlicht im Hintergrund, Eisblau als Signal, gefrostete Glasflächen, Schnee fällt immer */
+:root[data-look="winter"] {
+  --bg: #0b1420; --bg-2: #08101a; --card: #101c2c; --card-2: #16243a; --hover: #1f3150; --border: #1c2c44; --border-2: #2b4060;
+  --text: #eef6ff; --text-2: #a9bdd6; --text-3: #8aa0bc; --accent: #7cc8ff; --accent-2: #a6dbff; --on-accent: #04121f; --focus: #c4e8ff;
+  --display: "Geist", system-ui, sans-serif; --r-sm: 6px; --r: 10px; --r-lg: 14px; --t: 350ms cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-look="winter"] .tafelkopf h1 { font-size: 30px; font-weight: 600; letter-spacing: -.03em; }
+:root[data-look="winter"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+:root[data-look="winter"] .karte { box-shadow: inset 0 1px 0 rgba(220, 240, 255, .09); }
+:root[data-look="winter"][data-glas] :is(.kopf, .gleise, .fuss, .dock, .karte, .kachel) { backdrop-filter: blur(16px) saturate(1.3); }
+
+/* Fusion – alle zehn Vorbilder zusammen: der verwirbelte Verlauf von shadergradient im Nachtblau von threlte, gerastert wie bei
+   unicorn.studio, mit Sternen und Filmkorn (basement.studio); Titel groß in Großbuchstaben (lenis.dev), Kartentitel kursiv in Serif
+   (background.supply, deck.gallery), Pillen-Knöpfe (basement, godly), Eckmarken (unicorn), Glas (shadergradient),
+   gestaffeltes Hereingleiten (animos) und der Seitenwechsel mit Unschärfe (transitions.dev) */
+:root[data-look="fusion"] {
+  --bg: #07070c; --bg-2: #050509; --card: #0f0e17; --card-2: #15131f; --hover: #221e33; --border: #221f30; --border-2: #36304a;
+  --text: #f3f1ee; --text-2: #b9b3c6; --text-3: #938ca3; --accent: #ff5a36; --accent-2: #ff7c5e; --on-accent: #160400; --focus: #ff98a2;
+  --r-sm: 6px; --r: 10px; --r-lg: 14px; --t: 500ms cubic-bezier(.19, 1, .22, 1); --wechsel: 700ms; --weg: 22px; --auftauchen: .9s; --hoch: 16px;
+}
+:root[data-look="fusion"] .tafelkopf h1 { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+:root[data-look="fusion"] :is(.karte > h2, .karte-kopf h2) { font: italic 400 17px/1.2 Georgia, "DejaVu Serif", serif; letter-spacing: 0; text-transform: none; }
+:root[data-look="fusion"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+:root[data-look="fusion"][data-glas] :is(.kopf, .gleise, .fuss, .dock, .karte, .kachel, .spalte) { backdrop-filter: blur(18px) saturate(1.3); }
+:root[data-look="fusion"] .karte { position: relative; }
+:root[data-look="fusion"] .karte::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; --e: color-mix(in srgb, var(--accent) 70%, transparent); border-radius: inherit;
+  background:
+    linear-gradient(var(--e), var(--e)) top left / 12px 1px no-repeat, linear-gradient(var(--e), var(--e)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--e), var(--e)) bottom right / 12px 1px no-repeat, linear-gradient(var(--e), var(--e)) bottom right / 1px 12px no-repeat;
+}
+:root[data-look="fusion"] .gleis.aktiv { background-image: linear-gradient(90deg, var(--accent), #ff98a2); }
+
+/* Bewegter Hintergrund (look-effekte.js) und Seitenwechsel wie bei transitions.dev: weich hochgleiten und scharf werden */
+.look-grund { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; filter: hue-rotate(var(--farbton, 0deg)); }
+.schnee { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+/* Karten und Kacheln gleiten gestaffelt herein (animos), Kacheln heben sich unter der Maus */
+:root:not([data-look="tafel"]) .inhalt :is(.karte, .kachel) { animation: auftauchen var(--auftauchen, .7s) cubic-bezier(.16, 1, .3, 1) both; }
+:root:not([data-look="tafel"]) .inhalt :is(.karte, .kachel):nth-child(2) { animation-delay: 60ms; }
+:root:not([data-look="tafel"]) .inhalt :is(.karte, .kachel):nth-child(3) { animation-delay: 120ms; }
+:root:not([data-look="tafel"]) .inhalt :is(.karte, .kachel):nth-child(4) { animation-delay: 180ms; }
+:root:not([data-look="tafel"]) .inhalt :is(.karte, .kachel):nth-child(n+5) { animation-delay: 240ms; }
+@keyframes auftauchen { from { opacity: 0; transform: translateY(var(--hoch, 12px)) scale(.985); } }
+:root:not([data-look="tafel"]) .kachel { transition: transform var(--t), border-color var(--t), background var(--t); }
+:root:not([data-look="tafel"]) .kachel:hover { transform: translateY(-3px); }
+:root:not([data-look="tafel"]) .inhalt { animation: seitenwechsel var(--wechsel, 380ms) cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes seitenwechsel { from { opacity: 0; transform: translateY(var(--weg, 10px)); filter: blur(6px); } }

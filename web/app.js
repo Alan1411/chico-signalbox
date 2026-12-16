@@ -27,22 +27,22 @@ import { useTresor, jetztSperren } from './tresor.js';
 // Reihenfolge nach Gebrauch: Arbeit (1–4), KI-Zahlen (5–6), Alltag (7–10), Server und Zugang (11–13), zuletzt die Einstellungen (Zahnrad ganz rechts).
 // Die Windows-App (windows-app/src/main.rs, SEITEN) hat dieselbe Reihenfolge: Nummern und Strg+Ziffer müssen übereinstimmen.
 export const SEITEN = [
-  { pfad: '/', name: 'Übersicht', icon: 'uebersicht', C: Uebersicht },
-  { pfad: '/projekte', name: 'Projekte', icon: 'projekte', C: Projekte },
-  { pfad: '/eingang', name: 'Eingang', icon: 'eingang', C: Eingang },
-  { pfad: '/laeufe', modul: 'laeufe', name: 'Läufe', icon: 'laeufe', C: Laeufe },
-  { pfad: '/tokens', modul: 'tokens', name: 'Tokens', icon: 'tokens', C: Tokens },
-  { pfad: '/statistik', modul: 'statistik', name: 'Statistiken', icon: 'statistik', C: Statistik },
-  { pfad: '/bewerbungen', modul: 'bewerbungen', name: 'Bewerbungen', icon: 'bewerbung', C: Bewerbungen },
-  { pfad: '/fristen', modul: 'fristen', name: 'Fristen & Abos', kurz: 'Fristen', icon: 'kalender', C: Fristen },
-  { pfad: '/dateien', modul: 'dateien', name: 'Dateien', icon: 'dateien', C: Dateien },
-  { pfad: '/ablage', modul: 'zwischenablage', name: 'Zwischenablage & Ablage', kurz: 'Zwischenablage', icon: 'zwischenablage', C: Zwischenablage },
-  { pfad: '/anmeldedaten', modul: 'anmeldedaten', name: 'Anmeldedaten', icon: 'schloss', C: Anmeldedaten },
-  { pfad: '/rdp', modul: 'rdp', name: 'Remote-Desktop', kurz: 'Desktop', icon: 'desktop', C: RemoteDesktop },
-  { pfad: '/terminal', modul: 'terminal', name: 'Terminal', icon: 'terminal', C: TerminalSeite },
-  { pfad: '/chats', modul: 'chats', name: 'Chats', icon: 'chat', C: Chats },
-  { pfad: '/waechter', modul: 'waechter', name: 'Wächter', icon: 'waechter', C: Waechter },
-  { pfad: '/besucher', modul: 'besucher', name: 'Besucher', icon: 'besucher', C: Besucher },
+  { pfad: '/', gruppe: 'Arbeit', name: 'Übersicht', icon: 'uebersicht', C: Uebersicht },
+  { pfad: '/projekte', gruppe: 'Arbeit', name: 'Projekte', icon: 'projekte', C: Projekte },
+  { pfad: '/eingang', gruppe: 'Arbeit', name: 'Eingang', icon: 'eingang', C: Eingang },
+  { pfad: '/laeufe', gruppe: 'Arbeit', modul: 'laeufe', name: 'Läufe', icon: 'laeufe', C: Laeufe },
+  { pfad: '/tokens', gruppe: 'KI-Zahlen', modul: 'tokens', name: 'Tokens', icon: 'tokens', C: Tokens },
+  { pfad: '/statistik', gruppe: 'KI-Zahlen', modul: 'statistik', name: 'Statistiken', icon: 'statistik', C: Statistik },
+  { pfad: '/bewerbungen', gruppe: 'Alltag', modul: 'bewerbungen', name: 'Bewerbungen', icon: 'bewerbung', C: Bewerbungen },
+  { pfad: '/fristen', gruppe: 'Alltag', modul: 'fristen', name: 'Fristen & Abos', kurz: 'Fristen', icon: 'kalender', C: Fristen },
+  { pfad: '/dateien', gruppe: 'Alltag', modul: 'dateien', name: 'Dateien', icon: 'dateien', C: Dateien },
+  { pfad: '/ablage', gruppe: 'Alltag', modul: 'zwischenablage', name: 'Zwischenablage & Ablage', kurz: 'Zwischenablage', icon: 'zwischenablage', C: Zwischenablage },
+  { pfad: '/anmeldedaten', gruppe: 'Server & Zugang', modul: 'anmeldedaten', name: 'Anmeldedaten', icon: 'schloss', C: Anmeldedaten },
+  { pfad: '/rdp', gruppe: 'Server & Zugang', modul: 'rdp', name: 'Remote-Desktop', kurz: 'Desktop', icon: 'desktop', C: RemoteDesktop },
+  { pfad: '/terminal', gruppe: 'Server & Zugang', modul: 'terminal', name: 'Terminal', icon: 'terminal', C: TerminalSeite },
+  { pfad: '/chats', gruppe: 'Server & Zugang', modul: 'chats', name: 'Chats', icon: 'chat', C: Chats },
+  { pfad: '/waechter', gruppe: 'Server & Zugang', modul: 'waechter', name: 'Wächter', icon: 'waechter', C: Waechter },
+  { pfad: '/besucher', gruppe: 'Server & Zugang', modul: 'besucher', name: 'Besucher', icon: 'besucher', C: Besucher },
   { pfad: '/einstellungen', name: 'Einstellungen', icon: 'einstellungen', C: Einstellungen },
 ];
 const EINSTELLUNGEN = '/einstellungen';
@@ -149,12 +149,13 @@ function App() {
       <button class="knopf primaer" onClick=${() => setDialog('neuesProjekt')} aria-label="Neues Projekt"><${Icon} n="plus" /> <span>Neues Projekt</span></button>
     </header>
     <nav class="gleise" aria-label="Hauptnavigation">
-      ${seiten.map((x, i) => html`<a class=${`gleis ${x === seite ? 'aktiv' : ''} ${x.pfad === EINSTELLUNGEN ? 'zahnrad' : ''}`} href=${'#' + x.pfad} title=${gleisTitel(x, i)} aria-label=${x.name} aria-current=${x === seite ? 'page' : undefined}>
+      ${seiten.map((x, i) => html`${x.gruppe && x.gruppe !== seiten[i - 1]?.gruppe ? html`<span class="gleis-gruppe" aria-hidden="true">${x.gruppe}</span>` : null}
+      <a class=${`gleis ${x === seite ? 'aktiv' : ''} ${x.pfad === EINSTELLUNGEN ? 'zahnrad' : ''}`} style=${{ '--i': i }} href=${'#' + x.pfad} title=${gleisTitel(x, i)} aria-label=${x.name} aria-current=${x === seite ? 'page' : undefined}>
         <span class="nr">${i + 1}</span><span class="icon"><${Icon} n=${x.icon} /></span><span class="name">${x.kurz || x.name}</span>
         ${zahlen[x.pfad] ? html`<span class="zahl">${zahlen[x.pfad]}</span>` : null}</a>`)}
     </nav>
     <main class="haupt">
-      <div class="inhalt">
+      <div class="inhalt" data-seite=${titel === 'Projekt' ? 'projekt' : seite.pfad} key=${teile[0] === 'projekte' ? route : seite.pfad}>
         <div class="tafelkopf"><h1>${titel}</h1><span class="gleisnr" title=${`Gleis ${nr}`}>${nr}</span></div>
         ${s.serverFehler && html`<div class="fehlerbox"><${Icon} n="warnung" />${s.serverFehler}</div>`}
         <${Fehlergrenze} k=${route}>${inhalt}</${Fehlergrenze}>

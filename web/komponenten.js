@@ -78,7 +78,12 @@ export function Diagramm({ config, klein, hoehe }) {
       C.defaults.plugins.legend.labels.boxWidth = 10;
       C.defaults.plugins.legend.labels.boxHeight = 10;
       C.defaults.maintainAspectRatio = false;
-      C.defaults.animation.duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250;
+      // Säulen und Linien wachsen beim Öffnen gestaffelt von unten herauf, Säulen schießen dabei ein Stück über das Ziel und federn zurück
+      const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      C.defaults.animation.duration = ruhig ? 0 : 900;
+      C.defaults.animation.easing = 'easeOutQuart';
+      C.defaults.animation.delay = (c) => (c.type === 'data' && c.mode === 'default' && !ruhig ? Math.min(c.dataIndex * 18 + c.datasetIndex * 60, 700) : 0);
+      if (C.overrides.bar) C.overrides.bar.animation = { easing: 'easeOutBack' };
       chartDefaults = true;
     }
     C.defaults.color = cssVar('--text-2');

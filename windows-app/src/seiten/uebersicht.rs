@@ -1,5 +1,6 @@
 // Übersicht: Anzeigezellen (Tokens, Aufgaben, Projekte, Eingang), gerade aktive Projekte, Tokens der letzten 7 Tage,
-// Schnell-Eingabe und die letzten Änderungen (web/seiten/uebersicht.js).
+// Schnell-Eingabe und die letzten Änderungen (web/seiten/uebersicht.js). Passt ohne Scrollen ins Fenster: die Listen zeigen nur so viele
+// Zeilen, wie Platz ist (erst bei sehr kleinem Fenster darf die Seite scrollen).
 use super::eingang;
 use crate::app::{Kontext, Ziel};
 use crate::format::{datum, kurz_teile, prozent, relativ, tag_key, zahl, datum_zeit};
@@ -62,9 +63,11 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
     let rtk_heute: f64 = rtk.iter().filter(|r| r.get("tag").and_then(|t| t.as_str()) == Some(&tag_key(Local::now()))).filter_map(|r| r.get("gespart").and_then(|g| g.as_f64())).sum();
     let rtk_ok = k.d.tokens.as_ref().and_then(|t| t.get("quellen")).and_then(|q| q.get("rtk")).and_then(|r| r.get("ok")).and_then(|o| o.as_bool()) == Some(true);
 
+    // Unterkante des sichtbaren Bereichs: bis dahin wird alles eingepasst
+    let unten = ui.max_rect().bottom().min(ui.clip_rect().bottom()) - 2.0;
     // Anzeigezellen: 6 nebeneinander, bei schmalem Fenster umbrochen
     let gap = 10.0;
-    let spalten = ((ui.available_width() / 200.0).floor() as usize).clamp(1, 6);
+    let spalten = ((ui.available_width() / 150.0).floor() as usize).clamp(1, 6);
     let breite = (ui.available_width() - gap * (spalten as f32 - 1.0)) / spalten as f32;
     let diff = v.as_ref().filter(|v| v.vorwoche > 0.0).map(|v| (v.woche - v.vorwoche) / v.vorwoche * 100.0);
     let mut ziel = None;
@@ -89,15 +92,19 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
     ui.add_space(12.0);
 
     let akt = k.d.aktivitaeten();
+    let eingabe_id = egui::Id::new("ue_eingabe_hoehe");
+    let eingabe_h = ui.ctx().data(|d| d.get_temp::<f32>(eingabe_id)).unwrap_or(180.0);
     ui.columns(2, |sp| {
-        // Gerade dran
+        // Links: Gerade dran (so viele Projekte, wie über der Schnell-Eingabe Platz haben), darunter die Schnell-Eingabe
         theme::karte(&mut sp[0], "Gerade dran", |ui| { if ui.link(t("Alle Projekte")).clicked() { ziel = Some(2); } }, |ui| {
             let mut dran: Vec<_> = aktive.iter().filter(|p| p.status != "fertig").collect();
             dran.sort_by(|a, b| akt.get(&b.id).cmp(&akt.get(&a.id)));
             if dran.is_empty() { theme::leer(ui, "Noch keine aktiven Projekte."); }
-            for p in dran.into_iter().take(3) {
+            let platz = unten - ui.cursor().top() - eingabe_h - 27.0;
+            let anzahl = ((platz / 104.0).floor() as usize).clamp(1, 8); // ein Projekt ist etwa 103 Pixel hoch
+            for p in dran.into_iter().take(anzahl) {
                 theme::linie(ui);
-                ui.add_space(6.0);
+                ui.add_space(3.0);
                 let r = ui.vertical(|ui| {
                     ui.horizontal(|ui| {
                         ui.label(theme::fetter(&p.name));
@@ -106,64 +113,83 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
                             theme::abzeichen(ui, theme::status_name(&p.status), theme::status_farbe(&p.status));
                         });
                     });
-                    ui.label(theme::klein(if p.naechster.is_empty() { t("Kein nächster Schritt eingetragen") } else { p.naechster.clone() }));
+                    ui.add(egui::Label::new(theme::klein(if p.naechster.is_empty() { t("Kein nächster Schritt eingetragen") } else { p.naechster.clone() })).truncate());
                     ui.horizontal(|ui| {
                         theme::led_balken(ui, p.fortschritt, (ui.available_width() - 50.0).max(60.0), theme::status_farbe(&p.status));
                         ui.label(theme::klein(prozent(p.fortschritt)));
                     });
                 });
                 if r.response.interact(Sense::click()).clicked() { k.gehe(Ziel::Projekt(p.id.clone())); }
-                ui.add_space(6.0);
+                ui.add_space(3.0);
             }
+            // bis zur Schnell-Eingabe auffüllen, damit beide Spalten unten bündig enden
+            let rest = unten - eingabe_h - 12.0 - 15.0 - ui.cursor().top();
+            if rest > 0.0 { ui.add_space(rest); }
         });
+        sp[0].add_space(12.0);
+        let r = sp[0].scope(|ui| theme::karte(ui, "Was soll Claude machen?", |ui| { if ui.link(t("Zum Eingang")).clicked() { ziel = Some(3); } }, |ui| {
+            eingang::eingabe_ui(ui, k, eingabe, 2, "Kurz reinschreiben, Enter speichert …");
+        }));
+        let h = r.response.rect.height();
+        if (h - eingabe_h).abs() > 0.5 { sp[0].ctx().data_mut(|d| d.insert_temp(eingabe_id, h)); }
 
-        // Tokens, letzte 7 Tage
+        // Rechts: Tokens der letzten 7 Tage, darunter die letzten Änderungen bis zur Unterkante
         theme::karte(&mut sp[1], "Tokens, letzte 7 Tage", |ui| { if ui.link(t("Details")).clicked() { ziel = Some(4); } }, |ui| {
+            let hoehe = ((unten - ui.cursor().top()) * 0.28).clamp(90.0, 150.0);
             match &zeilen {
                 None => theme::leer(ui, if k.d.tokens.is_some() { "Keine Token-Daten." } else { "Lade …" }),
-                Some(z) => saeulen(ui, z),
+                Some(z) => saeulen(ui, z, hoehe),
             }
         });
-    });
-    if let Some(z) = ziel { k.gehe(Ziel::Seite(z)); }
-    ui.add_space(12.0);
-
-    ui.columns(2, |sp| {
-        theme::karte(&mut sp[0], "Was soll Claude machen?", |ui| { if ui.link(t("Zum Eingang")).clicked() { ziel = Some(3); } }, |ui| {
-            eingang::eingabe_ui(ui, k, eingabe, 2, "Kurz reinschreiben, Enter speichert …");
-        });
+        sp[1].add_space(12.0);
         theme::karte(&mut sp[1], "Letzte Änderungen", |_| {}, |ui| {
-            let letzte: Vec<_> = k.d.verlauf.iter().rev().take(15).collect();
+            let zeile = 28.0 + ui.spacing().item_spacing.y; // Zeilenhöhe plus Abstand dazwischen
+            let anzahl = (((unten - ui.cursor().top() - 16.0 + ui.spacing().item_spacing.y) / zeile).floor() as usize).max(3);
+            let letzte: Vec<_> = k.d.verlauf.iter().rev().take(anzahl).collect();
             if letzte.is_empty() { theme::leer(ui, "Noch keine Änderungen."); }
             for e in letzte {
-                ui.horizontal(|ui| {
-                    theme::wer_punkt(ui, &e.wer);
-                    ui.vertical(|ui| {
-                        ui.add(egui::Label::new(&e.text).truncate());
-                        ui.horizontal(|ui| {
-                            ui.label(theme::klein(theme::ki_name(&e.wer)));
-                            if let Some(p) = e.projekt.as_ref().and_then(|id| k.d.projekt(id)) {
-                                if ui.link(RichText::new(&p.name).size(12.0)).clicked() { k.gehe(Ziel::Projekt(p.id.clone())); }
-                            }
-                            ui.label(theme::klein(relativ(&e.zeit))).on_hover_text(datum_zeit(&e.zeit));
-                        });
-                    });
-                });
+                let projekt = e.projekt.as_ref().and_then(|id| k.d.projekt(id));
+                if aenderung(ui, e, projekt.map(|p| p.name.as_str())).clicked() {
+                    if let Some(p) = projekt { k.gehe(Ziel::Projekt(p.id.clone())); }
+                }
             }
         });
     });
     if let Some(z) = ziel { k.gehe(Ziel::Seite(z)); }
 }
 
+/// Eine Zeile der letzten Änderungen: Zeit in Bernstein, Punkt in der KI-Farbe, Text (gekürzt), rechts Projekt oder wer
+fn aenderung(ui: &mut Ui, e: &crate::modell::VerlaufEintrag, projekt: Option<&str>) -> egui::Response {
+    let pal = theme::p();
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
+    let pt = ui.painter();
+    let y = rect.center().y;
+    pt.line_segment([egui::pos2(rect.left(), rect.bottom()), egui::pos2(rect.right(), rect.bottom())], Stroke::new(1.0, pal.border));
+    if antwort.hovered() && projekt.is_some() { pt.rect_filled(rect, 0.0, pal.hover); }
+    pt.with_clip_rect(Rect::from_min_size(rect.min, Vec2::new(82.0, rect.height()))).text(egui::pos2(rect.left(), y), Align2::LEFT_CENTER, relativ(&e.zeit), FontId::new(12.0, theme::mono()), pal.warn);
+    pt.circle_filled(egui::pos2(rect.left() + 90.0, y), 4.0, theme::ki_farbe(&e.wer));
+    let rechts = projekt.map(str::to_string).unwrap_or_else(|| theme::ki_name(&e.wer));
+    let g = pt.layout_no_wrap(rechts, FontId::new(12.0, egui::FontFamily::Proportional), if projekt.is_some() { pal.accent } else { pal.text3 });
+    let rechts_b = g.size().x.min(rect.width() * 0.34);
+    pt.with_clip_rect(Rect::from_min_max(egui::pos2(rect.right() - rechts_b, rect.top()), rect.max)).galley(egui::pos2(rect.right() - rechts_b, y - g.size().y / 2.0), g, pal.text3);
+    let text_l = rect.left() + 102.0;
+    let text_r = rect.right() - rechts_b - 10.0;
+    if text_r > text_l {
+        let job = egui::text::LayoutJob { wrap: egui::text::TextWrapping::truncate_at_width(text_r - text_l), ..egui::text::LayoutJob::simple_singleline(e.text.clone(), FontId::new(13.0, egui::FontFamily::Proportional), pal.text) };
+        let g = ui.fonts_mut(|f| f.layout_job(job));
+        ui.painter().galley(egui::pos2(text_l, y - g.size().y / 2.0), g, pal.text);
+    }
+    antwort.on_hover_text(format!("{}\n{}", e.text, datum_zeit(&e.zeit)))
+}
+
 /// Gestapelte Säulen je Tag, eine Farbe pro KI. Selbst gezeichnet (kein Diagramm-Paket nötig).
-fn saeulen(ui: &mut Ui, zeilen: &[Zeile]) {
+fn saeulen(ui: &mut Ui, zeilen: &[Zeile], hoehe: f32) {
     let pal = theme::p();
     let jetzt = Local::now();
     let tage: Vec<String> = (0..7).map(|i| tag_key(jetzt - Duration::days(6 - i))).collect();
     let kis = ["claude", "codex", "antigravity"];
     let wert = |tag: &str, ki: &str| -> f64 { zeilen.iter().filter(|z| z.tag == tag && z.ki == ki).map(Zeile::summe).sum() };
     let hoechst = tage.iter().map(|t| kis.iter().map(|k| wert(t, k)).sum::<f64>()).fold(0.0_f64, f64::max).max(1.0);
-    let hoehe = 150.0;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), hoehe + 22.0), Sense::hover());
     let pt = ui.painter();
     let breite = rect.width() / 7.0;
@@ -171,8 +197,9 @@ fn saeulen(ui: &mut Ui, zeilen: &[Zeile]) {
         let x = rect.left() + i as f32 * breite + breite * 0.2;
         let b = breite * 0.6;
         let mut y = rect.top() + hoehe;
+        let wuchs = theme::wachstum(ui, i as f32 * 0.05, true);
         for ki in kis {
-            let h = (wert(tag, ki) / hoechst) as f32 * (hoehe - 4.0);
+            let h = (wert(tag, ki) / hoechst) as f32 * (hoehe - 4.0) * wuchs;
             if h > 0.5 {
                 pt.rect_filled(Rect::from_min_size(egui::pos2(x, y - h), Vec2::new(b, h)), 0.0, theme::ki_farbe(ki));
                 y -= h;

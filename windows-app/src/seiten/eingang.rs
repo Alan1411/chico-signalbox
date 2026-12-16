@@ -128,6 +128,7 @@ pub fn eingabe_ui(ui: &mut Ui, k: &mut Kontext, e: &mut Eingabe, zeilen: usize, 
         projekte.extend(aktive.iter().map(|p| (p.id.as_str(), p.name.as_str())));
         auswahl_roh(ui, &format!("projekt{zeilen}"), &mut e.projekt, &projekte);
         if theme::knopf_klein(ui, "Datei anhängen").on_hover_text(t("Fotos oder Dateien im Original anhängen (nichts wird verkleinert)")).clicked() { anhaengen(k, e.anhaenge.clone(), e.hochlade_status.clone()); }
+        if ui.max_rect().right() - ui.cursor().left() < 150.0 { ui.end_row(); } // zu schmal: „In den Eingang“ in die nächste Zeile statt über „Datei anhängen“
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if theme::primaer(ui, "In den Eingang").clicked() { senden = true; }
         });

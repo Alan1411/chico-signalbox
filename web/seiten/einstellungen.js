@@ -5,7 +5,7 @@ import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 import { GaesteChat } from './gaestechat.js';
 import { SPRACHEN } from '../sprache.js';
-import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN } from '../design.js';
+import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, NAVIGATION, lookFarbenVon } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
 
 // Abmelden braucht kein Entsperren (und steht deshalb auch im Entsperr-Fenster zur Verfügung)
@@ -128,6 +128,8 @@ function Pfade({ e }) {
     </div></${Abschnitt}>`;
 }
 
+const SCHRIFTFARBEN = [['weiss', 'Weiß', '#ffffff'], ['creme', 'Creme', '#f5ead8'], ['eis', 'Eis', '#d8ecff'], ['mint', 'Mint', '#c9f5df'], ['rosa', 'Rosa', '#ffd6e4']];
+
 function Darstellung({ e }) {
   const [f, setF, geaendert] = useEntwurf({ ...STANDARD_FARBEN, ...(e.farben || {}) });
   const durchsicht = Number(e.durchsicht) || 0;
@@ -142,14 +144,40 @@ function Darstellung({ e }) {
     try { await bildMerken(datei); } catch { return toast('Das Bild konnte nicht gespeichert werden', { fehler: true }); }
     if (hintergrund === 'bild') designAnwenden(e); else speichern({ hintergrund: 'bild' });
   };
+  const look = LOOKS.some((l) => l.id === e.look) ? e.look : 'tafel';
+  // Eigene Signal- und Schriftfarbe je Design (nicht bei der Abfahrtstafel): Original, Vorschläge oder frei gewählt
+  const lf = lookFarbenVon(e, look);
+  const lfPatch = (art, v) => ({ lookFarben: { [look]: { ...lf, [art]: v } } });
+  const farbWahl = (name, art, liste) => html`<div class="zeile" style="margin-bottom:12px;flex-wrap:wrap"><span style="min-width:110px">${name}</span>
+    <div class="gruppe" role="group" aria-label=${name}>
+      <button class=${lf[art] ? '' : 'aktiv'} aria-pressed=${!lf[art]} onClick=${() => lf[art] && speichern(lfPatch(art, ''), name)}>Original</button>
+      ${liste.map(([, text, farbe]) => html`<button style="white-space:nowrap" class=${lf[art] === farbe ? 'aktiv' : ''} aria-pressed=${lf[art] === farbe} onClick=${() => speichern(lfPatch(art, farbe), name)}>
+        <span aria-hidden="true" style=${`display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:${farbe}`}></span>${text}</button>`)}
+    </div>
+    <input type="color" value=${lf[art] || (art === 'akzent' ? LOOKS.find((l) => l.id === look).vorschau[3] : LOOKS.find((l) => l.id === look).vorschau[2])} aria-label=${`${name} frei wählen`}
+      style="width:40px;height:30px;padding:0;border:0;background:none;margin-left:6px"
+      onInput=${(ev) => designAnwenden({ ...e, lookFarben: { ...e.lookFarben, ...lfPatch(art, ev.target.value).lookFarben } })}
+      onChange=${(ev) => speichern(lfPatch(art, ev.target.value), name)} /></div>`;
   return html`<${Abschnitt} titel="Darstellung" geaendert=${geaendert} onSpeichern=${() => speichern({ farben: f }, 'Farben gespeichert')}>
     <div data-roh>${wahl('🌐', SPRACHEN, e.sprache || 'en', (sprache) => ({ sprache }))}</div>
-    ${wahl('Farbschema', SCHEMEN, e.theme || 'dunkel', (theme) => ({ theme }))}
-    ${wahl('Schriftart', SCHRIFTEN, e.schrift || 'tafel', (schrift) => ({ schrift }))}
-    ${wahl('Signalfarbe', AKZENTE, e.akzent || 'orange', (akzent) => ({ akzent }))}
-    ${wahl('Hintergrund', HINTERGRUENDE, hintergrund, (h) => ({ hintergrund: h }))}
-    ${hintergrund === 'bild' && html`<div class="zeile" style="margin-bottom:12px"><label class="knopf klein"><${Icon} n="upload" /> Bild wählen<input type="file" accept="image/*" hidden onChange=${bildWaehlen} /></label>
-      <span class="muted klein">Das Bild bleibt nur auf diesem Gerät.</span></div>`}
+    <div class="muted klein" style="margin-bottom:8px">Designs</div>
+    <div class="looks" role="radiogroup" aria-label="Designs">
+      ${LOOKS.map((l) => html`<button class=${`look ${look === l.id ? 'aktiv' : ''}`} role="radio" aria-checked=${look === l.id} data-vorschau=${l.id}
+        style=${{ '--v-bg': l.vorschau[0], '--v-fl': l.vorschau[1], '--v-tx': l.vorschau[2], '--v-ak': l.vorschau[3] }} onClick=${() => look !== l.id && speichern({ look: l.id }, 'Design gewechselt')}>
+        <span class="look-bild" aria-hidden="true"><span class="look-titel">Aa</span><span class="look-flaeche"><i></i><i></i><i></i></span><span class="look-knopf"></span></span>
+        <span class="look-name">${l.name}</span><span class="look-vorbild">${l.vorbild}</span></button>`)}
+    </div>
+    ${wahl('Navigation', NAVIGATION, e.navigation || 'oben', (navigation) => ({ navigation }))}
+    ${look === 'winter' ? html`<div class="zeile" style="margin-bottom:12px"><span style="min-width:110px">Schneefall</span><span class="muted klein">Beim Design Winter schneit es immer.</span></div>`
+      : wahl('Schneefall', [['aus', 'Aus'], ['an', 'An']], e.schnee === true ? 'an' : 'aus', (v) => ({ schnee: v === 'an' }))}
+    ${look === 'tafel' ? html`
+      ${wahl('Farbschema', SCHEMEN, e.theme || 'dunkel', (theme) => ({ theme }))}
+      ${wahl('Schriftart', SCHRIFTEN, e.schrift || 'tafel', (schrift) => ({ schrift }))}
+      ${wahl('Signalfarbe', AKZENTE, e.akzent || 'orange', (akzent) => ({ akzent }))}
+      ${wahl('Hintergrund', HINTERGRUENDE, hintergrund, (h) => ({ hintergrund: h }))}
+      ${hintergrund === 'bild' && html`<div class="zeile" style="margin-bottom:12px"><label class="knopf klein"><${Icon} n="upload" /> Bild wählen<input type="file" accept="image/*" hidden onChange=${bildWaehlen} /></label>
+        <span class="muted klein">Das Bild bleibt nur auf diesem Gerät.</span></div>`}`
+    : html`${farbWahl('Signalfarbe', 'akzent', AKZENTE)}${farbWahl('Schriftfarbe', 'schrift', SCHRIFTFARBEN)}`}
     <label class="zeile" style="margin-bottom:14px"><span style="min-width:110px">Durchsicht</span>
       <input type="range" min="0" max="70" step="5" value=${durchsicht} onInput=${(ev) => designAnwenden({ ...e, durchsicht: ev.target.value })}
         onChange=${(ev) => { const d = Number(ev.target.value); speichern(d && hintergrund === 'ton' ? { durchsicht: d, hintergrund: 'verlauf' } : { durchsicht: d }); }} />

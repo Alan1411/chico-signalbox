@@ -23,6 +23,7 @@ pub struct Zustand {
     pfade: Option<Vec<String>>,
     durchsicht_entwurf: Option<u8>,
     farben_entwurf: Option<[[u8; 3]; 2]>,
+    look_farbe_entwurf: Option<[[u8; 3]; 2]>,
     durchsicht_server: u8,
     update_laeuft: Arc<AtomicBool>,
     // Sicherheit
@@ -148,33 +149,112 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                     }
                 }
             });
-            ui.add_space(4.0);
+            // Ganze Designs (wie in der Web-App). Farbschema, Schrift, Signalfarbe und eigene Farben gehören nur zur Abfahrtstafel.
+            ui.add_space(8.0);
+            ui.label(theme::klein(t("Designs")));
             ui.horizontal_wrapped(|ui| {
-                ui.label(t("Farbschema"));
-                for (id, name) in theme::SCHEMEN {
-                    if theme::wahl(ui, design.theme == id, name).clicked() && design.theme != id {
-                        patch(k, json!({ "theme": id }), name);
+                for l in &theme::LOOKS {
+                    if theme::look_kachel(ui, l, design.look == l.id).clicked() && design.look != l.id {
+                        patch(k, json!({ "look": l.id }), "Design gewechselt");
+                    }
+                }
+            });
+            ui.add_space(6.0);
+            // Navigation (oben, links, rechts, unten) und Schneefall gelten für jedes Design
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t("Navigation"));
+                for (id, name) in [("oben", "Oben"), ("links", "Links"), ("rechts", "Rechts"), ("unten", "Unten")] {
+                    if theme::wahl(ui, design.navigation == id, name).clicked() && design.navigation != id {
+                        patch(k, json!({ "navigation": id }), name);
                     }
                 }
             });
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                ui.label(t("Schriftart"));
-                for (id, name) in theme::SCHRIFTEN {
-                    if theme::wahl(ui, design.schrift == id, name).clicked() && design.schrift != id {
-                        patch(k, json!({ "schrift": id }), name);
+                ui.label(t("Schneefall"));
+                if design.look == "winter" {
+                    ui.label(theme::klein(t("Beim Design Winter schneit es immer.")));
+                } else {
+                    for (an, name) in [(false, "Aus"), (true, "An")] {
+                        if theme::wahl(ui, design.schnee == an, name).clicked() && design.schnee != an {
+                            patch(k, json!({ "schnee": an }), "Schneefall");
+                        }
                     }
                 }
             });
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.label(t("Signalfarbe"));
-                for (id, name, farbe) in theme::AKZENTE {
-                    if theme::wahl_punkt(ui, design.akzent == id, farbe, name).clicked() && design.akzent != id {
-                        patch(k, json!({ "akzent": id }), name);
-                    }
+            ui.add_space(6.0);
+            let tafel = design.look == "tafel";
+            if !tafel {
+                // Eigene Signal- und Schriftfarbe je Design (Einstellung lookFarben, wie in der Web-App): Original, Vorschlag oder frei gewählt
+                let hex = |c: egui::Color32| format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b());
+                let roh = |c: egui::Color32| [c.r(), c.g(), c.b()];
+                let (_, l) = theme::look_nach_id(&design.look);
+                let speichern = |k: &Kontext, akzent: &str, schrift: &str| {
+                    patch(k, json!({ "lookFarben": { (design.look.clone()): { "akzent": akzent, "schrift": schrift } } }), "Darstellung gespeichert");
+                };
+                let mut frei = z.look_farbe_entwurf.unwrap_or_else(|| [
+                    theme::hex_farbe(&design.look_akzent).unwrap_or_else(|| roh(l.pal.accent)),
+                    theme::hex_farbe(&design.look_schrift).unwrap_or_else(|| roh(l.pal.text)),
+                ]);
+                let vorher = frei;
+                for (zeile, name, liste, jetzt) in [(0, "Signalfarbe", &theme::AKZENTE, &design.look_akzent), (1, "Schriftfarbe", &theme::SCHRIFTFARBEN, &design.look_schrift)] {
+                    ui.add_space(4.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(t(name));
+                        let neu = |w: String| if zeile == 0 { (w, design.look_schrift.clone()) } else { (design.look_akzent.clone(), w) };
+                        let mut wahl = None;
+                        if theme::wahl(ui, jetzt.is_empty(), "Original").clicked() && !jetzt.is_empty() { wahl = Some(neu(String::new())); }
+                        for (_, text, farbe) in liste.iter() {
+                            let w = hex(*farbe);
+                            if theme::wahl_punkt(ui, *jetzt == w, *farbe, text).clicked() && *jetzt != w { wahl = Some(neu(w)); }
+                        }
+                        ui.color_edit_button_srgb(&mut frei[zeile]);
+                        if let Some((a, s)) = wahl {
+                            z.look_farbe_entwurf = None;
+                            speichern(k, &a, &s);
+                        }
+                    });
                 }
-            });
+                if frei != vorher { z.look_farbe_entwurf = Some(frei); }
+                if let Some(f) = z.look_farbe_entwurf {
+                    ui.horizontal(|ui| {
+                        if theme::knopf_klein(ui, "Übernehmen").clicked() {
+                            z.look_farbe_entwurf = None;
+                            let farbe = |i: usize, alt: &str, basis: egui::Color32| if alt.is_empty() && f[i] == roh(basis) { String::new() } else { hex(egui::Color32::from_rgb(f[i][0], f[i][1], f[i][2])) };
+                            speichern(k, &farbe(0, &design.look_akzent, l.pal.accent), &farbe(1, &design.look_schrift, l.pal.text));
+                        }
+                    });
+                }
+            }
+            if tafel {
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(t("Farbschema"));
+                    for (id, name) in theme::SCHEMEN {
+                        if theme::wahl(ui, design.theme == id, name).clicked() && design.theme != id {
+                            patch(k, json!({ "theme": id }), name);
+                        }
+                    }
+                });
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(t("Schriftart"));
+                    for (id, name) in theme::SCHRIFTEN {
+                        if theme::wahl(ui, design.schrift == id, name).clicked() && design.schrift != id {
+                            patch(k, json!({ "schrift": id }), name);
+                        }
+                    }
+                });
+                ui.add_space(4.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(t("Signalfarbe"));
+                    for (id, name, farbe) in theme::AKZENTE {
+                        if theme::wahl_punkt(ui, design.akzent == id, farbe, name).clicked() && design.akzent != id {
+                            patch(k, json!({ "akzent": id }), name);
+                        }
+                    }
+                });
+            }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 ui.label(t("Durchsicht"));
@@ -195,6 +275,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 }
             });
             // Eigene Farben: erst „Übernehmen“ speichert
+            if !tafel { return; }
             ui.add_space(4.0);
             let hex = |c: [u8; 3]| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2]);
             let jetzt = |c: egui::Color32| [c.r(), c.g(), c.b()];

@@ -10,6 +10,7 @@ mod einrichten;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
+mod effekte;
 mod deinstallieren;
 #[cfg(target_os = "macos")]
 mod menueleiste;
@@ -17,6 +18,7 @@ mod menueleiste;
 mod fenster;
 mod format;
 mod fristen_modell;
+mod icons;
 mod guacamole;
 mod modell;
 mod rdp;
@@ -67,6 +69,16 @@ pub const S_RDP: usize = 12;
 pub const S_TERMINAL: usize = 13;
 pub const S_EINSTELLUNGEN: usize = 17;
 
+/// Kategorie einer Seite in der Seitenleiste (Navigation links oder rechts), wie `gruppe` in web/app.js
+fn gruppe_von(seite: usize) -> &'static str {
+    match seite {
+        1..=4 => "Arbeit",
+        5..=6 => "KI-Zahlen",
+        7..=10 => "Alltag",
+        _ => "Server & Zugang",
+    }
+}
+
 /// Die Seiten ohne die ausgeschalteten Module, als Seitennummern. Die Gleisnummer ist die Stelle in dieser Liste (wie in web/app.js).
 pub fn sichtbare(module: &Value) -> Vec<usize> {
     SEITEN.iter().enumerate().filter(|(_, (_, _, pfad))| {
@@ -113,6 +125,8 @@ struct App {
     navi: Arc<Mutex<Option<Ziel>>>,
     seite: usize,
     projekt: Option<String>,
+    /// Seitenwechsel für die Einblende-Bewegung der Designs: welche Seite, seit wann
+    wechsel: (usize, Option<String>, f64),
     seiten: seiten::Zustand,
     angemeldet: bool,
     gestartet: bool,
@@ -153,9 +167,11 @@ impl App {
     fn neu(cc: &eframe::CreationContext<'_>) -> Self {
         let design = speicher::design_lesen();
         sprache::setzen(&design.sprache);
-        theme::schriften_einrichten(&cc.egui_ctx, &design.schrift);
+        theme::schriften_einrichten(&cc.egui_ctx, &design.schrift, &design.look);
         theme::eigene_farben_merken(&design.schriftfarbe, &design.grundfarbe);
-        theme::einrichten(&cc.egui_ctx, &design.theme, &design.akzent);
+        theme::look_farben_merken(&design.look_akzent, &design.look_schrift);
+        theme::einrichten(&cc.egui_ctx, &design.look, &design.theme, &design.akzent);
+        effekte::einrichten(cc); // Hintergrund-Shader auf der Grafikkarte
         update::aufraeumen();
         bruecke::paket_aktualisieren();
         #[cfg(debug_assertions)]
@@ -195,6 +211,7 @@ impl App {
             navi: Arc::new(Mutex::new(None)),
             seite: 1,
             projekt: None,
+            wechsel: (1, None, 0.0),
             seiten: Default::default(),
             angemeldet: token.is_some(),
             gestartet: false,
@@ -526,16 +543,18 @@ impl eframe::App for App {
             };
             if let Some(neu) = server_design {
                 if neu != self.design {
-                    let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent
-                        || neu.schriftfarbe != self.design.schriftfarbe || neu.grundfarbe != self.design.grundfarbe;
+                    let farbe_neu = neu.theme != self.design.theme || neu.akzent != self.design.akzent || neu.look != self.design.look
+                        || neu.schriftfarbe != self.design.schriftfarbe || neu.grundfarbe != self.design.grundfarbe
+                        || neu.look_akzent != self.design.look_akzent || neu.look_schrift != self.design.look_schrift;
                     let sprache_neu = neu.sprache != self.design.sprache;
                     let durchsicht_neu = neu.durchsicht != self.design.durchsicht;
-                    let schrift_neu = neu.schrift != self.design.schrift;
+                    let schrift_neu = neu.schrift != self.design.schrift || neu.look != self.design.look;
                     self.design = neu;
                     speicher::design_speichern(&self.design);
                     theme::eigene_farben_merken(&self.design.schriftfarbe, &self.design.grundfarbe);
-                    if farbe_neu { theme::einrichten(&ctx, &self.design.theme, &self.design.akzent); }
-                    if schrift_neu { theme::schriften_einrichten(&ctx, &self.design.schrift); }
+                    theme::look_farben_merken(&self.design.look_akzent, &self.design.look_schrift);
+                    if farbe_neu { theme::einrichten(&ctx, &self.design.look, &self.design.theme, &self.design.akzent); }
+                    if schrift_neu { theme::schriften_einrichten(&ctx, &self.design.schrift, &self.design.look); }
                     if sprache_neu { sprache::setzen(&self.design.sprache); }
                     if durchsicht_neu { theme::durchsicht_vorschau_setzen(None); }
                 }
@@ -545,8 +564,10 @@ impl eframe::App for App {
         if wunsch_durchsicht != self.durchsicht_angewandt && fenster::durchsicht_setzen(frame, wunsch_durchsicht) {
             self.durchsicht_angewandt = wunsch_durchsicht;
             theme::durchsicht_merken(wunsch_durchsicht);
-            theme::einrichten(&ctx, &self.design.theme, &self.design.akzent);
+            theme::einrichten(&ctx, &self.design.look, &self.design.theme, &self.design.akzent);
         }
+        effekte::malen(ui); // bewegter Hintergrund des Designs, unter allem anderen
+        effekte::schnee(&ui.ctx().clone(), self.design.schnee || theme::look().id == "winter"); // Schneefall über allem
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
             self.anmelden_ui(ui, &ctx);
@@ -596,26 +617,56 @@ impl eframe::App for App {
         ctx.request_repaint_after(Duration::from_secs(10)); // die Uhr
 
         // Gleisleiste: jede Seite ein Gleisschild, die aktive leuchtet orange
-        egui::Panel::top("gleise").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(12, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+        let nav = self.design.navigation.clone();
+        let gleisleiste = |app: &mut Self, ui: &mut egui::Ui| { let leiste = if nav == "unten" { egui::Panel::bottom("gleise") } else { egui::Panel::top("gleise") }; leiste.frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(12, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
             // Das Zahnrad der Einstellungen sitzt fest ganz rechts, die übrigen Gleise scrollen links davon
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let r = theme::zahnrad(ui, self.seite == S_EINSTELLUNGEN);
-                if r.clicked() { self.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
+                let r = theme::zahnrad(ui, app.seite == S_EINSTELLUNGEN);
+                if r.clicked() { app.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
                 r.on_hover_text(format!("{}{}", t(SEITEN[S_EINSTELLUNGEN - 1].0), t(&kuerzel_text(S_EINSTELLUNGEN))));
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     egui::ScrollArea::horizontal().id_salt("gleise").show(ui, |ui| {
                         for (i, &seite) in da.iter().filter(|s| **s != S_EINSTELLUNGEN).enumerate() {
                             let (name, kurz, _) = SEITEN[seite - 1];
-                            let aktiv = self.seite == seite;
+                            let aktiv = app.seite == seite;
                             let zahl = if seite == S_EINGANG { neu } else { 0 };
                             let r = theme::gleisschild(ui, i + 1, if breit || aktiv { kurz } else { "" }, aktiv, zahl);
-                            if r.clicked() { self.ziel = Some(Ziel::Seite(seite)); }
+                            if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
                             r.on_hover_text(format!("{}{}", t(name), t(&kuerzel_text(i + 1))));
                         }
                     });
                 });
             });
-        });
+        }); };
+        // Seitenleiste links oder rechts: Kategorien, volle Namen, Gleisnummern; die Einstellungen ganz unten
+        let seitenleiste = |app: &mut Self, ui: &mut egui::Ui| {
+            let rechts = nav == "rechts";
+            let panel = if rechts { egui::Panel::right("seitenleiste") } else { egui::Panel::left("seitenleiste") };
+            panel.resizable(false).exact_size(236.0).frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+                ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
+                    ui.add_space(6.0);
+                    let r = theme::leisten_eintrag(ui, S_EINSTELLUNGEN, None, SEITEN[S_EINSTELLUNGEN - 1].0, app.seite == S_EINSTELLUNGEN, 0, rechts);
+                    if r.clicked() { app.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
+                    r.on_hover_text(t(&kuerzel_text(S_EINSTELLUNGEN)));
+                    ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                        egui::ScrollArea::vertical().id_salt("seitenleiste").auto_shrink([false, false]).show(ui, |ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            let mut gruppe = "";
+                            for (i, &seite) in da.iter().filter(|s| **s != S_EINSTELLUNGEN).enumerate() {
+                                let g = gruppe_von(seite);
+                                if g != gruppe { theme::leisten_gruppe(ui, g); gruppe = g; }
+                                let (name, _, _) = SEITEN[seite - 1];
+                                let zahl = if seite == S_EINGANG { neu } else { 0 };
+                                let r = theme::leisten_eintrag(ui, seite, Some(i + 1), name, app.seite == seite, zahl, rechts);
+                                if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
+                                r.on_hover_text(t(&kuerzel_text(i + 1)));
+                            }
+                        });
+                    });
+                });
+            });
+        };
+        if nav == "oben" { gleisleiste(self, ui); }
 
         // Zugzielzeile unten
         egui::Panel::bottom("fuss").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 0)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
@@ -645,6 +696,8 @@ impl eframe::App for App {
                 });
             });
         });
+        if nav == "unten" { gleisleiste(self, ui); }
+        if nav == "links" || nav == "rechts" { seitenleiste(self, ui); }
         if ctx.input(|i| i.key_pressed(Key::Questionmark)) && !ctx.egui_wants_keyboard_input() { self.kuerzel = !self.kuerzel; }
 
         // Navigation (aus Klicks und Kürzeln dieses Bildes, oder von einem Hintergrund-Thread angefordert)
@@ -660,12 +713,22 @@ impl eframe::App for App {
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg).inner_margin(Margin::symmetric(24, 14))).show(ui, |ui| {
             ui.horizontal(|ui| {
                 let titel = if self.projekt.is_some() { "Projekt" } else { SEITEN[self.seite - 1].0 };
-                ui.label(RichText::new(t(titel)).family(theme::anzeige()).size(22.0));
+                ui.label(theme::seitentitel(t(titel)));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     Frame::new().stroke(Stroke::new(1.0, pal.border2)).inner_margin(Margin::symmetric(10, 2)).show(ui, |ui| ui.label(theme::tafel_ziffern(da.iter().position(|s| *s == self.seite).map(|i| i + 1).unwrap_or(self.seite).to_string(), 22.0)));
                 });
             });
             ui.add_space(8.0);
+            // Seitenwechsel wie bei transitions.dev: neue Seite blendet weich ein und gleitet hoch (nicht in der Abfahrtstafel)
+            let jetzt = ctx.input(|i| i.time);
+            if (self.wechsel.0, &self.wechsel.1) != (self.seite, &self.projekt) { self.wechsel = (self.seite, self.projekt.clone(), jetzt); theme::wechsel_merken(jetzt); }
+            let lauf = ((jetzt - self.wechsel.2) / 0.38).clamp(0.0, 1.0) as f32;
+            if theme::look().id != "tafel" && lauf < 1.0 {
+                let weich = 1.0 - (1.0 - lauf).powi(3);
+                ui.multiply_opacity(weich);
+                ui.add_space((1.0 - weich) * 12.0);
+                ctx.request_repaint();
+            }
             if offline { theme::fehlerbox(ui, "Server nicht erreichbar. Ich versuche es weiter."); ui.add_space(8.0); }
             let hochgeladen = sperre(&self.geteilt).geladen;
             if !hochgeladen && !geladen {
@@ -679,9 +742,14 @@ impl eframe::App for App {
                 tresor: self.tresor.clone(), abgemeldet: self.abgemeldet.clone(), tokens_laedt: self.tokens_laedt.clone(),
                 gate: &mut self.gate, ziel: &mut self.ziel, navi: self.navi.clone(),
             };
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                seiten::zeige(self.seite, self.projekt.as_deref(), ui, &mut k, &mut self.seiten);
-            });
+            if self.seite == 1 && self.projekt.is_none() && ui.available_height() >= 560.0 {
+                // Die Übersicht passt sich ins Fenster ein und scrollt nicht (erst bei sehr kleinem Fenster)
+                seiten::zeige(self.seite, None, ui, &mut k, &mut self.seiten);
+            } else {
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    seiten::zeige(self.seite, self.projekt.as_deref(), ui, &mut k, &mut self.seiten);
+                });
+            }
         });
 
         // Dialoge
@@ -830,6 +898,14 @@ fn main() -> eframe::Result {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn jede_seite_hat_ihr_symbol() {
+        // icons.rs entsteht aus web/icons.js in der Reihenfolge von SEITEN (schriften/icons_bauen.py)
+        assert_eq!(icons::ICONS.len(), SEITEN.len());
+        assert_eq!(icons::ICONS[S_EINSTELLUNGEN - 1].0, "einstellungen");
+        assert_eq!(icons::ICONS[S_TERMINAL - 1].0, "terminal");
+    }
 
     #[test]
     fn besondere_seiten_stehen_an_ihrer_nummer() {

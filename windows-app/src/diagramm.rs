@@ -46,8 +46,9 @@ pub fn saeulen(ui: &mut Ui, hoehe: f32, labels: &[String], serien: &[Serie], fmt
     for i in 0..n {
         let x = plot.left() + i as f32 * breite + (breite - balken) / 2.0;
         let mut y = plot.bottom();
+        let wuchs = theme::wachstum(ui, (i as f32 * 0.018).min(0.7), true); // Säulen flutschen gestaffelt von unten herauf
         for s in serien {
-            let h = (s.werte.get(i).copied().unwrap_or(0.0) / hoechst) as f32 * (plot.height() - 4.0);
+            let h = (s.werte.get(i).copied().unwrap_or(0.0) / hoechst) as f32 * (plot.height() - 4.0) * wuchs;
             if h > 0.4 {
                 pt.rect_filled(Rect::from_min_size(Pos2::new(x, y - h), Vec2::new(balken, h)), 0.0, s.farbe);
                 y -= h;
@@ -70,7 +71,8 @@ pub fn saeulen(ui: &mut Ui, hoehe: f32, labels: &[String], serien: &[Serie], fmt
 pub fn balken_liste(ui: &mut Ui, zeilen: &[(String, f64, Color32)], fmt: fn(f64) -> String) {
     let pal = theme::p();
     let hoechst = zeilen.iter().map(|z| z.1).fold(0.0_f64, f64::max).max(1.0);
-    for (name, wert, farbe) in zeilen {
+    for (nr, (name, wert, farbe)) in zeilen.iter().enumerate() {
+        let wuchs = theme::wachstum(ui, (nr as f32 * 0.04).min(0.6), true);
         let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), Sense::hover());
         let pt = ui.painter();
         let label_b = (rect.width() * 0.38).clamp(110.0, 230.0);
@@ -80,7 +82,7 @@ pub fn balken_liste(ui: &mut Ui, zeilen: &[(String, f64, Color32)], fmt: fn(f64)
         pt.with_clip_rect(clip).galley(Pos2::new(rect.left(), rect.center().y - g.size().y / 2.0), g, pal.text2);
         let bar = Rect::from_min_max(Pos2::new(rect.left() + label_b, rect.top() + 4.0), Pos2::new(rect.right() - wert_b, rect.bottom() - 4.0));
         pt.rect_filled(bar, 0.0, pal.border);
-        pt.rect_filled(Rect::from_min_size(bar.min, Vec2::new(bar.width() * (*wert / hoechst) as f32, bar.height())), 0.0, *farbe);
+        pt.rect_filled(Rect::from_min_size(bar.min, Vec2::new(bar.width() * (*wert / hoechst) as f32 * wuchs, bar.height())), 0.0, *farbe);
         pt.text(Pos2::new(rect.right(), rect.center().y), Align2::RIGHT_CENTER, fmt(*wert), mono(12.0), pal.text);
         antwort.on_hover_text(name);
     }
