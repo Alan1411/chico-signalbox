@@ -99,7 +99,7 @@ pub struct Design {
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new(), look: "tafel".into(), navigation: "oben".into(), schnee: false, look_akzent: String::new(), look_schrift: String::new() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new(), look: "werkstatt".into(), navigation: "oben".into(), schnee: false, look_akzent: String::new(), look_schrift: String::new() }
     }
 }
 
@@ -110,7 +110,7 @@ impl Design {
         self.durchsicht = self.durchsicht.min(70);
         if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "en".into(); }
         if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
-        if !crate::theme::LOOKS.iter().any(|l| l.id == self.look) { self.look = "tafel".into(); }
+        if !crate::theme::LOOKS.iter().any(|l| l.id == self.look) { self.look = "werkstatt".into(); }
         if !matches!(self.navigation.as_str(), "oben" | "links" | "rechts" | "unten") { self.navigation = "oben".into(); }
         if self.look == "tafel" { self.look_akzent.clear(); self.look_schrift.clear(); }
         for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe, &mut self.look_akzent, &mut self.look_schrift] {

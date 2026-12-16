@@ -1,8 +1,8 @@
 // Design schon vor der Anmeldung wählen. Die Wahl gilt sofort hier und wird nach dem Login auf dem Server gespeichert (login.js).
-import { LOOKS, designAnwenden } from './design.js';
+import { LOOKS, STANDARD_LOOK, designAnwenden } from './design.js';
 
 const reihe = document.getElementById('designs');
-const jetzt = () => document.documentElement.dataset.look || 'tafel';
+const jetzt = () => document.documentElement.dataset.look || STANDARD_LOOK;
 const zeigen = () => reihe.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === jetzt())));
 for (const l of LOOKS) {
   const b = document.createElement('button');

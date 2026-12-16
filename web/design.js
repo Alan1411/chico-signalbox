@@ -27,7 +27,9 @@ export const LOOKS = [
 ];
 // Navigation (Einstellung `navigation`): Gleisleiste oben, Seitenleiste links oder rechts (mit Kategorien und vollen Namen), Leiste unten
 export const NAVIGATION = [['oben', 'Oben'], ['links', 'Links'], ['rechts', 'Rechts'], ['unten', 'Unten']];
-const lookVon = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
+// Ohne Wahl gilt „Werkstatt“
+export const STANDARD_LOOK = 'werkstatt';
+const lookVon = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK);
 
 export function designAnwenden(e) {
   const h = document.documentElement;

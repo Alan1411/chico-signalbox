@@ -5,7 +5,7 @@ import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 import { GaesteChat } from './gaestechat.js';
 import { SPRACHEN } from '../sprache.js';
-import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, NAVIGATION, lookFarbenVon } from '../design.js';
+import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, STANDARD_LOOK, NAVIGATION, lookFarbenVon } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
 
 // Abmelden braucht kein Entsperren (und steht deshalb auch im Entsperr-Fenster zur Verfügung)
@@ -144,7 +144,7 @@ function Darstellung({ e }) {
     try { await bildMerken(datei); } catch { return toast('Das Bild konnte nicht gespeichert werden', { fehler: true }); }
     if (hintergrund === 'bild') designAnwenden(e); else speichern({ hintergrund: 'bild' });
   };
-  const look = LOOKS.some((l) => l.id === e.look) ? e.look : 'tafel';
+  const look = LOOKS.some((l) => l.id === e.look) ? e.look : STANDARD_LOOK;
   // Eigene Signal- und Schriftfarbe je Design (nicht bei der Abfahrtstafel): Original, Vorschläge oder frei gewählt
   const lf = lookFarbenVon(e, look);
   const lfPatch = (art, v) => ({ lookFarben: { [look]: { ...lf, [art]: v } } });
