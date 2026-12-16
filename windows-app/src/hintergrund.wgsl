@@ -35,7 +35,13 @@ fn aus(c: vec3<f32>) -> vec4<f32> {
     return vec4(f, 1.);
 }
 
-fn h(p: vec2<f32>) -> f32 { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Ganzzahlig statt sin() wie im Web: auf der Grafikkarte kam derselbe Gitterpunkt aus zwei Nachbarfeldern sonst verschieden heraus (Streifen)
+fn h(p: vec2<f32>) -> f32 {
+    var x = (bitcast<u32>(p.x) * 1597334677u) ^ (bitcast<u32>(p.y) * 3812015801u);
+    x = (x ^ (x >> 16u)) * 73244475u;
+    x = (x ^ (x >> 16u)) * 73244475u;
+    return f32(x >> 8u) / 16777216.;
+}
 fn n(p: vec2<f32>) -> f32 {
     let i = floor(p);
     var f = fract(p);
