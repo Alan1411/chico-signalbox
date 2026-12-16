@@ -137,6 +137,8 @@ struct App {
     eigene_titelleiste: bool,
     design: speicher::Design,
     durchsicht_angewandt: u8,
+    /// Vor der Anmeldung gewähltes Design: wird nach dem Login auf dem Server gespeichert
+    look_wahl: Option<&'static str>,
     anmeldung: Anmeldung,
     update: Arc<Mutex<UpdateInfo>>,
     /// Weckt die Update-Suche sofort (Ereignis „update“ vom Server, oder nach einem Verbindungsabbruch)
@@ -221,7 +223,8 @@ impl App {
             eigene_titelleiste: false,
             design,
             durchsicht_angewandt: 0,
-            anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
+            look_wahl: None,
+    anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
             update: Arc::new(Mutex::new(UpdateInfo::Nichts)),
             update_spaeter: None,
             bruecke,
@@ -341,6 +344,7 @@ impl App {
                     self.angemeldet = true;
                     self.anmeldung.passwort.clear();
                     self.anmeldung.code.clear();
+                    self.look_wahl = None; // gespeichert: eine spätere Anmeldung überschreibt nichts
                 }
                 Err(e) => self.toasts.fehler(e),
             }
@@ -348,14 +352,15 @@ impl App {
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg)).show(ui, |ui| {
             ui.add_space((ui.available_height() * if self.assistent.schritt == einrichten::Schritt::Zu { 0.18 } else { 0.03 }).max(20.0));
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new("CHICO SIGNALBOX").family(theme::anzeige()).size(22.0));
+                ui.label(RichText::new("CHICO SIGNALBOX").family(theme::anzeige()).size(24.0));
                 ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 28.0));
                 ui.add_space(14.0);
-                Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(Margin::same(20)).show(ui, |ui| {
+                let karte = Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border2)).corner_radius(theme::r_karte()).inner_margin(Margin::same(28)).show(ui, |ui| {
                     ui.set_width(360.0);
+                    ui.spacing_mut().interact_size.y = 30.0;
                     if self.assistent.schritt != einrichten::Schritt::Zu {
                         // Anleitungen sind länger als das Fenster: scrollen
-                        egui::ScrollArea::vertical().max_height((ui.available_height() - 40.0).max(200.0)).show(ui, |ui| {
+                        egui::ScrollArea::vertical().max_height((ui.available_height() - 110.0).max(200.0)).show(ui, |ui| {
                             ui.set_width(360.0);
                             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                                 if let Some(adresse) = self.assistent.zeige(ui) { self.anmeldung.server = adresse; }
@@ -374,15 +379,22 @@ impl App {
                     let enter = (pw.lost_focus() || code.lost_focus()) && ui.input(|i| i.key_pressed(Key::Enter));
                     ui.add_space(8.0);
                     let laeuft = self.anmeldung.laeuft.load(Ordering::Relaxed);
-                    let klick = ui.add_enabled(!laeuft, egui::Button::new(RichText::new(t(if laeuft { "Melde an …" } else { "Anmelden" })).family(theme::fett()).color(pal.on_accent)).fill(pal.accent).min_size(Vec2::new(ui.available_width(), 30.0))).clicked();
+                    let klick = ui.add_enabled(!laeuft, egui::Button::new(RichText::new(t(if laeuft { "Melde an …" } else { "Anmelden" })).family(theme::fett()).color(pal.on_accent)).fill(pal.accent).min_size(Vec2::new(ui.available_width(), 40.0))).clicked();
                     if (klick || enter) && !laeuft && !self.anmeldung.passwort.is_empty() && !self.anmeldung.server.trim().is_empty() {
                         self.anmeldung.laeuft.store(true, Ordering::Relaxed);
                         if !self.gestartet {
                             self.api = Api::neu(&self.anmeldung.server, None);
                         }
                         let (api, pw, code, slot, c) = (self.api.clone(), self.anmeldung.passwort.clone(), self.anmeldung.code.trim().to_string(), self.anmeldung.ergebnis.clone(), ctx.clone());
+                        let wahl = self.look_wahl;
                         hintergrund(ctx, move || {
-                            *sperre(&slot) = Some(api.login(&pw, &code, bruecke::fehlt(&api.basis)).map_err(|e| e.to_string()));
+                            let r = api.login(&pw, &code, bruecke::fehlt(&api.basis));
+                            // vor den Einstellungen speichern, sonst setzt der Server das alte Design zurück
+                            if let (Ok((token, _)), Some(look)) = (&r, wahl) {
+                                api.token_setzen(Some(token.clone()));
+                                let _ = api.aktion("einstellungen.update", serde_json::json!({ "patch": { "look": look } }));
+                            }
+                            *sperre(&slot) = Some(r.map_err(|e| e.to_string()));
                             c.request_repaint();
                         });
                     }
@@ -395,7 +407,41 @@ impl App {
                         if theme::knopf(ui, &text).clicked() { self.update_installieren(ctx); }
                     }
                 });
+                // Akzentkante oben an der Karte
+                let r = karte.response.rect;
+                ui.painter().hline(r.x_range().shrink(f32::from(theme::r_karte().nw)), r.top() + 1.0, Stroke::new(3.0, pal.accent));
+                ui.add_space(14.0);
+                self.design_wahl(ui, ctx);
             });
+        });
+    }
+
+    /// Design schon vor dem Einrichten und Anmelden wählen
+    fn design_wahl(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let pal = theme::p();
+        ui.label(theme::klein(t("Design")));
+        let (d, luecke) = (30.0, 6.0);
+        let breite = theme::LOOKS.len() as f32 * (d + luecke) - luecke;
+        ui.allocate_ui_with_layout(Vec2::new(breite, d), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = luecke;
+            for l in &theme::LOOKS {
+                let (rect, antwort) = ui.allocate_exact_size(Vec2::splat(d), egui::Sense::click());
+                antwort.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, l.name));
+                let aktiv = self.design.look == l.id;
+                let rand = if aktiv { Stroke::new(2.0, pal.text) } else { Stroke::new(1.0, if antwort.hovered() { pal.text2 } else { pal.border2 }) };
+                ui.painter().circle(rect.center(), d / 2.0 - 1.0, l.pal.bg, rand);
+                ui.painter().circle_filled(rect.center(), 6.0, l.pal.accent);
+                if antwort.on_hover_text(l.name).clicked() && !aktiv {
+                    self.look_wahl = Some(l.id);
+                    self.design.look = l.id.to_string();
+                    self.design.look_akzent.clear();
+                    self.design.look_schrift.clear();
+                    speicher::design_speichern(&self.design);
+                    theme::look_farben_merken("", "");
+                    theme::schriften_einrichten(ctx, &self.design.schrift, &self.design.look);
+                    theme::einrichten(ctx, &self.design.look, &self.design.theme, &self.design.akzent);
+                }
+            }
         });
     }
 
@@ -571,6 +617,8 @@ impl eframe::App for App {
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
             self.anmelden_ui(ui, &ctx);
+            #[cfg(debug_assertions)]
+            if let Some(f) = self.foto.as_mut() { f.schritt(&ctx, &mut self.ziel, true); }
             self.update_popup(&ctx);
             self.toasts_zeigen(&ctx);
             return;

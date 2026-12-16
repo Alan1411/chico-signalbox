@@ -8,20 +8,26 @@
   <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg-2); color: var(--text); font: 15px/1.5 var(--font); }
-    form { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
-    h1 { margin: 0; font: 700 15px/1.2 var(--display); letter-spacing: .01em; display: flex; gap: 10px; align-items: center; }
-    h1 img { width: 24px; height: 24px; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s5); padding: 24px 16px; color: var(--text); font: 15px/1.5 var(--font); }
+    #form { width: 100%; max-width: 380px; background: color-mix(in srgb, var(--card) var(--deck, 100%), transparent); border: 1px solid var(--border-2); border-top: 3px solid var(--accent); border-radius: var(--r-lg); padding: 28px; display: grid; gap: var(--s4); align-content: start; box-shadow: 0 18px 50px rgb(0 0 0 / .35); }
+    h1 { margin: 0 0 var(--s2); padding-bottom: var(--s4); border-bottom: 1px solid var(--border); font: 700 19px/1.2 var(--display); letter-spacing: .01em; display: flex; gap: 12px; align-items: center; }
+    h1 img { width: 34px; height: 34px; }
     button:hover:not(:disabled) { background: var(--accent-2); }
     input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; }
     label[hidden] { display: none; }
     label { display: grid; gap: 6px; color: var(--text-2); font-size: 13px; }
-    input { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 10px 12px; }
+    input { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 12px 14px; min-height: 46px; }
     input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     #code { font-family: var(--mono); letter-spacing: .3em; font-size: 18px; }
-    button { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-sm); padding: 11px; cursor: pointer; }
+    button { font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-sm); padding: 12px; min-height: 46px; cursor: pointer; }
     button:disabled { opacity: .6; cursor: wait; }
-    #fehler { color: var(--danger); min-height: 1.5em; margin: 0; font-size: 14px; }
+    #fehler { color: var(--danger); margin: 0; font-size: 14px; }
+    #fehler:empty { display: none; }
+    .wahl { display: grid; gap: 8px; justify-items: center; color: var(--text-2); font-size: 13px; }
+    #designs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 380px; }
+    #designs button { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 6px solid transparent; background: radial-gradient(circle, var(--signal) 0 7px, var(--grund) 8px) padding-box; box-shadow: inset 0 0 0 1px var(--border-2); }
+    #designs button:hover { background: radial-gradient(circle, var(--signal) 0 9px, var(--grund) 10px) padding-box; }
+    #designs button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text); }
     .reihe { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: stretch; width: 100%; max-width: 720px; }
     .reihe > * { flex: 1 1 300px; max-width: 360px; }
     [hidden] { display: none !important; }
@@ -64,7 +70,9 @@
     <p class="gast-fehler" role="alert"></p>
   </section>
   </div>
+  <div class="wahl"><span>Design</span><div id="designs" role="group" aria-label="Design"></div></div>
   <script type="module" src="/design.js"></script>
+  <script type="module" src="/login-design.js"></script>
   <script type="module" src="/sprache.js"></script>
   <script src="/login.js"></script>
   <script src="/gaeste.js"></script>

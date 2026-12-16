@@ -18,6 +18,12 @@ $('form').addEventListener('submit', async (e) => {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passwort: $('passwort').value, code: $('code').value }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.fehler || `Fehler ${r.status}`);
+    // Vor der Anmeldung gewähltes Design auf dem Server merken (sonst gilt wieder das gespeicherte)
+    const wahl = localStorage.getItem('kz-wahl');
+    if (wahl) {
+      await fetch('/api/aktion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ typ: 'einstellungen.update', daten: { patch: { look: wahl } }, wer: 'ich' }) }).catch(() => {});
+      localStorage.removeItem('kz-wahl');
+    }
     location.replace(ziel);
   } catch (err) {
     $('fehler').textContent = err.message;
