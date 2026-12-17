@@ -18,6 +18,7 @@ mod menueleiste;
 mod fenster;
 mod format;
 mod fristen_modell;
+mod gastchat;
 mod icons;
 mod guacamole;
 mod modell;
@@ -140,6 +141,8 @@ struct App {
     /// Vor der Anmeldung gewähltes Design: wird nach dem Login auf dem Server gespeichert
     look_wahl: Option<&'static str>,
     anmeldung: Anmeldung,
+    /// Chat neben der Anmeldung (nur wenn der Server ihn anhat)
+    gast: gastchat::Gast,
     update: Arc<Mutex<UpdateInfo>>,
     /// Weckt die Update-Suche sofort (Ereignis „update“ vom Server, oder nach einem Verbindungsabbruch)
     update_wecker: std::sync::mpsc::Sender<()>,
@@ -225,6 +228,7 @@ impl App {
             durchsicht_angewandt: 0,
             look_wahl: None,
     anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
+            gast: Default::default(),
             update: Arc::new(Mutex::new(UpdateInfo::Nichts)),
             update_spaeter: None,
             bruecke,
@@ -349,6 +353,10 @@ impl App {
                 Err(e) => self.toasts.fehler(e),
             }
         }
+        if self.assistent.schritt == einrichten::Schritt::Zu {
+            let fertig = !ctx.memory(|m| m.has_focus(egui::Id::new("server")));
+            self.gast.zeige(ui, &self.anmeldung.server, fertig, &self.toasts);
+        }
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg)).show(ui, |ui| {
             ui.add_space((ui.available_height() * if self.assistent.schritt == einrichten::Schritt::Zu { 0.18 } else { 0.03 }).max(20.0));
             ui.vertical_centered(|ui| {
@@ -370,7 +378,7 @@ impl App {
                     }
                     ui.label(theme::klein(t("Server")));
                     let server_neu = !self.gestartet;
-                    ui.add_enabled(server_neu, egui::TextEdit::singleline(&mut self.anmeldung.server).hint_text("https://kz.example.com").desired_width(f32::INFINITY));
+                    ui.add_enabled(server_neu, egui::TextEdit::singleline(&mut self.anmeldung.server).id(egui::Id::new("server")).hint_text("https://kz.example.com").desired_width(f32::INFINITY));
                     ui.add_space(4.0);
                     ui.label(theme::klein(t("Passwort")));
                     let pw = ui.add(egui::TextEdit::singleline(&mut self.anmeldung.passwort).password(true).desired_width(f32::INFINITY));

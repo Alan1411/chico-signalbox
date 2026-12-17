@@ -34,11 +34,21 @@
     #gast { background: var(--card); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
     #gast form { max-width: none; background: none; border: 0; padding: 0; }
     #gast h2 { margin: 0; font-size: 15px; }
-    #gast-liste { height: 260px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    #gast-liste p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
-    #gast-liste p.ich b { color: var(--accent); }
-    #gast-liste small { color: var(--text-2); margin: 0 6px; font-size: 11px; }
-    #gast-liste span { display: block; }
+    #gast-liste { height: 340px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .nachricht { margin: 10px 0; overflow-wrap: anywhere; font-size: 14px; }
+    .nachricht.ich b { color: var(--accent); }
+    .nachricht small { color: var(--text-2); margin: 0 6px; font-size: 11px; }
+    .nachricht span { display: block; white-space: pre-wrap; }
+    .nachricht blockquote { margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--accent); color: var(--text-2); font-size: 12px; }
+    #gast .nachricht button { min-height: 32px; padding: 4px 8px; font-weight: 400; font-size: 13px; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); }
+    #gast .nachricht button.meins { border-color: var(--accent); }
+    #gast .nachricht > button { display: block; margin-top: 4px; }
+    .aktionen { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    #gast-zitat { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 12px; color: var(--text-2); }
+    #gast-zitat span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #gast-datei { padding: 8px; }
+    #gast-stand { margin: 0; font-size: 12px; color: var(--text-2); }
+    #gast-stand:empty { display: none; }
     #gast-webseite { position: absolute; left: -9999px; }
     #pin { font-family: var(--mono); letter-spacing: .5em; font-size: 18px; }
     .gast-fehler { color: var(--danger); margin: 0; font-size: 14px; }
@@ -62,10 +72,13 @@
     </form>
     <form id="gast-chat" hidden>
       <div id="gast-liste" aria-live="polite"></div>
+      <p id="gast-zitat" hidden><span></span><button type="button" aria-label="Abbrechen">✕</button></p>
       <label>Name<input id="gast-name" maxlength="30" required></label>
       <label>Nachricht<input id="gast-text" maxlength="500" autocomplete="off" required></label>
       <input id="gast-webseite" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button>Senden</button>
+      <label>Datei (höchstens 5 GB)<input id="gast-datei" type="file" multiple></label>
+      <p id="gast-stand" role="status"></p>
     </form>
     <p class="gast-fehler" role="alert"></p>
   </section>

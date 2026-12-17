@@ -53,6 +53,22 @@ fn fehler_aus(code: u16, antwort: ureq::Response, login_route: bool) -> Fehler {
     Fehler::Text(j.get("fehler").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("HTTP {code}")))
 }
 
+/// Zählt beim Lesen mit, wie viel schon gesendet ist.
+struct Zaehlend<R, F> {
+    innen: R,
+    fertig: u64,
+    alles: u64,
+    bei: F,
+}
+impl<R: std::io::Read, F: FnMut(u64, u64)> std::io::Read for Zaehlend<R, F> {
+    fn read(&mut self, puffer: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.innen.read(puffer)?;
+        self.fertig += n as u64;
+        (self.bei)(self.fertig, self.alles);
+        Ok(n)
+    }
+}
+
 impl Api {
     pub fn neu(basis: &str, token: Option<String>) -> Self {
         // „localhost“ versucht unter Windows erst ::1 und wartet dort Sekunden; der Server hört nur auf 127.0.0.1
@@ -104,6 +120,39 @@ impl Api {
         let laenge = f.metadata().map(|m| m.len()).unwrap_or(0);
         let r = self.mit_token(self.agent.post(&self.url(pfad))).set("content-type", "application/octet-stream").set("content-length", &laenge.to_string()).send(f);
         self.auswerten(r, pfad)
+    }
+
+    /// Große Datei (Login-Chat, bis 50 GB): meldet den Fortschritt (gesendet, gesamt) und wartet lange auf die Antwort,
+    /// weil der Server erst antwortet, wenn alles im Speicher ist. `gast` ist leer, wenn der Besitzer hochlädt.
+    pub fn hochladen_gross(&self, pfad: &str, datei: &std::path::Path, gast: &str, fortschritt: impl FnMut(u64, u64)) -> Result<Value, Fehler> {
+        let f = std::fs::File::open(datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht lesbar: {e}"))))?;
+        let alles = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let leser = Zaehlend { innen: f, fertig: 0, alles, bei: fortschritt };
+        let r = self.mit_token(agent(Some(Duration::from_secs(3600))).post(&self.url(pfad))).set("x-gast", gast).set("content-type", "application/octet-stream").set("content-length", &alles.to_string()).send(leser);
+        self.auswerten(r, pfad)
+    }
+
+    /// Gäste-Chat auf dem Anmeldebildschirm (Api ohne App-Token). Fehler: (Statuscode, Text), 0 = nicht erreichbar.
+    pub fn gast(&self, pfad: &str, gast: &str, body: Option<&Value>) -> Result<Value, (u16, String)> {
+        let url = self.url(pfad);
+        let r = match body {
+            Some(b) => self.agent.post(&url).set("x-gast", gast).send_json(b.clone()),
+            None => self.agent.get(&url).set("x-gast", gast).call(),
+        };
+        match r {
+            Ok(a) => a.into_json().map_err(|e| (0, crate::sprache::t(&format!("Antwort nicht lesbar: {e}")))),
+            Err(ureq::Error::Status(code, a)) => Err((code, fehler_aus(code, a, true).to_string())),
+            Err(e) => Err((0, crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
+        }
+    }
+    pub fn gast_herunterladen(&self, pfad: &str, gast: &str, ziel: &std::path::Path) -> Result<u64, Fehler> {
+        let antwort = match self.agent.get(&self.url(pfad)).set("x-gast", gast).call() {
+            Ok(a) => a,
+            Err(ureq::Error::Status(code, a)) => return Err(fehler_aus(code, a, true)),
+            Err(e) => return Err(Fehler::Text(crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
+        };
+        let mut datei = std::fs::File::create(ziel).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht anlegbar: {e}"))))?;
+        std::io::copy(&mut antwort.into_reader(), &mut datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Download abgebrochen: {e}"))))
     }
 
     /// Eine Änderung am Datenbestand (wie die Web-App: POST /api/aktion). Gibt das Ergebnis des Servers zurück.

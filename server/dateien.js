@@ -202,6 +202,26 @@ export function sendeDatei(res, rel, ansehen, json) {
   });
 }
 
+export const wegwerfen = (rel) => rc('operations/deletefile', { fs: remote(), remote: rel }).then(() => vergessen(rel)).catch(() => {});
+
+// Den Rumpf einer Anfrage nach `rel` ins Drive schreiben. Gibt die Größe zurück, null wenn zu groß oder abgebrochen.
+export async function speichern(req, rel, max) {
+  req.langeErlaubt?.(); // ab hier darf die Anfrage länger als 5 Minuten dauern (Anmeldung oder PIN ist geprüft)
+  // zu groß oder Verbindung weg: rclone hart beenden, sonst speichert es den halben Teil
+  let n = 0, kind, abgebrochen = false;
+  const abbrechen = () => { abgebrochen = true; kind?.kill('SIGKILL'); };
+  req.on('data', (c) => { if ((n += c.length) > max) { abbrechen(); req.destroy(); } });
+  req.on('aborted', abbrechen);
+  // erst unter Zwischennamen, dann umbenennen: ein Abbruch zerstört nie eine vorhandene Datei gleichen Namens
+  const tmp = `${rel}.kz-upload-${process.pid}-${Date.now()}`;
+  const wegraeumen = () => rc('operations/deletefile', { fs: remote(), remote: tmp }).catch(() => {});
+  try { await rclone(['rcat', ziel(tmp)], { eingabe: req, zeit: 6 * 60 * 60 * 1000, prozess: (p) => (kind = p) }); } catch (e) { if (!abgebrochen) { await wegraeumen(); throw e; } }
+  if (abgebrochen) { await wegraeumen(); return null; }
+  await bewegen(tmp, rel, false);
+  vergessen(rel);
+  return n;
+}
+
 // Rohdaten im Body: POST /api/dateien/hochladen?pfad=<ordner>&name=<datei>
 route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
   const ordner = relPfad(url.searchParams.get('pfad'));
@@ -209,21 +229,8 @@ route('POST', '/api/dateien/hochladen', async ({ url, req, json }) => {
   if (!name || name.includes('/')) return json(400, { fehler: 'Ungültiger Dateiname' });
   const rel = ordner ? `${ordner}/${name}` : name;
   if (Number(req.headers['content-length']) > MAX_UPLOAD) return json(413, { fehler: 'Datei zu groß (höchstens 2 GB)' });
-  // zu groß oder Verbindung weg: rclone hart beenden, sonst speichert es den halben Teil
-  let n = 0, kind, abgebrochen = false;
-  const abbrechen = () => { abgebrochen = true; kind?.kill('SIGKILL'); };
-  req.on('data', (c) => { if ((n += c.length) > MAX_UPLOAD) { abbrechen(); req.destroy(); } });
-  req.on('aborted', abbrechen);
-  // erst unter Zwischennamen, dann umbenennen: ein Abbruch zerstört nie eine vorhandene Datei gleichen Namens
-  const tmp = `${rel}.kz-upload-${process.pid}-${Date.now()}`;
-  const wegraeumen = () => rc('operations/deletefile', { fs: remote(), remote: tmp }).catch(() => {});
-  try { await rclone(['rcat', ziel(tmp)], { eingabe: req, zeit: 60 * 60 * 1000, prozess: (p) => (kind = p) }); } catch (e) { if (!abgebrochen) { await wegraeumen(); throw e; } }
-  if (abgebrochen) {
-    await wegraeumen();
-    return json(413, { fehler: 'Hochladen abgebrochen (zu groß oder Verbindung weg)' });
-  }
-  await bewegen(tmp, rel, false);
-  vergessen(rel);
+  const n = await speichern(req, rel, MAX_UPLOAD);
+  if (n === null) return json(413, { fehler: 'Hochladen abgebrochen (zu groß oder Verbindung weg)' });
   protokoll({ wer: 'ich', text: `Datei hochgeladen: ${rel}`, art: 'system' });
   return json(200, { ok: true, pfad: rel, groesse: n });
 });

@@ -152,6 +152,8 @@ const SICHERHEIT = {
 };
 
 const server = http.createServer(async (req, res) => {
+  const uhr = setTimeout(() => { if (!req.complete) req.destroy(); }, 5 * 60 * 1000).unref();
+  req.langeErlaubt = () => clearTimeout(uhr);
   if (OEFFENTLICH) for (const [k, v] of Object.entries(SICHERHEIT)) res.setHeader(k, v);
   if (OEFFENTLICH) beobachte(req, res);
   if (!HOSTS.test(req.headers.host || '')) { res.writeHead(403); return res.end('Nur lokal erreichbar'); }
@@ -242,6 +244,9 @@ server.on('error', (e) => {
   throw e;
 });
 
+// Node bricht sonst jede Anfrage nach 5 Minuten ab, große Uploads brauchen länger (Kopfzeilen bleiben bei 60 s).
+// Für alles andere gilt weiter 5 Minuten, siehe `langeErlaubt` oben.
+server.requestTimeout = 6 * 60 * 60 * 1000;
 server.listen(PORT, '127.0.0.1', () => {
   beobachten();
   console.log(`Chico Signalbox läuft auf http://localhost:${server.address().port}${HOST ? ` für https://${HOST} (mit Login)` : LOGIN ? ' (mit Login)' : ''}  (Daten: ${DATA})`);

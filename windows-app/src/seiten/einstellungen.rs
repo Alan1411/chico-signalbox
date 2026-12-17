@@ -41,6 +41,8 @@ pub struct Zustand {
     neuer_schluessel: Arc<Mutex<Option<String>>>,
     schluessel_name: String,
     zweistufig: Option<String>,
+    // Chat auf der Login-Seite
+    chat: crate::gastchat::Verwaltung,
     // Sicherungen
     sicherungen: Arc<Mutex<Option<Value>>>,
     sicherungen_angefordert: bool,
@@ -102,6 +104,9 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     ui.add_space(10.0);
 
     tresor::gate(ui, k, "Sicherheit", "Terminal, Remote-Desktop, Handy-Meldungen und die Windows-App ein- oder ausschalten.", |ui, k| sicherheit(ui, k, z));
+    ui.add_space(10.0);
+
+    tresor::gate(ui, k, "Chat auf der Login-Seite", "PIN setzen und Nachrichten verwalten.", |ui, k| crate::gastchat::verwaltung(ui, k, &mut z.chat));
     ui.add_space(10.0);
 
     if cfg!(windows) && !crate::bruecke::ist_lokal(&k.api.basis) {
