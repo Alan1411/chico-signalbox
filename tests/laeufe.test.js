@@ -51,6 +51,9 @@ test('Läufe: begrenzte Logs, keine Prompt-Fehlalarme und Prozessende', async t 
   const log = await logLesen(datei);
   assert.equal(log.fehler.kategorie, 'Anmeldung');
   assert.ok(!JSON.stringify(log).includes('supergeheim'));
+  // Ein späteres allgemeines „error“ darf den Anmeldefehler nicht verdecken (sonst ginge keine Meldung raus).
+  fs.appendFileSync(datei, '\n' + JSON.stringify({ type: 'error', message: 'request failed' }));
+  assert.equal((await logLesen(datei)).fehler.kategorie, 'Anmeldung');
   const p = { Name: 'agy.exe', ProcessId: 7, Start: '2026-10-26T10:00:00Z', CommandLine: 'agy' };
   const r = await sammeln({ ordner: [tmp] }, [], async () => [p]);
   assert.equal(r.laeufe.find(x => x.art === 'log').status, 'fehlgeschlagen');
@@ -96,6 +99,12 @@ test('Läufe: echte Route mit Login, API-Schlüssel, Validierung, Dedup und CLI'
   const meldungen = JSON.parse(fs.readFileSync(path.join(tmp, 'meldungen.json')));
   assert.equal(meldungen.eintraege.length, 1);
   assert.ok(!JSON.stringify(meldungen).includes('EACCES'));
+  // Allgemeine „Fehler“ stehen nur unter Läufe, sie gehen nicht aufs Handy.
+  const allgemein = { ...paket, laeufe: [{ ...paket.laeufe[0], id: 'test-2', fehler: { kategorie: 'Fehler', zeile: 'Fehlermeldung im Log' } }] };
+  assert.equal((await request('/api/bruecke/laeufe', allgemein)).status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, 'meldungen.json'))).eintraege.length, 1);
+  assert.equal((await (await request('/api/laeufe')).json()).laeufe[0].status, 'fehlgeschlagen');
+  assert.equal((await request('/api/bruecke/laeufe', paket)).status, 200);
   const cli = await (await request('/api/kz', { argv: ['monitor', 'status'] })).json();
   assert.match(cli.ausgabe, /Codex.*fehlgeschlagen/);
   assert.match(cli.ausgabe, /Berechtigung/);

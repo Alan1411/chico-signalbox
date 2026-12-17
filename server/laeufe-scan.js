@@ -114,7 +114,7 @@ export async function logLesen(datei, muster = MUSTER) {
       }
       const f = fehlerErkennen(text, muster);
       if (f) { fehler = f; aus.push(`${f.kategorie}: ${f.zeile}`); }
-      else if (/\b(?:error|failed|exception|fehler)\b/i.test(text)) { fehler = { kategorie: 'Fehler', zeile: 'Fehlermeldung im Log (Inhalt lokal prüfen)' }; aus.push(fehler.zeile); }
+      else if (/\b(?:error|failed|exception|fehler)\b/i.test(text)) { fehler ||= { kategorie: 'Fehler', zeile: 'Fehlermeldung im Log (Inhalt lokal prüfen)' }; aus.push(fehler.zeile); }
       else if (zeile.trim()) aus.push('Logzeile vorhanden (Inhalt bleibt lokal)');
     }
     return { fehler, zeilen: aus.slice(-8) };
