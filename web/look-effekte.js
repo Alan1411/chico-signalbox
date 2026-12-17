@@ -23,7 +23,7 @@ export function schneeStarten(an) {
   if (an && document.body) schnee.stopp = leinwand('schnee', flocken);
 }
 
-// Leinwand anlegen und mit ~30 Bildern pro Sekunde zeichnen; Pause im Hintergrund-Tab, bei „Bewegung reduzieren“ ein stehendes Bild
+// Leinwand anlegen und mit ~30 Bildern pro Sekunde zeichnen; Pause im Hintergrund-Tab, nur 4 Bilder pro Sekunde ohne Fensterfokus (Fenster liegt neben einem anderen Programm), bei „Bewegung reduzieren“ ein stehendes Bild
 function leinwand(klasse, machen) {
   const c = document.createElement('canvas');
   c.className = klasse;
@@ -35,7 +35,7 @@ function leinwand(klasse, machen) {
   const start = performance.now() - Math.random() * 60000;
   const bild = (jetzt) => {
     raf = RUHIG.matches || document.hidden ? 0 : requestAnimationFrame(bild);
-    if (jetzt - zuletzt < 32) return;
+    if (jetzt - zuletzt < (document.hasFocus() ? 32 : 250)) return;
     zuletzt = jetzt;
     zeichner.male((jetzt - start) / 1000);
   };
@@ -149,7 +149,10 @@ function shader(c, quelle, teiler) {
   const ur = gl.getUniformLocation(prog, 'r'), ut = gl.getUniformLocation(prog, 't');
   c.style.imageRendering = teiler > 2 ? 'pixelated' : 'auto';
   return {
-    groesse(b, h) { c.width = Math.ceil(b / teiler); c.height = Math.ceil(h / teiler); gl.viewport(0, 0, c.width, c.height); },
+    groesse(b, h) {
+      // höchstens ~450 000 Punkte: auf großen Fenstern (und ohne Grafikkarte) wird sonst jedes Bild zu teuer
+      const t = teiler > 2 ? teiler : Math.max(teiler, Math.ceil(Math.sqrt((b * h) / 450000)));
+      c.width = Math.ceil(b / t); c.height = Math.ceil(h / t); gl.viewport(0, 0, c.width, c.height); },
     male(t) { gl.uniform2f(ur, c.width, c.height); gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     weg() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
