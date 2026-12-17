@@ -68,7 +68,7 @@ pub fn malen(ui: &egui::Ui) {
     let ctx = ui.ctx();
     let rect = ctx.content_rect();
     let (zeit, fokus, ppp) = ctx.input(|i| (i.time as f32, i.focused, i.pixels_per_point));
-    let takt = if fokus { 40 } else { 250 };
+    let takt = if fokus { 40 } else { 50 }; // ohne Fokus kaum langsamer: ein Fenster neben Claude soll nicht ruckeln
     if GPU.load(Ordering::Relaxed) && matches!(effekt, Effekt::Glut | Effekt::Raster | Effekt::Winter | Effekt::Fusion) {
         // Das Web rechnet mit halber Auflösung, das Raster mit einem Drittel: gleich große Felder
         let teiler = if effekt == Effekt::Raster { 3.0 } else { 2.0 };
@@ -92,7 +92,7 @@ pub fn malen(ui: &egui::Ui) {
     } else {
         ui.painter().add(Shape::mesh(mesh));
     }
-    let takt = if !fokus { 250 } else if matches!(effekt, Effekt::Raster | Effekt::Fusion) { 70 } else { 40 }; // das Raster hat viele Zellen: etwas langsamer
+    let takt = if !fokus { 50 } else if matches!(effekt, Effekt::Raster | Effekt::Fusion) { 70 } else { 40 }; // das Raster hat viele Zellen: etwas langsamer
     ctx.request_repaint_after(Duration::from_millis(takt));
 }
 
@@ -304,7 +304,7 @@ pub fn schnee(ctx: &egui::Context, an: bool) {
         formen.push(Shape::circle_filled(pos2(rect.left() + x, rect.top() + y), 0.8 + z * 2.6, c));
     }
     ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("schnee"))).extend(formen);
-    ctx.request_repaint_after(Duration::from_millis(if fokus { 33 } else { 250 }));
+    ctx.request_repaint_after(Duration::from_millis(if fokus { 33 } else { 50 }));
 }
 
 #[cfg(test)]
