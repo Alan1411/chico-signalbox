@@ -299,7 +299,7 @@ pub fn schnee(ctx: &egui::Context, an: bool) {
         let tempo = 18.0 + z * 55.0;
         let y = (zufall(n * 5 + 2) * hoehe + zeit * tempo).rem_euclid(hoehe) - 6.0;
         let pendel = (zeit * (0.4 + zufall(n * 5 + 3)) + zufall(n * 5 + 4) * 6.3).sin() * 12.0 * z;
-        let x = (zufall(n * 5) * rect.width() + wind * (0.4 + z) * zeit * 0.3 + pendel).rem_euclid(rect.width());
+        let x = (zufall(n * 5) * rect.width() + wind * (0.4 + z) * 6.0 + pendel).rem_euclid(rect.width());
         let c = Color32::from_rgba_unmultiplied(244, 249, 255, ((0.35 + 0.55 * z) * 255.0) as u8);
         formen.push(Shape::circle_filled(pos2(rect.left() + x, rect.top() + y), 0.8 + z * 2.6, c));
     }
