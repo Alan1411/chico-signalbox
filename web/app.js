@@ -49,8 +49,6 @@ const EINSTELLUNGEN = '/einstellungen';
 // ohne die ausgeschalteten Module (config.json); die Gleisnummern rücken dann zusammen
 const sichtbar = () => SEITEN.filter((x) => !x.modul || S.konfig?.module?.[x.modul] !== false);
 
-// Die vier Seiten im Dock am unteren Rand (Handy); alle anderen liegen hinter „Mehr“
-const DOCK = ['/', '/projekte', '/eingang', '/tokens'];
 
 export const KUERZEL = [
   ['Strg + K', 'Suche und Befehle'],
@@ -134,12 +132,12 @@ function App() {
 
   const nr = seiten.indexOf(seite) + 1; // die Gleisnummer der Seite
   const gleisTitel = (x, i) => (i < 10 ? `${x.name} (Strg+${(i + 1) % 10})` : x.pfad === EINSTELLUNGEN ? `${x.name} (Strg+,)` : x.name);
-  const dockSeiten = DOCK.map((p) => seiten.find((x) => x.pfad === p)).filter(Boolean);
 
   // Aufbau wie ein Bahnhof: oben das Kopfband mit Marke, Suche und Uhr, darunter die Gleisleiste (alle Seiten als Gleisschilder),
-  // in der Mitte die Tafel, unten die Zugzielzeile mit dem Stand. Auf dem Handy ersetzt ein Dock am unteren Rand die Gleisleiste.
+  // in der Mitte die Tafel, unten die Zugzielzeile mit dem Stand. Auf dem Handy ersetzt ein Menü-Knopf oben links die Gleisleiste und öffnet alle Seiten.
   return html`<div class="layout">
     <header class="kopf">
+      <button class="menue-knopf" onClick=${() => setDialog('gleise')} aria-haspopup="dialog" aria-label="Alle Seiten"><${Icon} n="menue" g=${20} />${neu ? html`<span class="zahl">${neu}</span>` : null}</button>
       <a class="marke" href="#/" aria-label="Zur Übersicht"><${Icon} n="logo" g=${20} /><span>Chico Signalbox</span></a>
       <button class="suche-knopf" onClick=${() => setDialog('palette')} aria-label="Suche öffnen">
         <${Icon} n="suche" /><span>Suchen oder Befehl …</span><kbd>Strg K</kbd></button>
@@ -168,11 +166,6 @@ function App() {
       ${tresor?.verfuegbar && tresor.entsperrt ? html`<button class="fuss-zelle entsperrt" onClick=${() => jetztSperren().catch(() => {})} title="Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen sofort sperren"><${Icon} n="schloss" g=${13} /> Entsperrt · jetzt sperren</button>` : null}
       <button class="fuss-zelle rechts" onClick=${() => setDialog('kuerzel')}><${Icon} n="tastatur" g=${13} /> Tastenkürzel <kbd>?</kbd></button>
     </footer>
-    <nav class="dock" aria-label="Schnellzugriff">
-      ${dockSeiten.map((x) => html`<a class=${`dock-zelle ${x === seite ? 'aktiv' : ''}`} href=${'#' + x.pfad}>
-        <${Icon} n=${x.icon} g=${20} /><span>${x.kurz || x.name}</span>${zahlen[x.pfad] ? html`<span class="zahl">${zahlen[x.pfad]}</span>` : null}</a>`)}
-      <button class=${`dock-zelle ${dockSeiten.includes(seite) ? '' : 'aktiv'}`} onClick=${() => setDialog('gleise')} aria-haspopup="dialog"><${Icon} n="mehr" g=${20} /><span>Mehr</span></button>
-    </nav>
     ${dialog === 'gleise' && html`<${Dialog} titel="Alle Gleise" onClose=${() => setDialog(null)}>
       <div class="gleis-raster">${seiten.map((x, i) => html`<a class=${`gleis-kachel ${x === seite ? 'aktiv' : ''}`} href=${'#' + x.pfad} onClick=${() => setDialog(null)}>
         <span class="nr">${i + 1}</span><${Icon} n=${x.icon} g=${18} /><span>${x.kurz || x.name}</span></a>`)}</div></${Dialog}>`}
