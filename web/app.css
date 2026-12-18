@@ -126,7 +126,7 @@ a.fuss-zelle:hover, button.fuss-zelle:hover { background: var(--card-2); color: 
   .gleise, .fuss { display: none; }
   .verbindung { display: block; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--ok); }
   .verbindung.aus { background: var(--danger); }
-  .kopf { padding: 0 var(--s3); gap: var(--s2); }
+  .kopf { padding: env(safe-area-inset-top) var(--s3) 0; height: calc(56px + env(safe-area-inset-top)); gap: var(--s2); } /* als Homebildschirm-App liegt die Statusleiste über der Seite */
   .marke { margin-right: auto; }
   .suche-knopf { flex: none; width: 36px; padding: 0; justify-content: center; }
   .suche-knopf span, .suche-knopf kbd { display: none; }
@@ -671,7 +671,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
 .ue-aenderungen .zeit { flex: none; width: 74px; color: var(--warn); font: 500 12px/1 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ue-aenderungen .ue-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ue-aenderungen .ue-wer { flex: none; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ue-haupt { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--s4); }
+.ue-haupt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: var(--s4); }
 .ue-spalte { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; min-height: 0; }
 @media (min-width: 901px) and (min-height: 620px) {
   .inhalt[data-seite="/"] { display: flex; flex-direction: column; overflow: hidden; }
