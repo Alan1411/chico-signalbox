@@ -89,20 +89,24 @@ function uebernehmen(name, r) {
   S[name] = r.daten;
   S.fehler[name] = r.fehler;
 }
+// Vorschau (index.html?vorschau=1, im Designer): erfundene Daten aus vorschau-daten.js, kein Server, kein Login, nichts wird gespeichert
+export const VORSCHAU = new URLSearchParams(location.search).has('vorschau');
+const NUR_VORSCHAU = 'Nur Vorschau: hier wird nichts gespeichert';
 // fetch mit Weiterleitung zur Login-Seite, wenn die Anmeldung fehlt (Internet-Betrieb)
 export async function holen(pfad, opt) {
+  if (VORSCHAU) return new Response(JSON.stringify({ fehler: NUR_VORSCHAU }), { status: 503, headers: { 'content-type': 'application/json' } });
   const r = await fetch(pfad, opt);
   if (r.status === 401) { sessionStorage.setItem('kz-nach', location.hash); location.replace('/login.html'); throw new Error('Nicht angemeldet'); }
   return r;
 }
 export async function ladeAlles() {
   try {
-    const r = await (await holen('/api/alles')).json();
+    const r = VORSCHAU ? (await import('./vorschau-daten.js')).vorschauDaten() : await (await holen('/api/alles')).json();
     for (const n of DATEIEN) uebernehmen(n, r[n]);
     S.konfig = r.konfig || null;
     if (r.konfig?.name) WER[0].name = r.konfig.name;
     S.serverFehler = null;
-    S.bruecke = await (await holen('/api/bruecke')).json().catch(() => null);
+    S.bruecke = VORSCHAU ? r.bruecke : await (await holen('/api/bruecke')).json().catch(() => null);
   } catch (e) { S.serverFehler = 'Server nicht erreichbar. Läuft start.bat?'; }
   S.geladen = true;
   melden();
@@ -128,6 +132,7 @@ export function groesse(n) {
 // Datei im Original (Rohdaten, nichts wird umgerechnet) ins Drive hochladen, mit Fortschritt (XHR, weil fetch keinen Upload-Fortschritt kennt)
 export function dateiHochladen(ordner, f, fortschritt) {
   return new Promise((ok, nein) => {
+    if (VORSCHAU) return nein(new Error(NUR_VORSCHAU));
     const x = new XMLHttpRequest();
     x.open('POST', `/api/dateien/hochladen?pfad=${encodeURIComponent(ordner)}&name=${encodeURIComponent(f.name)}`);
     x.setRequestHeader('content-type', 'application/octet-stream');
@@ -144,6 +149,11 @@ export function dateiHochladen(ordner, f, fortschritt) {
 }
 const DATEI_VON = { chat: 'chats', bewerbung: 'bewerbungen', frist: 'fristen',projekt: 'projekte', aufgabe: 'projekte', eingang: 'eingang', ablage: 'ablage', zwischenablage: 'zwischenablage', einstellungen: 'einstellungen', verlauf: 'verlauf' };
 export async function aktion(typ, daten = {}) {
+  if (VORSCHAU) {
+    // Einstellungen (z. B. Startseite anpassen) lassen sich in der Vorschau ausprobieren, nur im Speicher dieser Seite
+    if (typ === 'einstellungen.update') { S.einstellungen = { ...S.einstellungen, ...daten.patch }; melden(); return S.einstellungen; }
+    toast(NUR_VORSCHAU); return null;
+  }
   try {
     const r = await api('/api/aktion', { body: { typ, daten, wer: 'ich' } });
     await ladeDatei(DATEI_VON[typ.split('.')[0]]);
@@ -154,6 +164,7 @@ export async function aktion(typ, daten = {}) {
 
 // Live-Updates
 export function verbindeLive() {
+  if (VORSCHAU) return;
   const es = new EventSource('/api/events');
   es.addEventListener('aenderung', async (ev) => {
     const { datei, extern, wer } = JSON.parse(ev.data);
@@ -180,7 +191,7 @@ export function verbindeLive() {
 // ---------- Tokens (vom Server zusammengefasst) ----------
 let tokensLaeuft = null;
 export function ladeTokens() {
-  tokensLaeuft ||= holen('/api/tokens').then((r) => r.json())
+  tokensLaeuft ||= (VORSCHAU ? import('./vorschau-daten.js').then((m) => m.vorschauTokens()) : holen('/api/tokens').then((r) => r.json()))
     .then((t) => { S.tokens = t; }).catch((e) => { S.tokens = { fehler: `Tokens nicht ladbar: ${e.message}`, zeilen: [], quellen: {} }; })
     .finally(() => { tokensLaeuft = null; melden(); });
   return tokensLaeuft;

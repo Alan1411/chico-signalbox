@@ -8,7 +8,27 @@ export const MAX_DATEIEN = 50;
 export const MAX_EIGENE = 100;
 export const SPRACHEN = ['de', 'en', 'pl'];
 export const EFFEKTE = ['keiner', 'koernung', 'glut', 'sterne', 'raster', 'winter', 'fusion'];
-export const SCHRIFTEN = ['unbounded', 'geist', 'georgia'];
+// Schriften für Titel (titel.schrift) und Fließtext (schrift): [Id, Name, Gruppe, CSS]. Alle liegen lokal in vendor/fonts (SIL OFL,
+// @font-face in web/schriften.css), nur Georgia kommt vom System. Die Windows-App hat dieselbe Liste (DESIGN_SCHRIFTEN in theme.rs).
+export const SCHRIFT_LISTE = [
+  ['geist', 'Geist', 'Ohne Serifen', '"Geist", system-ui, sans-serif'],
+  ['inter', 'Inter', 'Ohne Serifen', '"Inter", "Geist", system-ui, sans-serif'],
+  ['manrope', 'Manrope', 'Ohne Serifen', '"Manrope", "Geist", system-ui, sans-serif'],
+  ['dm-sans', 'DM Sans', 'Ohne Serifen', '"DM Sans", "Geist", system-ui, sans-serif'],
+  ['outfit', 'Outfit', 'Ohne Serifen', '"Outfit", "Geist", system-ui, sans-serif'],
+  ['space-grotesk', 'Space Grotesk', 'Ohne Serifen', '"Space Grotesk", "Geist", system-ui, sans-serif'],
+  ['georgia', 'Georgia', 'Mit Serifen', 'Georgia, "DejaVu Serif", serif'],
+  ['playfair', 'Playfair Display', 'Mit Serifen', '"Playfair Display", Georgia, serif'],
+  ['lora', 'Lora', 'Mit Serifen', '"Lora", Georgia, serif'],
+  ['fraunces', 'Fraunces', 'Mit Serifen', '"Fraunces", Georgia, serif'],
+  ['unbounded', 'Unbounded', 'Auffällig', '"Unbounded", "Geist", system-ui, sans-serif'],
+  ['syne', 'Syne', 'Auffällig', '"Syne", "Geist", system-ui, sans-serif'],
+  ['bebas', 'Bebas Neue', 'Auffällig', '"Bebas Neue", "Geist", system-ui, sans-serif'],
+  ['caveat', 'Caveat', 'Handschrift', '"Caveat", "Geist", cursive'],
+  ['geist-mono', 'Geist Mono', 'Schreibmaschine', '"Geist Mono", Consolas, monospace'],
+  ['jetbrains-mono', 'JetBrains Mono', 'Schreibmaschine', '"JetBrains Mono", "Geist Mono", Consolas, monospace'],
+];
+export const SCHRIFTEN = SCHRIFT_LISTE.map((s) => s[0]);
 export const KURVEN = ['standard', 'sanft', 'expo', 'papier'];
 export const RESERVIERT = ['tafel'];
 export const FARBEN = ['bg', 'bg2', 'card', 'card2', 'hover', 'border', 'border2', 'text', 'text2', 'text3', 'accent', 'accent2', 'onAccent'];
@@ -117,6 +137,7 @@ export function designPruefen(roh) {
   if (titel.groesseApp === null) titel.groesseApp = Math.max(16, Math.min(40, titel.groesse - 2));
   const e = ist(roh.ecken) ? roh.ecken : {};
   const ecken = { klein: zahl(e.klein, 0, 16, 4, 'ecken.klein', fehler), normal: zahl(e.normal, 0, 16, 6, 'ecken.normal', fehler), gross: zahl(e.gross, 0, 24, 10, 'ecken.gross', fehler) };
+  const schrift = wahl(roh.schrift, SCHRIFTEN, 'geist', 'schrift', fehler); // Fließtext
   const pillen = schalter(roh.pillen, false, 'pillen', fehler);
   const b = ist(roh.bewegung) ? roh.bewegung : {};
   const bewegung = { dauer: zahl(b.dauer, 100, 1000, 300, 'bewegung.dauer', fehler), kurve: wahl(b.kurve, KURVEN, 'standard', 'bewegung.kurve', fehler) };
@@ -125,7 +146,7 @@ export function designPruefen(roh) {
 
   if (fehler.length) return { ok: false, fehler, id: ID.test(id) ? id : '' };
   farben = farbenAbleiten(farben, hell);
-  return { ok: true, design: { format: FORMAT, id, name, stichwort, autor, hell, farben, titel, ecken, pillen, bewegung, effekt } };
+  return { ok: true, design: { format: FORMAT, id, name, stichwort, autor, hell, farben, schrift, titel, ecken, pillen, bewegung, effekt } };
 }
 
 // Name in der gewünschten Sprache (sonst de, en, pl, was da ist)
@@ -191,8 +212,4 @@ export const KURVE_CSS = {
   expo: 'cubic-bezier(.19, 1, .22, 1)',
   papier: 'cubic-bezier(.44, 0, .56, 1)',
 };
-export const SCHRIFT_CSS = {
-  unbounded: '',
-  geist: '"Geist", system-ui, sans-serif',
-  georgia: 'Georgia, "DejaVu Serif", serif',
-};
+export const SCHRIFT_CSS = Object.fromEntries(SCHRIFT_LISTE.map(([id, , , css]) => [id, css]));

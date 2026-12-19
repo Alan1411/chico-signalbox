@@ -71,8 +71,9 @@ const WEISS: Palette = Palette {
 // Farbschema, Signalfarbe, Schriftart und eigene Farben gelten nur für die „Abfahrtstafel“.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Effekt { Keiner, Koernung, Glut, Sterne, Raster, Winter, Fusion }
+/// Titelschrift eines Designs: Id aus DESIGN_SCHRIFTEN; kursiv gibt es echt nur bei Georgia (sonst gilt die normale)
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Titelschrift { Unbounded, Geist, Georgia, GeorgiaKursiv }
+pub struct Titelschrift { pub id: &'static str, pub kursiv: bool }
 
 #[derive(Clone, Copy)]
 pub struct Look {
@@ -82,6 +83,8 @@ pub struct Look {
     pub hell: bool,
     pub pal: Palette,
     pub titel: Titelschrift,
+    /// Schrift für den Fließtext (Id aus DESIGN_SCHRIFTEN)
+    pub schrift: &'static str,
     pub titel_groesse: f32,
     pub grossbuchstaben: bool,
     /// Ecken: Knöpfe und Felder, Karten
@@ -106,7 +109,7 @@ pub const fn pal(bg: u32, bg2: u32, card: u32, card2: u32, hover: u32, border: u
 
 /// Die Abfahrtstafel ist das Original und bleibt im Code. Alle anderen Designs stehen als Dateien in designs/ (zur Bauzeit eingebettet)
 /// und als eigene auf dem Server (data/designs/, Knopf „Designs einfügen“), siehe design_datei.rs.
-const TAFEL: Look = Look { id: "tafel", name: "Abfahrtstafel", vorbild: "Das Original", hell: false, pal: DUNKEL, titel: Titelschrift::Unbounded, titel_groesse: 22.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Keiner, glas: 0, schnee: false, texte: &[] };
+const TAFEL: Look = Look { id: "tafel", name: "Abfahrtstafel", vorbild: "Das Original", hell: false, pal: DUNKEL, titel: Titelschrift { id: "unbounded", kursiv: false }, schrift: "geist", titel_groesse: 22.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Keiner, glas: 0, schnee: false, texte: &[] };
 
 const EINGEBAUTE: [&str; 9] = [
     include_str!("../../designs/werkstatt.json"), include_str!("../../designs/sog.json"), include_str!("../../designs/glut.json"),
@@ -385,21 +388,45 @@ pub fn punkt() -> FontFamily { FontFamily::Name("Punkt".into()) } // Doto: Punkt
 pub fn mono() -> FontFamily { FontFamily::Monospace }
 pub fn mono_fett() -> FontFamily { FontFamily::Name("MonoFett".into()) }
 /// Titelschrift eines Designs (für die Vorschau-Kacheln in den Einstellungen)
-pub fn titel_familie(t: Titelschrift) -> FontFamily { FontFamily::Name(format!("Titel{t:?}").into()) }
+pub fn titel_familie(t: Titelschrift) -> FontFamily {
+    FontFamily::Name(format!("Titel-{}{}", t.id, if t.kursiv && t.id == "georgia" { "-kursiv" } else { "" }).into())
+}
 
 pub const SCHRIFTEN: [(&str, &str); 5] = [("tafel", "Tafel"), ("system", "System"), ("verdana", "Verdana"), ("serif", "Serifen"), ("mono", "Schreibmaschine")];
 
-fn schriften(wahl: &str, titel: Titelschrift) -> FontDefinitions {
+/// Schriften der Design-Dateien, dieselben Ids wie SCHRIFT_LISTE in web/design-modell.js: (Id, normal, fett, Titel).
+/// Die Werte sind Schlüssel in SCHRIFT_DATEIEN; Georgia kommt aus Windows. Die TTFs erzeugt windows-app/schriften/umwandeln.py.
+pub const DESIGN_SCHRIFTEN: [(&str, &str, &str, &str); 16] = [
+    ("geist", "Geist", "GeistFett", "GeistFett"), ("inter", "Inter", "InterFett", "InterFett"), ("manrope", "Manrope", "ManropeFett", "ManropeFett"),
+    ("dm-sans", "DMSans", "DMSansFett", "DMSansFett"), ("outfit", "Outfit", "OutfitFett", "OutfitFett"), ("space-grotesk", "SpaceGrotesk", "SpaceGroteskFett", "SpaceGroteskFett"),
+    ("georgia", "Georgia", "GeorgiaFett", "Georgia"), ("playfair", "Playfair", "PlayfairFett", "PlayfairFett"), ("lora", "Lora", "LoraFett", "LoraFett"),
+    ("fraunces", "Fraunces", "FrauncesFett", "FrauncesFett"), ("unbounded", "Unbounded", "Unbounded", "Unbounded"), ("syne", "Syne", "SyneFett", "SyneFett"),
+    ("bebas", "BebasNeue", "BebasNeue", "BebasNeue"), ("caveat", "Caveat", "CaveatFett", "CaveatFett"),
+    ("geist-mono", "GeistMono", "GeistMonoFett", "GeistMonoFett"), ("jetbrains-mono", "JetBrainsMono", "JetBrainsMonoFett", "JetBrainsMonoFett"),
+];
+const SCHRIFT_DATEIEN: [(&str, &[u8]); 29] = [
+    ("Geist", include_bytes!("../assets/Geist-Regular.ttf")), ("GeistFett", include_bytes!("../assets/Geist-SemiBold.ttf")),
+    ("GeistMono", include_bytes!("../assets/GeistMono-Regular.ttf")), ("GeistMonoFett", include_bytes!("../assets/GeistMono-SemiBold.ttf")),
+    ("Unbounded", include_bytes!("../assets/Unbounded-Bold.ttf")), ("Doto", include_bytes!("../assets/Doto-Bold.ttf")),
+    ("Inter", include_bytes!("../assets/Inter-Regular.ttf")), ("InterFett", include_bytes!("../assets/Inter-Fett.ttf")),
+    ("Manrope", include_bytes!("../assets/Manrope-Regular.ttf")), ("ManropeFett", include_bytes!("../assets/Manrope-Fett.ttf")),
+    ("DMSans", include_bytes!("../assets/DMSans-Regular.ttf")), ("DMSansFett", include_bytes!("../assets/DMSans-Fett.ttf")),
+    ("Outfit", include_bytes!("../assets/Outfit-Regular.ttf")), ("OutfitFett", include_bytes!("../assets/Outfit-Fett.ttf")),
+    ("SpaceGrotesk", include_bytes!("../assets/SpaceGrotesk-Regular.ttf")), ("SpaceGroteskFett", include_bytes!("../assets/SpaceGrotesk-Fett.ttf")),
+    ("Playfair", include_bytes!("../assets/Playfair-Regular.ttf")), ("PlayfairFett", include_bytes!("../assets/Playfair-Fett.ttf")),
+    ("Lora", include_bytes!("../assets/Lora-Regular.ttf")), ("LoraFett", include_bytes!("../assets/Lora-Fett.ttf")),
+    ("Fraunces", include_bytes!("../assets/Fraunces-Regular.ttf")), ("FrauncesFett", include_bytes!("../assets/Fraunces-Fett.ttf")),
+    ("Syne", include_bytes!("../assets/Syne-Regular.ttf")), ("SyneFett", include_bytes!("../assets/Syne-Fett.ttf")),
+    ("BebasNeue", include_bytes!("../assets/BebasNeue-Regular.ttf")),
+    ("Caveat", include_bytes!("../assets/Caveat-Regular.ttf")), ("CaveatFett", include_bytes!("../assets/Caveat-Fett.ttf")),
+    ("JetBrainsMono", include_bytes!("../assets/JetBrainsMono-Regular.ttf")), ("JetBrainsMonoFett", include_bytes!("../assets/JetBrainsMono-Fett.ttf")),
+];
+/// Id einer Design-Schrift als 'static, None wenn unbekannt (für design_datei.rs)
+pub fn design_schrift(id: &str) -> Option<&'static str> { DESIGN_SCHRIFTEN.iter().find(|s| s.0 == id).map(|s| s.0) }
+
+fn schriften(wahl: &str, titel: Titelschrift, text: &str) -> FontDefinitions {
     let mut f = FontDefinitions::default(); // die eingebauten bleiben als Auffang für Zeichen, die unsere Schriften nicht haben (Pfeile, Symbole)
-    let dateien: [(&str, &'static [u8]); 6] = [
-        ("Geist", include_bytes!("../assets/Geist-Regular.ttf")),
-        ("GeistFett", include_bytes!("../assets/Geist-SemiBold.ttf")),
-        ("GeistMono", include_bytes!("../assets/GeistMono-Regular.ttf")),
-        ("GeistMonoFett", include_bytes!("../assets/GeistMono-SemiBold.ttf")),
-        ("Unbounded", include_bytes!("../assets/Unbounded-Bold.ttf")),
-        ("Doto", include_bytes!("../assets/Doto-Bold.ttf")),
-    ];
-    for (name, bytes) in dateien {
+    for (name, bytes) in SCHRIFT_DATEIEN {
         f.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
     }
     let mut auffang_prop = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
@@ -438,22 +465,11 @@ fn schriften(wahl: &str, titel: Titelschrift) -> FontDefinitions {
     f.families.insert(FontFamily::Proportional, mit_auffang(&["Geist"], None, &auffang_prop));
     f.families.insert(FontFamily::Monospace, mit_auffang(&["GeistMono"], None, &auffang_mono));
     f.families.insert(fett(), mit_auffang(&["GeistFett"], win_fett.as_deref(), &auffang_prop));
-    let georgia = lade_win("TitelGeorgiaDatei", "georgia.ttf");
-    let georgia_kursiv = lade_win("TitelGeorgiaKursivDatei", "georgiai.ttf").or_else(|| georgia.clone());
-    for (art, vorn) in [
-        (Titelschrift::Unbounded, vec!["Unbounded".to_string(), "GeistFett".into()]),
-        (Titelschrift::Geist, vec!["GeistFett".to_string()]),
-        (Titelschrift::Georgia, georgia.iter().cloned().chain(["GeistFett".to_string()]).collect()),
-        (Titelschrift::GeorgiaKursiv, georgia_kursiv.iter().cloned().chain(["GeistFett".to_string()]).collect()),
-    ] {
-        let vorn: Vec<&str> = vorn.iter().map(String::as_str).collect();
-        f.families.insert(titel_familie(art), mit_auffang(&vorn, win_fett.as_deref(), &auffang_prop));
-    }
-    let anzeige_liste = f.families[&titel_familie(titel)].clone();
-    f.families.insert(anzeige(), anzeige_liste);
-    f.families.insert(mono_fett(), mit_auffang(&["GeistMonoFett"], win_mono_fett.as_deref(), &auffang_mono));
-    f.families.insert(punkt(), mit_auffang(&["Doto", "GeistMono"], None, &auffang_mono));
-    // Gewählte Schrift (Einstellungen → Darstellung) vor die Standardschrift setzen
+    // Georgia gibt es nur aus Windows; fehlt sie, fallen Titel und Text auf Geist zurück
+    lade_win("Georgia", "georgia.ttf");
+    lade_win("GeorgiaFett", "georgiab.ttf");
+    lade_win("GeorgiaKursiv", "georgiai.ttf");
+    // Gewählte Schrift (Einstellungen → Darstellung, nur Abfahrtstafel); weiter unten vor die Standardschrift gesetzt
     let eigene = match wahl {
         "system" => win_prop.clone().zip(win_fett.clone()),
         "verdana" => lade_win("Verdana", "verdana.ttf").zip(lade_win("VerdanaFett", "verdanab.ttf")),
@@ -461,9 +477,27 @@ fn schriften(wahl: &str, titel: Titelschrift) -> FontDefinitions {
         "mono" => Some(("GeistMono".to_string(), "GeistMonoFett".to_string())),
         _ => None,
     };
+    let da = |f: &FontDefinitions, k: &str| f.font_data.contains_key(k);
+    // Eine Titelfamilie je Design-Schrift (plus Georgia kursiv), dahinter Geist fett und der Auffang
+    let titel_arten = DESIGN_SCHRIFTEN.iter().map(|s| (Titelschrift { id: s.0, kursiv: false }, vec![s.3]))
+        .chain([(Titelschrift { id: "georgia", kursiv: true }, vec!["GeorgiaKursiv", "Georgia"])]).collect::<Vec<_>>();
+    for (art, vorn) in titel_arten {
+        let vorn: Vec<&str> = vorn.into_iter().filter(|k| da(&f, k)).chain(["GeistFett"]).collect();
+        f.families.insert(titel_familie(art), mit_auffang(&vorn, win_fett.as_deref(), &auffang_prop));
+    }
+    let anzeige_liste = f.families[&titel_familie(titel)].clone();
+    f.families.insert(anzeige(), anzeige_liste);
+    f.families.insert(mono_fett(), mit_auffang(&["GeistMonoFett"], win_mono_fett.as_deref(), &auffang_mono));
+    f.families.insert(punkt(), mit_auffang(&["Doto", "GeistMono"], None, &auffang_mono));
     if let Some((normal, dick)) = eigene {
         for (familie, name) in [(FontFamily::Proportional, &normal), (fett(), &dick), (anzeige(), &dick)] {
             f.families.entry(familie).or_default().insert(0, name.clone());
+        }
+    }
+    // Fließtext-Schrift des Designs (Feld `schrift` der Design-Datei) vor Geist setzen
+    if let Some(&(_, normal, dick, _)) = DESIGN_SCHRIFTEN.iter().find(|s| s.0 == text && s.0 != "geist") {
+        for (familie, name) in [(FontFamily::Proportional, normal), (fett(), dick)] {
+            if da(&f, name) { f.families.entry(familie).or_default().insert(0, name.to_string()); }
         }
     }
     // Pfeile und andere Zeichen, die weder Geist noch die eingebauten Schriften haben (→ ← ✓): Segoe UI Symbol gibt es auf jedem Windows
@@ -476,10 +510,10 @@ fn schriften(wahl: &str, titel: Titelschrift) -> FontDefinitions {
     f
 }
 
-/// Schriften setzen. Ein anderes Design als die Abfahrtstafel nimmt immer Geist und seine eigene Titelschrift.
+/// Schriften setzen. Ein anderes Design als die Abfahrtstafel nimmt seine eigene Text- und Titelschrift (die Einstellung „Schriftart“ gilt nur für die Tafel).
 pub fn schriften_einrichten(ctx: &egui::Context, wahl: &str, look_id: &str) {
     let (_, l) = look_nach_id(look_id);
-    ctx.set_fonts(schriften(if l.id == "tafel" { wahl } else { "tafel" }, l.titel));
+    ctx.set_fonts(schriften(if l.id == "tafel" { wahl } else { "tafel" }, l.titel, l.schrift));
 }
 
 fn visuals(pal: Palette, dunkel: bool, l: &Look) -> egui::Visuals {
@@ -998,7 +1032,8 @@ mod schrift_tests {
         for (wahl, look_id) in faelle {
             schriften_einrichten(&ctx, wahl, look_id);
             ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
-            let titel = [Titelschrift::Unbounded, Titelschrift::Geist, Titelschrift::Georgia, Titelschrift::GeorgiaKursiv].map(titel_familie);
+            let titel = DESIGN_SCHRIFTEN.iter().map(|s| titel_familie(Titelschrift { id: s.0, kursiv: false }))
+                .chain([titel_familie(Titelschrift { id: "georgia", kursiv: true })]).collect::<Vec<_>>();
             for familie in [FontFamily::Proportional, FontFamily::Monospace, fett(), anzeige(), punkt(), mono_fett()].into_iter().chain(titel) {
                 let id = egui::FontId::new(13.0, familie.clone());
                 let fehlen: String = "★←↑→↓▸●✓•…–„“€".chars().filter(|c| !ctx.fonts_mut(|f| f.has_glyph(&id, *c))).collect();

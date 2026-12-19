@@ -65,42 +65,111 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
 
     // Unterkante des sichtbaren Bereichs: bis dahin wird alles eingepasst
     let unten = ui.max_rect().bottom().min(ui.clip_rect().bottom()) - 2.0;
-    // Anzeigezellen: 6 nebeneinander, bei schmalem Fenster umbrochen
-    let gap = 10.0;
-    let spalten = ((ui.available_width() / 150.0).floor() as usize).clamp(1, 6);
-    let breite = (ui.available_width() - gap * (spalten as f32 - 1.0)) / spalten as f32;
-    let diff = v.as_ref().filter(|v| v.vorwoche > 0.0).map(|v| (v.woche - v.vorwoche) / v.vorwoche * 100.0);
+    // Welche Bausteine wo stehen, stellt man in der Web-App ein („Startseite anpassen“, Einstellung `startseite`)
+    let lay = startseite(&k.d.einstellungen);
     let mut ziel = None;
-    egui::Grid::new("anzeigezellen").spacing([gap, gap]).show(ui, |ui| {
-        let heute = v.as_ref().map(|v| (kurz_teile(v.heute), format!("{} Tokens", zahl(v.heute))));
-        if zelle(ui, breite, "Tokens heute", heute.as_ref().map(|(k, _)| (k.0.clone(), k.1)), heute.as_ref().map(|(_, u)| u.as_str()).unwrap_or(""), signal).clicked() { ziel = Some(4); }
-        reihenende(ui, 1, spalten);
-        let woche = v.as_ref().map(|v| kurz_teile(v.woche));
-        let unter = match diff { None => "kein Vergleich zur Vorwoche".to_string(), Some(d) => format!("{}{} zur Vorwoche", if d > 0.0 { "+" } else { "" }, prozent(d)) };
-        if zelle(ui, breite, "Tokens diese Woche", woche.map(|k| (k.0, k.1)), &unter, None).clicked() { ziel = Some(4); }
-        reihenende(ui, 2, spalten);
-        if zelle(ui, breite, "Offene Aufgaben", Some((zahl(offen as f64), "")), &format!("in {in_projekten} Projekten"), None).clicked() { ziel = Some(2); }
-        reihenende(ui, 3, spalten);
-        if zelle(ui, breite, "Aktive Projekte", Some((zahl(laufend as f64), "")), &format!("{} insgesamt", aktive.len()), None).clicked() { ziel = Some(2); }
-        reihenende(ui, 4, spalten);
-        if zelle(ui, breite, "Neu im Eingang", Some((zahl(neu as f64), "")), if neu > 0 { "noch nicht von Claude gelesen" } else { "alles gelesen" }, if neu > 0 { Some(theme::p().warn) } else { None }).clicked() { ziel = Some(3); }
-        reihenende(ui, 5, spalten);
-        let rt = if rtk_ok { Some(kurz_teile(rtk_gesamt)) } else { None };
-        if zelle(ui, breite, "Von rtk gespart", rt, &if rtk_ok { format!("heute {}", zahl(rtk_heute)) } else { String::new() }, None).clicked() { ziel = Some(4); }
-    });
-    if let Some(z) = ziel { k.gehe(Ziel::Seite(z)); }
-    ui.add_space(12.0);
+    // Anzeigezellen: bis zu 6 nebeneinander, bei schmalem Fenster umbrochen
+    if !lay.kacheln.is_empty() {
+        let gap = 10.0;
+        let n = lay.kacheln.len();
+        let spalten = ((ui.available_width() / 150.0).floor() as usize).clamp(1, n.min(6));
+        let breite = (ui.available_width() - gap * (spalten as f32 - 1.0)) / spalten as f32;
+        let diff = v.as_ref().filter(|v| v.vorwoche > 0.0).map(|v| (v.woche - v.vorwoche) / v.vorwoche * 100.0);
+        egui::Grid::new("anzeigezellen").spacing([gap, gap]).show(ui, |ui| {
+            for (i, id) in lay.kacheln.iter().enumerate() {
+                let klick = match *id {
+                    "tokens-heute" => {
+                        let heute = v.as_ref().map(|v| (kurz_teile(v.heute), format!("{} Tokens", zahl(v.heute))));
+                        zelle(ui, breite, "Tokens heute", heute.as_ref().map(|(k, _)| (k.0.clone(), k.1)), heute.as_ref().map(|(_, u)| u.as_str()).unwrap_or(""), signal).clicked().then_some(4)
+                    }
+                    "tokens-woche" => {
+                        let woche = v.as_ref().map(|v| kurz_teile(v.woche));
+                        let unter = match diff { None => "kein Vergleich zur Vorwoche".to_string(), Some(d) => format!("{}{} zur Vorwoche", if d > 0.0 { "+" } else { "" }, prozent(d)) };
+                        zelle(ui, breite, "Tokens diese Woche", woche.map(|k| (k.0, k.1)), &unter, None).clicked().then_some(4)
+                    }
+                    "aufgaben" => zelle(ui, breite, "Offene Aufgaben", Some((zahl(offen as f64), "")), &format!("in {in_projekten} Projekten"), None).clicked().then_some(2),
+                    "projekte" => zelle(ui, breite, "Aktive Projekte", Some((zahl(laufend as f64), "")), &format!("{} insgesamt", aktive.len()), None).clicked().then_some(2),
+                    "eingang" => zelle(ui, breite, "Neu im Eingang", Some((zahl(neu as f64), "")), if neu > 0 { "noch nicht von Claude gelesen" } else { "alles gelesen" }, if neu > 0 { Some(theme::p().warn) } else { None }).clicked().then_some(3),
+                    _ => {
+                        let rt = if rtk_ok { Some(kurz_teile(rtk_gesamt)) } else { None };
+                        zelle(ui, breite, "Von rtk gespart", rt, &if rtk_ok { format!("heute {}", zahl(rtk_heute)) } else { String::new() }, None).clicked().then_some(4)
+                    }
+                };
+                if klick.is_some() { ziel = klick; }
+                if i + 1 < n { reihenende(ui, i + 1, spalten); }
+            }
+        });
+        if let Some(z) = ziel.take() { k.gehe(Ziel::Seite(z)); }
+        ui.add_space(12.0);
+    }
 
+    // Karten in einer oder zwei Spalten; „Gerade dran“ und „Letzte Änderungen“ füllen, was die festen Karten übrig lassen
     let akt = k.d.aktivitaeten();
-    let eingabe_id = egui::Id::new("ue_eingabe_hoehe");
-    let eingabe_h = ui.ctx().data(|d| d.get_temp::<f32>(eingabe_id)).unwrap_or(180.0);
-    ui.columns(2, |sp| {
-        // Links: Gerade dran (so viele Projekte, wie über der Schnell-Eingabe Platz haben), darunter die Schnell-Eingabe
-        theme::karte(&mut sp[0], "Gerade dran", |ui| { if ui.link(t("Alle Projekte")).clicked() { ziel = Some(2); } }, |ui| {
+    let spalten: Vec<Vec<&'static str>> = [lay.links, lay.rechts].into_iter().filter(|s| !s.is_empty()).collect();
+    let zeilen = zeilen.as_deref();
+    let spalte = |ui: &mut Ui, ids: &[&'static str], k: &mut Kontext, eingabe: &mut eingang::Eingabe, ziel: &mut Option<usize>| {
+        for (i, id) in ids.iter().enumerate() {
+            if i > 0 { ui.add_space(12.0); }
+            let danach = &ids[i + 1..];
+            let fest: f32 = danach.iter().filter(|d| !fuellt(d)).map(|d| gemessen(ui, d)).sum::<f32>() + 12.0 * danach.len() as f32;
+            let fuellende = 1 + danach.iter().filter(|d| fuellt(d)).count();
+            let ende = ui.cursor().top() + ((unten - ui.cursor().top() - fest) / fuellende as f32).max(140.0);
+            let r = ui.scope(|ui| karte(ui, id, ende, unten, k, eingabe, ziel, &aktive, &akt, zeilen));
+            let h = r.response.rect.height();
+            if !fuellt(id) && (h - gemessen(ui, id)).abs() > 0.5 { ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("ue_hoehe", *id)), h)); }
+        }
+    };
+    match spalten.len() {
+        2 => ui.columns(2, |sp| {
+            let (a, b) = sp.split_at_mut(1);
+            spalte(&mut a[0], &spalten[0], k, eingabe, &mut ziel);
+            spalte(&mut b[0], &spalten[1], k, eingabe, &mut ziel);
+        }),
+        1 => spalte(ui, &spalten[0], k, eingabe, &mut ziel),
+        _ => {}
+    }
+    if let Some(z) = ziel { k.gehe(Ziel::Seite(z)); }
+}
+
+/// Bausteine der Startseite, dieselben Ids wie web/startseite-modell.js
+pub const KACHELN: [&str; 6] = ["tokens-heute", "tokens-woche", "aufgaben", "projekte", "eingang", "rtk"];
+pub const KARTEN: [&str; 4] = ["gerade", "eingabe", "tokens7", "aenderungen"];
+pub struct Startseite { pub kacheln: Vec<&'static str>, pub links: Vec<&'static str>, pub rechts: Vec<&'static str> }
+
+/// Einstellung `startseite` lesen: nur bekannte Ids, jede einmal; fehlt sie oder ist sie kaputt, gilt der Standard
+pub fn startseite(e: &serde_json::Value) -> Startseite {
+    let s = e.get("startseite");
+    let liste = |k: &str| s.and_then(|s| s.get(k)).and_then(|v| v.as_array());
+    if ["kacheln", "links", "rechts"].iter().all(|k| liste(k).is_none()) {
+        return Startseite { kacheln: KACHELN.to_vec(), links: vec!["gerade", "eingabe"], rechts: vec!["tokens7", "aenderungen"] };
+    }
+    let mut gesehen: Vec<&'static str> = Vec::new();
+    let mut nur = |k: &str, erlaubt: &[&'static str]| -> Vec<&'static str> {
+        let mut aus = Vec::new();
+        for id in liste(k).into_iter().flatten().filter_map(|v| v.as_str()) {
+            if let Some(&id) = erlaubt.iter().find(|e| **e == id) {
+                if !gesehen.contains(&id) { gesehen.push(id); aus.push(id); }
+            }
+        }
+        aus
+    };
+    Startseite { kacheln: nur("kacheln", &KACHELN), links: nur("links", &KARTEN), rechts: nur("rechts", &KARTEN) }
+}
+
+fn fuellt(id: &str) -> bool { matches!(id, "gerade" | "aenderungen") }
+/// Zuletzt gemessene Höhe einer festen Karte (Schnell-Eingabe, Tokens), damit die füllenden Karten darüber wissen, wie viel Platz bleibt
+fn gemessen(ui: &Ui, id: &str) -> f32 { ui.ctx().data(|d| d.get_temp::<f32>(egui::Id::new(("ue_hoehe", id)))).unwrap_or(180.0) }
+
+/// Eine Karte der Startseite. `ende`: Unterkante, bis zu der eine füllende Karte reicht
+#[allow(clippy::too_many_arguments)]
+fn karte(ui: &mut Ui, id: &str, ende: f32, unten: f32, k: &mut Kontext, eingabe: &mut eingang::Eingabe, ziel: &mut Option<usize>,
+         aktive: &[&crate::modell::Projekt], akt: &std::collections::HashMap<String, String>, zeilen: Option<&[Zeile]>) {
+    match id {
+        "gerade" => theme::karte(ui, "Gerade dran", |ui| { if ui.link(t("Alle Projekte")).clicked() { *ziel = Some(2); } }, |ui| {
             let mut dran: Vec<_> = aktive.iter().filter(|p| p.status != "fertig").collect();
             dran.sort_by(|a, b| akt.get(&b.id).cmp(&akt.get(&a.id)));
             if dran.is_empty() { theme::leer(ui, "Noch keine aktiven Projekte."); }
-            let platz = unten - ui.cursor().top() - eingabe_h - 27.0;
+            let platz = ende - 15.0 - ui.cursor().top();
             let anzahl = ((platz / 104.0).floor() as usize).clamp(1, 8); // ein Projekt ist etwa 103 Pixel hoch
             for p in dran.into_iter().take(anzahl) {
                 theme::linie(ui);
@@ -122,29 +191,23 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
                 if r.response.interact(Sense::click()).clicked() { k.gehe(Ziel::Projekt(p.id.clone())); }
                 ui.add_space(3.0);
             }
-            // bis zur Schnell-Eingabe auffüllen, damit beide Spalten unten bündig enden
-            let rest = unten - eingabe_h - 12.0 - 15.0 - ui.cursor().top();
+            // bis zur Unterkante auffüllen, damit beide Spalten unten bündig enden
+            let rest = ende - 15.0 - ui.cursor().top();
             if rest > 0.0 { ui.add_space(rest); }
-        });
-        sp[0].add_space(12.0);
-        let r = sp[0].scope(|ui| theme::karte(ui, "Was soll Claude machen?", |ui| { if ui.link(t("Zum Eingang")).clicked() { ziel = Some(3); } }, |ui| {
+        }),
+        "eingabe" => theme::karte(ui, "Was soll Claude machen?", |ui| { if ui.link(t("Zum Eingang")).clicked() { *ziel = Some(3); } }, |ui| {
             eingang::eingabe_ui(ui, k, eingabe, 2, "Kurz reinschreiben, Enter speichert …");
-        }));
-        let h = r.response.rect.height();
-        if (h - eingabe_h).abs() > 0.5 { sp[0].ctx().data_mut(|d| d.insert_temp(eingabe_id, h)); }
-
-        // Rechts: Tokens der letzten 7 Tage, darunter die letzten Änderungen bis zur Unterkante
-        theme::karte(&mut sp[1], "Tokens, letzte 7 Tage", |ui| { if ui.link(t("Details")).clicked() { ziel = Some(4); } }, |ui| {
+        }),
+        "tokens7" => theme::karte(ui, "Tokens, letzte 7 Tage", |ui| { if ui.link(t("Details")).clicked() { *ziel = Some(4); } }, |ui| {
             let hoehe = ((unten - ui.cursor().top()) * 0.28).clamp(90.0, 150.0);
-            match &zeilen {
+            match zeilen {
                 None => theme::leer(ui, if k.d.tokens.is_some() { "Keine Token-Daten." } else { "Lade …" }),
                 Some(z) => saeulen(ui, z, hoehe),
             }
-        });
-        sp[1].add_space(12.0);
-        theme::karte(&mut sp[1], "Letzte Änderungen", |_| {}, |ui| {
+        }),
+        _ => theme::karte(ui, "Letzte Änderungen", |_| {}, |ui| {
             let zeile = 28.0 + ui.spacing().item_spacing.y; // Zeilenhöhe plus Abstand dazwischen
-            let anzahl = (((unten - ui.cursor().top() - 16.0 + ui.spacing().item_spacing.y) / zeile).floor() as usize).max(3);
+            let anzahl = (((ende - ui.cursor().top() - 16.0 + ui.spacing().item_spacing.y) / zeile).floor() as usize).max(3);
             let letzte: Vec<_> = k.d.verlauf.iter().rev().take(anzahl).collect();
             if letzte.is_empty() { theme::leer(ui, "Noch keine Änderungen."); }
             for e in letzte {
@@ -153,9 +216,10 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, eingabe: &mut eingang::Eingabe) {
                     if let Some(p) = projekt { k.gehe(Ziel::Projekt(p.id.clone())); }
                 }
             }
-        });
-    });
-    if let Some(z) = ziel { k.gehe(Ziel::Seite(z)); }
+            let rest = ende - 16.0 - ui.cursor().top();
+            if rest > 0.0 { ui.add_space(rest); }
+        }),
+    }
 }
 
 /// Eine Zeile der letzten Änderungen: Zeit in Bernstein, Punkt in der KI-Farbe, Text (gekürzt), rechts Projekt oder wer
@@ -212,4 +276,23 @@ fn saeulen(ui: &mut Ui, zeilen: &[Zeile], hoehe: f32) {
         for ki in kis { theme::wer_punkt(ui, ki); ui.label(theme::klein(theme::ki_name(ki))); ui.add_space(8.0); }
         ui.label(theme::klein(t(&format!("Spitze {}", crate::format::kurz(hoechst)))));
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    // Dieselben Fälle wie tests/startseite.test.js
+    #[test]
+    fn startseite_wie_im_web() {
+        let s = startseite(&json!({}));
+        assert_eq!((s.kacheln.len(), s.links, s.rechts), (6, vec!["gerade", "eingabe"], vec!["tokens7", "aenderungen"]));
+        let s = startseite(&json!({ "startseite": { "kacheln": ["x", "eingang", "eingang", "gerade"], "links": ["gerade"], "rechts": ["gerade", "aenderungen"] } }));
+        assert_eq!((s.kacheln, s.links, s.rechts), (vec!["eingang"], vec!["gerade"], vec!["aenderungen"]));
+        let s = startseite(&json!({ "startseite": { "kacheln": [] } })); // alles ausgeblendet bleibt ausgeblendet
+        assert!(s.kacheln.is_empty() && s.links.is_empty() && s.rechts.is_empty());
+        let s = startseite(&json!({ "startseite": "kaputt" }));
+        assert_eq!(s.kacheln.len(), 6);
+    }
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { designPruefen, designsEinordnen, mischen, farbenAbleiten, MAX_BYTES, MAX_DATEIEN } from '../web/design-modell.js';
+import { designPruefen, designsEinordnen, mischen, farbenAbleiten, MAX_BYTES, MAX_DATEIEN, SCHRIFT_LISTE } from '../web/design-modell.js';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'designs');
 const eingebaut = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')));
@@ -54,6 +54,17 @@ test('kaputte Angaben werden mit klarem Grund abgelehnt', () => {
     assert.equal(r.ok, false, JSON.stringify(roh));
     assert.match(r.fehler.join(' | '), muster);
   }
+});
+
+test('Schriften: Fließtext und Titel aus der Liste, ohne Angabe Geist, fremde abgelehnt', () => {
+  assert.equal(designPruefen(minimal()).design.schrift, 'geist');
+  const d = designPruefen(minimal({ schrift: 'lora', titel: { schrift: 'bebas' } })).design;
+  assert.deepEqual([d.schrift, d.titel.schrift], ['lora', 'bebas']);
+  assert.match(designPruefen(minimal({ schrift: 'comic-sans' })).fehler.join(' '), /schrift/);
+  assert.match(designPruefen(minimal({ schrift: '"x"; } body { color: red' })).fehler.join(' '), /schrift/);
+  // jede Schrift der Liste hat eine Webschrift (schriften.css) oder ist Georgia bzw. eine der alten
+  const css = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../web/schriften.css'), 'utf8');
+  for (const [id, name] of SCHRIFT_LISTE) assert.ok(['geist', 'georgia', 'unbounded', 'geist-mono'].includes(id) || css.includes(`font-family: "${name}"`), `${name} fehlt in schriften.css`);
 });
 
 test('unbekannte Felder (auch Code oder Pfade) kommen nicht ins Ergebnis', () => {

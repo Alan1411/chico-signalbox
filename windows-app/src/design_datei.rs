@@ -65,12 +65,14 @@ pub fn aus_json(roh: &Value) -> Result<Look, String> {
     }
     let leer = Value::Object(Default::default());
     let t = roh.get("titel").filter(|t| t.is_object()).unwrap_or(&leer);
-    let schrift = match t.get("schrift").and_then(Value::as_str).unwrap_or("geist") {
-        "unbounded" => Titelschrift::Unbounded,
-        "geist" => Titelschrift::Geist,
-        "georgia" => if schalter(t, "kursiv")? { Titelschrift::GeorgiaKursiv } else { Titelschrift::Georgia },
-        _ => return Err("titel.schrift: erlaubt sind unbounded, geist, georgia".into()),
+    // Schriften: dieselben Ids wie SCHRIFT_LISTE in web/design-modell.js
+    let erlaubt = || crate::theme::DESIGN_SCHRIFTEN.iter().map(|s| s.0).collect::<Vec<_>>().join(", ");
+    let wahl = |o: &Value, k: &str, feld: &str| -> Result<&'static str, String> {
+        let roh = o.get(k).and_then(Value::as_str).unwrap_or("geist");
+        crate::theme::design_schrift(roh).ok_or_else(|| format!("{feld}: erlaubt sind {}", erlaubt()))
     };
+    let schrift = Titelschrift { id: wahl(t, "schrift", "titel.schrift")?, kursiv: schalter(t, "kursiv")? };
+    let text_schrift = wahl(roh, "schrift", "schrift")?;
     let groesse = zahl(t, "groesse", 18.0, 44.0, 28.0)?;
     let app = zahl(t, "groesseApp", 16.0, 40.0, (groesse - 2.0).clamp(16.0, 40.0))?;
     let e = roh.get("ecken").filter(|e| e.is_object()).unwrap_or(&leer);
@@ -94,7 +96,7 @@ pub fn aus_json(roh: &Value) -> Result<Look, String> {
     Ok(Look {
         id: leak(id.to_string()), name: leak(de(&namen)), vorbild: leak(de(&stich)), hell,
         pal: pal(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11], w[12], hell),
-        titel: schrift, titel_groesse: app as f32, grossbuchstaben: schalter(t, "grossbuchstaben")?,
+        titel: schrift, schrift: text_schrift, titel_groesse: app as f32, grossbuchstaben: schalter(t, "grossbuchstaben")?,
         rund: if pillen { 14 } else { klein }, rund_karte: normal, effekt, glas, schnee,
         texte: Box::leak(texte.into_boxed_slice()),
     })
@@ -159,6 +161,22 @@ mod tests {
         assert_eq!(l.titel_groesse, 26.0); // ohne groesseApp: groesse (28) − 2
         assert_eq!(l.name_in("en"), "My design");
         assert_eq!(l.name_in("pl"), "Mein Design"); // fehlt die Sprache: Deutsch
+        assert_eq!((l.schrift, l.titel.id), ("geist", "geist")); // ohne Angabe: Geist
+    }
+
+    #[test]
+    fn schriften_wie_im_web() {
+        let mut a = gut();
+        a["schrift"] = json!("lora");
+        a["titel"] = json!({ "schrift": "playfair", "kursiv": true });
+        let l = aus_json(&a).unwrap();
+        assert_eq!((l.schrift, l.titel.id, l.titel.kursiv), ("lora", "playfair", true));
+        // Die Liste muss zu SCHRIFT_LISTE in web/design-modell.js passen
+        let web = include_str!("../../web/design-modell.js");
+        for (id, ..) in crate::theme::DESIGN_SCHRIFTEN { assert!(web.contains(&format!("['{id}', ")), "{id} fehlt in design-modell.js"); }
+        let gruppen = ["Ohne Serifen", "Mit Serifen", "Auffällig", "Handschrift", "Schreibmaschine"];
+        let im_web: usize = gruppen.iter().map(|g| web.matches(&format!("', '{g}', ")).count()).sum();
+        assert_eq!(im_web, crate::theme::DESIGN_SCHRIFTEN.len());
     }
 
     #[test]
@@ -179,6 +197,7 @@ mod tests {
         mit(&|a| a["effekt"] = json!({ "glas": 99 }), "glas");
         mit(&|a| a["titel"] = json!({ "schrift": "comic-sans" }), "titel.schrift");
         mit(&|a| a["titel"] = json!({ "groesse": "30" }), "groesse");
+        mit(&|a| a["schrift"] = json!("comic-sans"), "schrift");
         mit(&|a| a["pillen"] = json!("ja"), "pillen");
         for (roh, teil) in faelle {
             let e = aus_json(&roh).err().unwrap_or_else(|| panic!("sollte scheitern: {roh}"));

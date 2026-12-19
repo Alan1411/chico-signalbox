@@ -683,11 +683,26 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
 .ue-aenderungen .ue-wer { flex: none; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ue-haupt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: var(--s4); }
 .ue-spalte { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; min-height: 0; }
+.ue-haupt.ue-eine { grid-template-columns: 1fr; }
+/* Startseite anpassen (Einstellung `startseite`, web/startseite-modell.js) */
+.ue-fuss { display: flex; justify-content: flex-end; flex: none; }
+.ue-fuss .knopf { opacity: .7; }
+.ue-fuss .knopf:hover, .ue-fuss .knopf:focus-visible { opacity: 1; }
+.ue-leiste { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); padding: var(--s3); flex: none; }
+.ue-versteckt { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ue-block { display: flex; flex-direction: column; min-width: 0; min-height: 0; outline: 1px dashed var(--accent); outline-offset: -1px; }
+.ue-werkzeug { display: flex; gap: 4px; padding: 4px; background: var(--card-2); border-bottom: 1px solid var(--border); flex: none; }
+.ue-werkzeug .knopf { min-width: 28px; justify-content: center; }
+.ue-werkzeug .knopf:last-child { margin-left: auto; }
 @media (min-width: 901px) and (min-height: 620px) {
   .inhalt[data-seite="/"] { display: flex; flex-direction: column; overflow: hidden; }
   .inhalt[data-seite="/"] > .ue { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s4); }
   .ue > * + * { margin-top: 0; }
   .ue-haupt { flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; }
+  .ue-haupt.ue-eine { grid-template-columns: 1fr; }
+  /* beim Anpassen darf die Seite scrollen, damit die Leisten nichts zusammendrücken */
+  .inhalt[data-seite="/"]:has(.ue-anpassen) { overflow: auto; }
+  .ue-anpassen .ue-fuellt { min-height: 200px; }
   .ue-fuellt { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   /* nur ganze Zeilen: was unten nicht mehr passt, bricht in eine zweite Spalte um, und die ist abgeschnitten */
   .ue-fuellt > .ue-liste { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; }

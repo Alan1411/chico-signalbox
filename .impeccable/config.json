@@ -50,6 +50,12 @@
         ],
         "createdAt": "2026-11-29T22:06:37.327Z",
         "reason": "Claude: Statusabzeichen (.abzeichen, 2px 6px) wie in app.css, bewusst kompakte Anzeigezellen der Abfahrtstafel"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "georgia",
+        "createdAt": "2026-12-19T17:59:08.651Z",
+        "reason": "Existing rule for the Papier/Galerie designs, documented in CLAUDE.md 2f (Georgia as design font)"
       }
     ]
   }

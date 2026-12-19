@@ -27,9 +27,15 @@ AUFTRAEGE = [
     ('unbounded-latin-wght-normal.woff2', 'Unbounded-Bold.ttf', 700),
     ('doto-latin-wght-normal.woff2', 'Doto-Bold.ttf', 700),
 ]
+# Schriften der Designs (Liste DESIGN_SCHRIFTEN in src/theme.rs und SCHRIFT_LISTE in web/design-modell.js): je normal und fett
+for name, datei in [('Inter', 'inter'), ('Manrope', 'manrope'), ('DMSans', 'dm-sans'), ('SpaceGrotesk', 'space-grotesk'), ('Outfit', 'outfit'),
+                    ('Playfair', 'playfair-display'), ('Lora', 'lora'), ('Fraunces', 'fraunces'), ('Syne', 'syne'),
+                    ('JetBrainsMono', 'jetbrains-mono'), ('Caveat', 'caveat')]:
+    AUFTRAEGE += [(f'{datei}-latin-wght-normal.woff2', f'{name}-Regular.ttf', 400), (f'{datei}-latin-wght-normal.woff2', f'{name}-Fett.ttf', 600)]
+AUFTRAEGE.append(('bebas-neue-latin-400-normal.woff2', 'BebasNeue-Regular.ttf', None))  # nicht variabel, nur 400
 for datei, aus, staerke in AUFTRAEGE:
     font = TTFont(quelle / datei)
     font.flavor = None
-    statisch = instantiateVariableFont(font, {'wght': staerke}, inplace=False)
+    statisch = font if staerke is None else instantiateVariableFont(font, {'wght': staerke}, inplace=False)
     statisch.save(ziel / aus)
     print(f'{aus}: {(ziel / aus).stat().st_size // 1024} KB')

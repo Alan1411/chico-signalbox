@@ -1,8 +1,9 @@
 import { html, render, useEffect, useState, useErrorBoundary } from '/vendor/preact-htm.js';
 import { Icon } from './icons.js';
 import { SPRACHE, LOCALE } from './sprache.js';
-import { designAnwenden, looksLaden } from './design.js';
-import { useStore, ladeAlles, verbindeLive, toasts, useRoute, geh, S } from './util.js';
+import { designAnwenden, looksLaden, vorschauZeigen } from './design.js';
+import { designPruefen } from './design-modell.js';
+import { useStore, ladeAlles, verbindeLive, toasts, useRoute, geh, S, VORSCHAU } from './util.js';
 import { Dialog, Fehler } from './komponenten.js';
 import { Palette } from './palette.js';
 import { Uebersicht } from './seiten/uebersicht.js';
@@ -183,3 +184,12 @@ function App() {
 render(html`<${App} />`, document.getElementById('app'));
 ladeAlles();
 verbindeLive();
+// Vorschau im Designer: das Elternfenster (gleiche Herkunft) schickt das Design, das hier gezeigt wird. Geprüft wie jede Design-Datei.
+if (VORSCHAU) {
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    const r = designPruefen(e.data?.kzDesign);
+    if (r.ok) vorschauZeigen(r.design);
+  });
+  parent.postMessage({ kzVorschauBereit: true }, location.origin);
+}

@@ -5,122 +5,159 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Designer · Chico Signalbox</title>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/schriften.css">
 <style>
-  :root { color-scheme: dark; --bg: #131517; --fl: #1f2327; --tx: #e7e9eb; --tx2: #a4aab0; --ak: #ff4a1c; --rand: #2a2f34; }
+  /* Der Designer selbst bleibt ruhig in der Abfahrtstafel: links die Einstellungen, rechts die echte Signalbox mit Beispieldaten */
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--tx); }
-  header { padding: 18px 24px; border-bottom: 1px solid var(--rand); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
-  h1 { margin: 0; font-size: 20px; }
-  header p { margin: 0; color: var(--tx2); }
-  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 24px; padding: 24px; align-items: start; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  fieldset { border: 1px solid var(--rand); border-radius: 4px; margin: 0 0 14px; padding: 10px 14px 14px; }
-  legend { padding: 0 6px; color: var(--tx2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0; }
-  input[type=text], select { background: var(--fl); color: var(--tx); border: 1px solid var(--rand); border-radius: 3px; padding: 6px 8px; min-width: 150px; font: inherit; }
-  input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--rand); background: none; }
-  input[type=range] { width: 150px; accent-color: var(--ak); }
-  button { background: var(--ak); color: #170a05; border: 0; border-radius: 3px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-  button.leise { background: var(--fl); color: var(--tx); border: 1px solid var(--rand); font-weight: 400; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ak); outline-offset: 2px; }
-  .zeile { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .klein { font-size: 12px; color: var(--tx2); }
-  #meldung { margin: 10px 0 0; min-height: 1.4em; }
-  #meldung.fehler { color: #f2556f; }
-  #meldung.ok { color: #4cc38a; }
-  ul#probleme { margin: 8px 0 0; padding-left: 18px; color: #ffb224; }
-  details summary { cursor: pointer; color: var(--tx2); margin-top: 8px; }
-  textarea { width: 100%; height: 150px; background: var(--fl); color: var(--tx2); border: 1px solid var(--rand); border-radius: 3px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 8px; }
-  /* Vorschau: dieselben Werte wie in der Oberfläche (design.js), aber nur innerhalb dieses Kastens */
-  #vorschau { background: var(--v-bg); color: var(--v-text); border: 1px solid var(--v-border); border-radius: var(--v-r-lg); padding: 22px; font-family: system-ui, "Segoe UI", sans-serif; position: sticky; top: 16px; }
-  #vorschau h2 { margin: 0 0 4px; font-family: var(--v-display); font-size: var(--v-titel-groesse); font-weight: var(--v-titel-gewicht); letter-spacing: var(--v-titel-abstand); font-style: var(--v-titel-stil); text-transform: var(--v-titel-gross); }
-  #vorschau .sub { color: var(--v-text-2); margin: 0 0 16px; }
-  #vorschau .karte { background: var(--v-card); border: 1px solid var(--v-border); border-radius: var(--v-r); padding: 14px; margin-bottom: 12px; }
-  #vorschau .karte2 { background: var(--v-card-2); border-radius: var(--v-r-sm); padding: 8px 10px; margin-top: 8px; color: var(--v-text-2); }
-  #vorschau .knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  #vorschau .k1 { background: var(--v-accent); color: var(--v-on-accent); border: 0; padding: 8px 16px; border-radius: var(--v-knopf); font-weight: 600; }
-  #vorschau .k2 { background: var(--v-hover); color: var(--v-text); border: 1px solid var(--v-border-2); padding: 8px 16px; border-radius: var(--v-knopf); font-weight: 400; }
-  #vorschau .t3 { color: var(--v-text-3); font-size: 12px; }
-  #vorschau a { color: var(--v-accent-2); }
-  #vorschau .balken { height: 8px; border-radius: var(--v-r-sm); background: var(--v-card-2); overflow: hidden; margin-top: 10px; }
-  #vorschau .balken i { display: block; height: 100%; width: 62%; background: var(--v-accent); }
-  .hinweis { margin-top: 10px; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 13px/1.45 var(--font); background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .kopf { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg-2); flex-wrap: wrap; }
+  .kopf h1 { margin: 0 8px 0 0; font: 600 15px var(--display); letter-spacing: -.01em; }
+  .kopf .name { width: 200px; }
+  .platz { flex: 1; }
+  .kopf a { color: var(--text-2); text-decoration: none; }
+  .kopf a:hover { color: var(--text); }
+
+  input[type=text], select { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 0 8px; height: 32px; }
+  input[type=text]:hover, select:hover { border-color: var(--border-2); }
+  .knopf { height: 32px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--border-2); background: var(--card); cursor: pointer; white-space: nowrap; }
+  .knopf:hover { background: var(--hover); }
+  .knopf.haupt { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+  .arbeit { display: grid; grid-template-columns: 330px 1fr; min-height: 0; }
+  @media (max-width: 860px) { body { overflow: auto; } .arbeit { grid-template-columns: 1fr; grid-template-rows: auto 70vh; } }
+
+  /* Einstellungen: Gruppen zum Aufklappen, je Zeile Beschriftung links, Wert rechts */
+  .regler { overflow: auto; border-right: 1px solid var(--border); background: var(--bg-2); }
+  details { border-bottom: 1px solid var(--border); }
+  summary { list-style: none; cursor: pointer; padding: 12px 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid var(--text-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
+  details[open] summary::after { transform: rotate(-135deg); }
+  .punkt { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: none; }
+  .punkt.an { display: inline-block; }
+  .gruppe { padding: 0 16px 14px; display: grid; gap: 6px; }
+  .reihe { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+  .reihe > span:first-child { color: var(--text-2); }
+  .reihe select, .reihe input[type=text] { width: 180px; }
+  .schieber { display: flex; align-items: center; gap: 8px; }
+  input[type=range] { width: 130px; accent-color: var(--accent); }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .wert { font: 12px var(--mono); color: var(--text-3); width: 42px; text-align: right; }
+  .farbe { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .farbe input[type=color] { width: 28px; height: 28px; padding: 0; border: 1px solid var(--border-2); border-radius: 4px; background: none; cursor: pointer; }
+  .farbe code { font: 12px var(--mono); color: var(--text-3); }
+  .unterkopf { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
+  .leise-knopf { background: none; border: 0; padding: 0; color: var(--accent-2); cursor: pointer; justify-self: start; }
+  .klein { margin: 4px 0 0; color: var(--text-3); font-size: 12px; }
+  ul.probleme { margin: 0; padding-left: 16px; color: var(--warn); font-size: 12px; }
+  ul.probleme:empty { display: none; }
+  textarea { width: 100%; height: 160px; background: var(--card); border: 1px solid var(--border); border-radius: 4px; color: var(--text-2); font: 11px/1.4 var(--mono); padding: 8px; resize: vertical; }
+
+  /* Vorschau: die echte Signalbox (/?vorschau=1), in Desktopgröße gerechnet und auf die freie Fläche verkleinert */
+  .buehne { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; min-width: 0; }
+  .leiste { display: flex; align-items: center; gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .reiter { height: 28px; padding: 0 10px; border-radius: 4px; border: 0; background: none; color: var(--text-2); cursor: pointer; }
+  .reiter:hover { color: var(--text); background: var(--hover); }
+  .reiter[aria-pressed=true] { color: var(--text); background: var(--card); box-shadow: inset 0 -2px 0 var(--accent); }
+  .rahmen { position: relative; overflow: hidden; background: var(--bg-2); }
+  .rahmen iframe { position: absolute; top: 16px; left: 50%; border: 0; transform-origin: top left; background: #000; box-shadow: 0 0 0 1px var(--border-2), 0 12px 40px rgb(0 0 0 / .35); border-radius: 6px; }
+  .fuss { display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12px; }
+  #meldung.ok { color: var(--ok); }
+  #meldung.fehler { color: var(--danger); }
 </style>
 </head>
 <body>
-<header>
+<header class="kopf">
   <h1>Designer</h1>
-  <p>Farben, Schrift und Effekt wählen, Vorschau ansehen und als Datei speichern. Kein Programmieren nötig.</p>
-  <p><a href="/" style="color:var(--ak)">Zur Signalbox</a></p>
+  <select id="vorlage" aria-label="Vorlage"><option value="">Neu beginnen</option></select>
+  <input type="text" id="name" class="name" maxlength="40" value="Mein Design" aria-label="Name des Designs">
+  <span class="platz"></span>
+  <span id="meldung" role="status" aria-live="polite"></span>
+  <button class="knopf" id="laden" type="button" title="Als .json-Datei herunterladen, zum Weitergeben oder für „Designs einfügen“">Als Datei</button>
+  <button class="knopf haupt" id="server" type="button">Auf dem Server speichern</button>
+  <a href="/">Zur Signalbox</a>
 </header>
-<main>
-  <section aria-label="Einstellungen">
-    <fieldset>
-      <legend>Start</legend>
-      <label>Vorlage <select id="vorlage"><option value="">Leer</option></select></label>
-      <label>Name <input type="text" id="name" maxlength="40" value="Mein Design"></label>
-      <label>Kürzel (Id) <input type="text" id="id" maxlength="32" value="mein-design" spellcheck="false"></label>
-      <label>Von <input type="text" id="autor" maxlength="60" placeholder="freiwillig"></label>
-      <label>Helles Design <input type="checkbox" id="hell"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Farben</legend>
-      <label>Hintergrund <input type="color" id="c-bg" value="#101010"></label>
-      <label>Flächen (Karten) <input type="color" id="c-card" value="#181818"></label>
-      <label>Schrift <input type="color" id="c-text" value="#eeeeee"></label>
-      <label>Signalfarbe <input type="color" id="c-accent" value="#ff0066"></label>
-      <details><summary>Feinere Farben (sonst automatisch)</summary><div id="extra"></div>
-        <div class="zeile"><button class="leise" id="ableiten" type="button">Alle wieder automatisch</button></div></details>
-      <ul id="probleme" aria-live="polite"></ul>
-    </fieldset>
-    <fieldset>
-      <legend>Titel</legend>
-      <label>Schrift <select id="schrift"><option value="geist">Geist (modern)</option><option value="unbounded">Unbounded (breit)</option><option value="georgia">Georgia (Serife)</option></select></label>
-      <label>Größe <input type="range" id="groesse" min="18" max="44" value="30"></label>
-      <label>Stärke <select id="gewicht"><option>300</option><option>400</option><option>500</option><option selected>600</option><option>700</option><option>800</option></select></label>
-      <label>Buchstabenabstand <input type="range" id="abstand" min="-6" max="10" value="-3"></label>
-      <label>Großbuchstaben <input type="checkbox" id="gross"></label>
-      <label>Kursiv <input type="checkbox" id="kursiv"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Formen und Bewegung</legend>
-      <label>Ecken klein <input type="range" id="e-klein" min="0" max="16" value="4"></label>
-      <label>Ecken normal <input type="range" id="e-normal" min="0" max="16" value="6"></label>
-      <label>Ecken groß <input type="range" id="e-gross" min="0" max="24" value="10"></label>
-      <label>Runde Knöpfe <input type="checkbox" id="pillen"></label>
-      <label>Tempo (ms) <input type="range" id="dauer" min="100" max="1000" step="50" value="300"></label>
-      <label>Kurve <select id="kurve"><option value="standard">Standard</option><option value="sanft">Sanft</option><option value="expo">Schnell, dann ruhig</option><option value="papier">Ruhig</option></select></label>
-    </fieldset>
-    <fieldset>
-      <legend>Hintergrund-Effekt</legend>
-      <label>Effekt <select id="effekt"><option value="keiner">Keiner</option><option value="koernung">Körnung</option><option value="glut">Glut (bewegter Verlauf)</option><option value="sterne">Sterne</option><option value="raster">Raster</option><option value="winter">Winter (Nordlicht)</option><option value="fusion">Fusion (alles zusammen)</option></select></label>
-      <label>Durchsicht der Karten <input type="range" id="glas" min="0" max="70" step="5" value="0"></label>
-      <label>Schneefall <input type="checkbox" id="schnee"></label>
-      <p class="klein hinweis">Die Vorschau zeigt Effekte nicht bewegt. In der Signalbox siehst du sie nach dem Einfügen.</p>
-    </fieldset>
-  </section>
 
-  <section aria-label="Vorschau und Speichern">
-    <div id="vorschau">
-      <h2>Übersicht</h2>
-      <p class="sub">So sieht dein Design aus.</p>
-      <div class="karte"><strong>Projekt Beispiel</strong><div class="karte2">Nächster Schritt: Tests schreiben</div>
-        <div class="balken" aria-hidden="true"><i></i></div>
-        <div class="knoepfe"><button class="k1" type="button">Speichern</button><button class="k2" type="button">Abbrechen</button></div></div>
-      <div class="karte"><span class="t3">Nebentext und</span> <a href="#" onclick="return false">ein Link</a></div>
-    </div>
-    <fieldset style="margin-top:16px">
-      <legend>Speichern</legend>
-      <div class="zeile">
-        <button id="laden" type="button">Datei speichern</button>
-        <button id="server" class="leise" type="button">Direkt auf den Server</button>
+<div class="arbeit">
+  <aside class="regler" aria-label="Einstellungen">
+    <details open>
+      <summary>Farben <span class="punkt" id="farb-punkt" title="Hinweis zum Kontrast"></span></summary>
+      <div class="gruppe">
+        <div class="reihe"><span>Hintergrund</span><label class="farbe"><code></code><input type="color" id="c-bg" value="#101010" aria-label="Hintergrund"></label></div>
+        <div class="reihe"><span>Karten</span><label class="farbe"><code></code><input type="color" id="c-card" value="#181818" aria-label="Karten"></label></div>
+        <div class="reihe"><span>Schrift</span><label class="farbe"><code></code><input type="color" id="c-text" value="#eeeeee" aria-label="Schrift"></label></div>
+        <div class="reihe"><span>Signalfarbe</span><label class="farbe"><code></code><input type="color" id="c-accent" value="#ff0066" aria-label="Signalfarbe"></label></div>
+        <div class="reihe"><span>Helles Design</span><input type="checkbox" id="hell"></div>
+        <ul class="probleme" id="probleme" aria-live="polite"></ul>
+        <div class="unterkopf">Feinere Farben, sonst automatisch</div>
+        <div id="extra" class="gruppe" style="padding:0"></div>
+        <button class="leise-knopf" id="ableiten" type="button">Alle wieder automatisch</button>
       </div>
-      <p id="meldung" role="status" aria-live="polite"></p>
-      <p class="klein">Die Datei fügst du in der Signalbox unter Einstellungen → Darstellung → „Designs einfügen“ ein (Web und Windows-App). Du kannst sie auch weitergeben. „Direkt auf den Server“ geht nur, wenn du angemeldet bist.</p>
-      <details><summary>Dateiinhalt ansehen</summary><textarea id="roh" readonly aria-label="Dateiinhalt"></textarea></details>
-    </fieldset>
+    </details>
+    <details open>
+      <summary>Schrift</summary>
+      <div class="gruppe">
+        <div class="reihe"><span>Text</span><select id="text-schrift" aria-label="Schrift für Text"></select></div>
+        <div class="reihe"><span>Titel</span><select id="schrift" aria-label="Schrift für Titel"></select></div>
+        <div class="reihe"><span>Titelgröße</span><span class="schieber"><input type="range" id="groesse" min="18" max="44" value="30" aria-label="Titelgröße"><span class="wert" data-fuer="groesse" data-einheit="px"></span></span></div>
+        <div class="reihe"><span>Stärke</span><select id="gewicht" aria-label="Stärke"><option value="300">Dünn</option><option value="400">Normal</option><option value="500">Mittel</option><option value="600" selected>Halbfett</option><option value="700">Fett</option><option value="800">Extrafett</option></select></div>
+        <div class="reihe"><span>Abstand</span><span class="schieber"><input type="range" id="abstand" min="-6" max="10" value="-3" aria-label="Buchstabenabstand"><span class="wert" data-fuer="abstand"></span></span></div>
+        <div class="reihe"><span>Großbuchstaben</span><input type="checkbox" id="gross"></div>
+        <div class="reihe"><span>Kursiv</span><input type="checkbox" id="kursiv"></div>
+      </div>
+    </details>
+    <details>
+      <summary>Formen und Bewegung</summary>
+      <div class="gruppe">
+        <div class="reihe"><span>Ecken klein</span><span class="schieber"><input type="range" id="e-klein" min="0" max="16" value="4" aria-label="Ecken klein"><span class="wert" data-fuer="e-klein" data-einheit="px"></span></span></div>
+        <div class="reihe"><span>Ecken normal</span><span class="schieber"><input type="range" id="e-normal" min="0" max="16" value="6" aria-label="Ecken normal"><span class="wert" data-fuer="e-normal" data-einheit="px"></span></span></div>
+        <div class="reihe"><span>Ecken groß</span><span class="schieber"><input type="range" id="e-gross" min="0" max="24" value="10" aria-label="Ecken groß"><span class="wert" data-fuer="e-gross" data-einheit="px"></span></span></div>
+        <div class="reihe"><span>Runde Knöpfe</span><input type="checkbox" id="pillen"></div>
+        <div class="reihe"><span>Tempo</span><span class="schieber"><input type="range" id="dauer" min="100" max="1000" step="50" value="300" aria-label="Tempo"><span class="wert" data-fuer="dauer" data-einheit="ms"></span></span></div>
+        <div class="reihe"><span>Kurve</span><select id="kurve" aria-label="Kurve"><option value="standard">Standard</option><option value="sanft">Sanft</option><option value="expo">Schnell, dann ruhig</option><option value="papier">Ruhig</option></select></div>
+      </div>
+    </details>
+    <details>
+      <summary>Hintergrund</summary>
+      <div class="gruppe">
+        <div class="reihe"><span>Effekt</span><select id="effekt" aria-label="Effekt"><option value="keiner">Keiner</option><option value="koernung">Körnung</option><option value="glut">Glut</option><option value="sterne">Sterne</option><option value="raster">Raster</option><option value="winter">Nordlicht</option><option value="fusion">Alles zusammen</option></select></div>
+        <div class="reihe"><span>Durchsicht</span><span class="schieber"><input type="range" id="glas" min="0" max="70" step="5" value="0" aria-label="Durchsicht der Karten"><span class="wert" data-fuer="glas" data-einheit="%"></span></span></div>
+        <div class="reihe"><span>Schneefall</span><input type="checkbox" id="schnee"></div>
+      </div>
+    </details>
+    <details>
+      <summary>Datei</summary>
+      <div class="gruppe">
+        <div class="reihe"><span>Kürzel</span><input type="text" id="id" maxlength="32" value="mein-design" spellcheck="false" aria-label="Kürzel"></div>
+        <div class="reihe"><span>Von</span><input type="text" id="autor" maxlength="60" placeholder="freiwillig" aria-label="Von"></div>
+        <p class="klein">Eine gespeicherte Datei fügst du unter Einstellungen → Darstellung → „Designs einfügen“ ein (Web und Windows-App). „Auf dem Server speichern“ geht nur, wenn du angemeldet bist.</p>
+        <textarea id="roh" readonly aria-label="Dateiinhalt"></textarea>
+      </div>
+    </details>
+  </aside>
+
+  <section class="buehne" aria-label="Vorschau">
+    <nav class="leiste" aria-label="Seite der Vorschau">
+      <button class="reiter" type="button" data-seite="/" aria-pressed="true">Übersicht</button>
+      <button class="reiter" type="button" data-seite="/projekte" aria-pressed="false">Projekte</button>
+      <button class="reiter" type="button" data-seite="/eingang" aria-pressed="false">Eingang</button>
+      <button class="reiter" type="button" data-seite="/tokens" aria-pressed="false">Tokens</button>
+      <button class="reiter" type="button" data-seite="/statistik" aria-pressed="false">Statistiken</button>
+      <button class="reiter" type="button" data-seite="/bewerbungen" aria-pressed="false">Bewerbungen</button>
+      <button class="reiter" type="button" data-seite="/fristen" aria-pressed="false">Fristen</button>
+      <span class="platz"></span>
+      <button class="reiter" type="button" data-geraet="desktop" aria-pressed="true">Desktop</button>
+      <button class="reiter" type="button" data-geraet="handy" aria-pressed="false">Handy</button>
+    </nav>
+    <div class="rahmen" id="rahmen"><iframe id="vorschau" title="Vorschau der Signalbox mit Beispieldaten" src="/?vorschau=1#/"></iframe></div>
+    <div class="fuss">Beispieldaten, nichts davon ist echt. Was du in der Vorschau anklickst, wird nicht gespeichert.</div>
   </section>
-</main>
+</div>
 <script type="module" src="/designer.js"></script>
 </body>
 </html>

@@ -31,21 +31,28 @@ try { einsetzen((JSON.parse(localStorage.getItem(KASTEN)) || []).map((x) => look
 export const NAVIGATION = [['oben', 'Oben'], ['links', 'Links'], ['rechts', 'Rechts'], ['unten', 'Unten']];
 // Ohne Wahl gilt „Werkstatt“
 export const STANDARD_LOOK = 'werkstatt';
-const lookVon = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK) || TAFEL;
+const lookVon = (id) => (vorschau && vorschau.id === id ? vorschau : LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK) || TAFEL);
 let letzte = null;
+// Vorschau im Designer (index.html?vorschau=1 im iframe): ein Design nur in dieser Seite zeigen, nichts in localStorage merken
+const VORSCHAU = new URLSearchParams(location.search).has('vorschau');
+let vorschau = null;
+export function vorschauZeigen(d) {
+  vorschau = lookAusDatei({ ...d, id: 'vorschau-design' }, false);
+  designAnwenden(letzte || {});
+}
 
 // Designs vom Server holen (eingebaute ohne, eigene mit Anmeldung), merken und das gewählte Design neu anwenden
 export async function looksLaden() {
   try {
     const roh = await fetch('/designs/index.json').then((r) => (r.ok ? r.json() : { designs: [] }));
-    const eigene = await fetch('/api/designs').then((r) => (r.ok ? r.json() : { eigene: null })).catch(() => ({ eigene: null }));
+    const eigene = VORSCHAU ? { eigene: null } : await fetch('/api/designs').then((r) => (r.ok ? r.json() : { eigene: null })).catch(() => ({ eigene: null }));
     const alt = LOOKS.filter((l) => !l.eingebaut && l.id !== 'tafel');
     const liste = [
       ...(roh.designs || []).map((d) => ({ d, e: true })),
       ...(eigene.eigene ? eigene.eigene : alt.map((l) => l.datei)).map((d) => ({ d, e: false })),
     ].filter((x) => designPruefen(x.d).ok);
     einsetzen(liste.map((x) => lookAusDatei(x.d, x.e)));
-    localStorage.setItem(KASTEN, JSON.stringify(liste));
+    if (!VORSCHAU) localStorage.setItem(KASTEN, JSON.stringify(liste));
     if (letzte) designAnwenden(letzte);
     window.dispatchEvent(new Event('kz-looks'));
   } catch { /* offline: der Zwischenspeicher bleibt */ }
@@ -53,6 +60,7 @@ export async function looksLaden() {
 
 export function designAnwenden(e) {
   letzte = e;
+  if (vorschau) e = { ...e, look: vorschau.id, lookFarben: {} };
   const h = document.documentElement;
   const look = lookVon(e?.look);
   const eigen = look.id === 'tafel';
@@ -90,12 +98,12 @@ export function designAnwenden(e) {
   if (syntax) syntax.href = `/vendor/hljs-${istHell(d.theme) ? 'light' : 'dark'}.css`;
   effektStarten(look.effekt);
   schneeStarten(look.schnee || e?.schnee === true);
-  localStorage.setItem('kz-design', JSON.stringify(d));
+  if (!VORSCHAU) localStorage.setItem('kz-design', JSON.stringify(d));
 }
 
 // Werte einer Design-Datei als CSS-Variablen und Merkmale an <html> (theme.css hat nur noch allgemeine Regeln dafür)
 const DATEI_VARS = ['--bg', '--bg-2', '--card', '--card-2', '--hover', '--border', '--border-2', '--text', '--text-2', '--text-3', '--accent', '--accent-2', '--on-accent', '--focus',
-  '--display', '--r-sm', '--r', '--r-lg', '--t', '--titel-groesse', '--titel-gewicht', '--titel-abstand', '--titel-stil', '--titel-gross', '--farbton'];
+  '--font', '--display', '--r-sm', '--r', '--r-lg', '--t', '--titel-groesse', '--titel-gewicht', '--titel-abstand', '--titel-stil', '--titel-gross', '--farbton'];
 function dateiAnwenden(h, d) {
   for (const k of DATEI_VARS) h.style.removeProperty(k);
   for (const k of ['datei', 'pillen', 'effekt']) h.removeAttribute(`data-${k}`);
@@ -103,7 +111,7 @@ function dateiAnwenden(h, d) {
   const f = d.farben, setz = (k, v) => v !== '' && h.style.setProperty(k, v);
   [['--bg', f.bg], ['--bg-2', f.bg2], ['--card', f.card], ['--card-2', f.card2], ['--hover', f.hover], ['--border', f.border], ['--border-2', f.border2],
     ['--text', f.text], ['--text-2', f.text2], ['--text-3', f.text3], ['--accent', f.accent], ['--accent-2', f.accent2], ['--on-accent', f.onAccent], ['--focus', f.accent2],
-    ['--display', SCHRIFT_CSS[d.titel.schrift]], ['--r-sm', `${d.ecken.klein}px`], ['--r', `${d.ecken.normal}px`], ['--r-lg', `${d.ecken.gross}px`],
+    ['--font', d.schrift && d.schrift !== 'geist' ? SCHRIFT_CSS[d.schrift] : ''], ['--display', SCHRIFT_CSS[d.titel.schrift]], ['--r-sm', `${d.ecken.klein}px`], ['--r', `${d.ecken.normal}px`], ['--r-lg', `${d.ecken.gross}px`],
     ['--t', `${d.bewegung.dauer}ms ${KURVE_CSS[d.bewegung.kurve]}`], ['--titel-groesse', `${d.titel.groesse}px`], ['--titel-gewicht', String(d.titel.gewicht)],
     ['--titel-abstand', `${d.titel.abstand}em`], ['--titel-stil', d.titel.kursiv ? 'italic' : 'normal'], ['--titel-gross', d.titel.grossbuchstaben ? 'uppercase' : 'none'],
   ].forEach(([k, v]) => setz(k, v));
