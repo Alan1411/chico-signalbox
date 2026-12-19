@@ -56,6 +56,24 @@
         "value": "georgia",
         "createdAt": "2026-12-19T17:59:08.651Z",
         "reason": "Existing rule for the Papier/Galerie designs, documented in CLAUDE.md 2f (Georgia as design font)"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/designer.html"
+        ],
+        "createdAt": "2026-12-19T23:30:00.000Z",
+        "reason": "Claude: designer.html has no radial-gradient of its own; it comes from theme.css background option 'verlauf' (existing user setting, chosen by Alan)"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "web/designer.html"
+        ],
+        "createdAt": "2026-12-19T23:30:00.000Z",
+        "reason": "Claude: only .unterkopf, a short 11px section label (one or two words), not body text"
       }
     ]
   }
