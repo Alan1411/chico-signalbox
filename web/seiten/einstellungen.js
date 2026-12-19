@@ -188,6 +188,7 @@ function Darstellung({ e }) {
     <div class="zeile" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
       <label class="knopf" style="cursor:pointer">Designs einfügen<input type="file" accept=".json,application/json" multiple hidden onChange=${designsEinfuegen} /></label>
       ${LOOKS.find((l) => l.id === look)?.eingebaut === false && html`<button class="knopf" onClick=${() => designLoeschen(look)}>Dieses Design entfernen</button>`}
+      <a class="knopf" href="/designer.html" target="_blank" rel="noopener">Designer öffnen</a>
       <span class="muted klein">Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.</span>
     </div>
     ${bericht && html`<ul class="muted klein" style="margin:0 0 12px;padding-left:18px" aria-live="polite">${bericht.map((b) => html`<li><strong>${b.datei}</strong>: ${b.art === 'uebernommen' ? 'übernommen' : b.art === 'umbenannt' ? 'übernommen, umbenannt' : 'übersprungen'} – ${b.text}</li>`)}</ul>`}
