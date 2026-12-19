@@ -89,6 +89,10 @@ function App() {
   const route = useRoute();
   const tresor = useTresor(); // ist gerade entsperrt? (für die Anzeige unten)
   const [dialog, setDialog] = useState(null);
+  // Handy: die Seitenleiste liegt links über der Seite, der Menü-Knopf klappt sie auf und zu, jede Navigation schließt sie
+  const [zu, setZu] = useState(true);
+  const umschalten = () => setZu((z) => !z);
+  useEffect(() => setZu(true), [route]);
   ui.set = setDialog;
 
   useEffect(() => {
@@ -135,9 +139,9 @@ function App() {
 
   // Aufbau wie ein Bahnhof: oben das Kopfband mit Marke, Suche und Uhr, darunter die Gleisleiste (alle Seiten als Gleisschilder),
   // in der Mitte die Tafel, unten die Zugzielzeile mit dem Stand. Auf dem Handy ersetzt ein Menü-Knopf oben links die Gleisleiste und öffnet alle Seiten.
-  return html`<div class="layout">
+  return html`<div class=${`layout ${zu ? 'gleise-zu' : ''}`}>
     <header class="kopf">
-      <button class="menue-knopf" onClick=${() => setDialog('gleise')} aria-haspopup="dialog" aria-label="Alle Seiten"><${Icon} n="menue" g=${20} />${neu ? html`<span class="zahl">${neu}</span>` : null}</button>
+      <button class="menue-knopf" onClick=${umschalten} aria-expanded=${!zu} aria-label=${zu ? 'Seitenleiste aufklappen' : 'Seitenleiste einklappen'}><${Icon} n="menue" g=${20} />${zu && neu ? html`<span class="zahl">${neu}</span>` : null}</button>
       <a class="marke" href="#/" aria-label="Zur Übersicht"><${Icon} n="logo" g=${20} /><span>Chico Signalbox</span></a>
       <button class="suche-knopf" onClick=${() => setDialog('palette')} aria-label="Suche öffnen">
         <${Icon} n="suche" /><span>Suchen oder Befehl …</span><kbd>Strg K</kbd></button>
@@ -146,6 +150,7 @@ function App() {
       <${Uhr} />
       <button class="knopf primaer" onClick=${() => setDialog('neuesProjekt')} aria-label="Neues Projekt"><${Icon} n="plus" /> <span>Neues Projekt</span></button>
     </header>
+    <div class="gleise-schleier" onClick=${umschalten} aria-hidden="true"></div>
     <nav class="gleise" aria-label="Hauptnavigation">
       ${seiten.map((x, i) => html`${x.gruppe && x.gruppe !== seiten[i - 1]?.gruppe ? html`<span class="gleis-gruppe" aria-hidden="true">${x.gruppe}</span>` : null}
       <a class=${`gleis ${x === seite ? 'aktiv' : ''} ${x.pfad === EINSTELLUNGEN ? 'zahnrad' : ''}`} style=${{ '--i': i }} href=${'#' + x.pfad} title=${gleisTitel(x, i)} aria-label=${x.name} aria-current=${x === seite ? 'page' : undefined}>
@@ -166,9 +171,6 @@ function App() {
       ${tresor?.verfuegbar && tresor.entsperrt ? html`<button class="fuss-zelle entsperrt" onClick=${() => jetztSperren().catch(() => {})} title="Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen sofort sperren"><${Icon} n="schloss" g=${13} /> Entsperrt · jetzt sperren</button>` : null}
       <button class="fuss-zelle rechts" onClick=${() => setDialog('kuerzel')}><${Icon} n="tastatur" g=${13} /> Tastenkürzel <kbd>?</kbd></button>
     </footer>
-    ${dialog === 'gleise' && html`<${Dialog} titel="Alle Gleise" onClose=${() => setDialog(null)}>
-      <div class="gleis-raster">${seiten.map((x, i) => html`<a class=${`gleis-kachel ${x === seite ? 'aktiv' : ''}`} href=${'#' + x.pfad} onClick=${() => setDialog(null)}>
-        <span class="nr">${i + 1}</span><${Icon} n=${x.icon} g=${18} /><span>${x.kurz || x.name}</span></a>`)}</div></${Dialog}>`}
     ${dialog === 'palette' && html`<${Palette} onClose=${() => setDialog(null)} seiten=${seiten} oeffne=${setDialog} />`}
     ${dialog === 'neuesProjekt' && html`<${NeuesProjekt} onClose=${() => setDialog(null)} />`}
     ${dialog === 'kuerzel' && html`<${Dialog} titel="Tastenkürzel" onClose=${() => setDialog(null)}>

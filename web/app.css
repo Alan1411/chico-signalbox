@@ -123,7 +123,6 @@ a.fuss-zelle:hover, button.fuss-zelle:hover { background: var(--card-2); color: 
 .gleis-kachel.aktiv .nr { border-color: color-mix(in srgb, var(--on-accent) 55%, transparent); color: var(--on-accent); }
 
 @media (max-width: 900px) {
-  .gleise, .fuss { display: none; }
   .verbindung { display: block; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--ok); }
   .verbindung.aus { background: var(--danger); }
   .kopf { padding: env(safe-area-inset-top) var(--s3) 0; height: calc(56px + env(safe-area-inset-top)); gap: var(--s2); } /* als Homebildschirm-App liegt die Statusleiste über der Seite */
@@ -134,8 +133,24 @@ a.fuss-zelle:hover, button.fuss-zelle:hover { background: var(--card-2); color: 
   /* Menü-Knopf oben links: öffnet alle Seiten als Blatt von oben, direkt unter dem Knopf */
   .menue-knopf { display: inline-grid; place-items: center; position: relative; flex: none; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--card-2); color: var(--text); cursor: pointer; }
   .menue-knopf .zahl { position: absolute; top: -6px; right: -6px; min-width: 16px; padding: 0 4px; background: var(--accent); color: var(--on-accent); border-radius: var(--r-sm); font: 600 10px/1.5 var(--mono); text-align: center; }
-  .schleier:has(.gleis-raster) { align-items: flex-start; padding: env(safe-area-inset-top) 0 0; }
-  .schleier:has(.gleis-raster) .dialog { width: 100%; max-height: 85vh; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .layout:not(.gleise-zu) .menue-knopf { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .layout:not(.gleise-zu) .menue-knopf .zahl { display: none; }
+  /* Seitenleiste wie am PC (Gruppen, volle Namen, Einstellungen unten links), hier als Leiste von links über der Seite;
+     der Menü-Knopf klappt sie auf und zu, ein Tipp daneben oder auf eine Seite schließt sie */
+  .layout .gleise-schleier { display: block; position: fixed; z-index: 29; inset: calc(56px + env(safe-area-inset-top)) 0 0 0; background: rgba(0, 0, 0, .55); }
+  .layout .gleise { position: fixed; z-index: 30; top: calc(56px + env(safe-area-inset-top)); left: 0; bottom: 0; width: min(280px, 84vw); flex-direction: column; gap: 2px; padding: var(--s2) var(--s2) calc(var(--s3) + env(safe-area-inset-bottom)); overflow: hidden auto; border-right: 1px solid var(--border-2); border-bottom: 0; box-shadow: 10px 0 30px rgba(0, 0, 0, .5); }
+  .layout.gleise-zu .gleise, .layout.gleise-zu .gleise-schleier { display: none; }
+  .layout .gleis-gruppe { display: block; padding: var(--s4) 10px 6px; font: 600 10.5px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); }
+  .layout .gleise .gleis, .layout .gleise .gleis.aktiv { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; height: 44px; min-width: 0; padding: 0 10px; border: 0; border-radius: var(--r-sm); }
+  .layout .gleise .gleis .name { display: block; flex: 1; font-size: 14px; text-align: left; }
+  .layout .gleise .gleis .nr { display: grid; order: 3; min-width: 22px; height: 18px; font-size: 10px; border-color: var(--border); }
+  .layout .gleise .gleis .zahl { position: static; order: 2; }
+  .layout .gleise .gleis.zahnrad { margin-top: auto; margin-left: 0; flex: none; border-top: 1px solid var(--border); border-radius: 0; }
+  .layout .gleise .gleis.zahnrad .name { display: block; }
+  /* Zugzielzeile bleibt unten, nur ohne die Tastenkürzel */
+  .fuss .rechts { display: none; }
+  .fuss { height: auto; min-height: 28px; padding-bottom: env(safe-area-inset-bottom); overflow: hidden; }
+  .fuss-zelle { height: 28px; white-space: nowrap; padding: 0 var(--s2); gap: 4px; font-size: 11px; }
 }
 
 /* --- Bausteine --- */
@@ -620,7 +635,7 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
 
 /* --- Navigation (Einstellung `navigation`, design.js setzt data-nav): oben die Gleisleiste, links oder rechts eine Seitenleiste
    mit Kategorien und vollen Namen, unten die Gleisleiste über der Zugzielzeile. Am Handy bleibt immer das Dock. --- */
-.gleis-gruppe { display: none; }
+.gleis-gruppe, .gleise-schleier { display: none; }
 @media (min-width: 901px) {
   :root[data-nav="unten"] .haupt { order: 1; }
   :root[data-nav="unten"] .gleise { order: 2; border-bottom: 0; border-top: 1px solid var(--border-2); }
