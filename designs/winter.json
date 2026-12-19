@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "winter",
+  "name": {
+    "de": "Winter",
+    "en": "Winter",
+    "pl": "Zima"
+  },
+  "stichwort": {
+    "de": "Schneefall",
+    "en": "Snowfall",
+    "pl": "Opady śniegu"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#0b1420",
+    "bg2": "#08101a",
+    "card": "#101c2c",
+    "card2": "#16243a",
+    "hover": "#1f3150",
+    "border": "#1c2c44",
+    "border2": "#2b4060",
+    "text": "#eef6ff",
+    "text2": "#a9bdd6",
+    "text3": "#8aa0bc",
+    "accent": "#7cc8ff",
+    "accent2": "#a6dbff",
+    "onAccent": "#04121f"
+  },
+  "titel": {
+    "schrift": "geist",
+    "groesse": 30,
+    "groesseApp": 26,
+    "gewicht": 600,
+    "abstand": -0.03,
+    "grossbuchstaben": false,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 6,
+    "normal": 10,
+    "gross": 14
+  },
+  "pillen": true,
+  "bewegung": {
+    "dauer": 350,
+    "kurve": "sanft"
+  },
+  "effekt": {
+    "art": "winter",
+    "glas": 25,
+    "schnee": true
+  }
+}

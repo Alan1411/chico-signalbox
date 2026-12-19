@@ -16,6 +16,7 @@ import { tunnel, ablehnen } from './rdp.js';
 import './system.js';
 import './tokens/index.js';
 import './statistik.js';
+import { eingebauteAntwort } from './designs.js';
 import './sicherung.js';
 import './zwischenablage.js';
 import './cloud.js';
@@ -213,6 +214,7 @@ const server = http.createServer(async (req, res) => {
       if (/^\/t\/[\w-]{43}\/?$/.test(p)) { statisch(res, path.join(ROOT, 'web'), 'teilen.html'); return; }
       return await teilenAnfrage(req, res, p, url, (s, d) => json(res, s, d));
     }
+    if (eingebauteAntwort(p, res)) return;
     if (p.startsWith('/vendor/') && statisch(res, path.join(ROOT, 'vendor'), p.slice(8))) return;
     if (p.startsWith('/anhaenge/') && statisch(res, path.join(DATA, 'anhaenge'), p.slice(10), true)) return;
     if (statisch(res, path.join(ROOT, 'web'), p === '/' ? 'index.html' : p)) return;

@@ -5,7 +5,7 @@ import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 import { GaesteChat } from './gaestechat.js';
 import { SPRACHEN } from '../sprache.js';
-import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, STANDARD_LOOK, NAVIGATION, lookFarbenVon } from '../design.js';
+import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, STANDARD_LOOK, NAVIGATION, lookFarbenVon, looksLaden } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
 
 // Abmelden braucht kein Entsperren (und steht deshalb auch im Entsperr-Fenster zur Verfügung)
@@ -131,6 +131,24 @@ function Pfade({ e }) {
 const SCHRIFTFARBEN = [['weiss', 'Weiß', '#ffffff'], ['creme', 'Creme', '#f5ead8'], ['eis', 'Eis', '#d8ecff'], ['mint', 'Mint', '#c9f5df'], ['rosa', 'Rosa', '#ffd6e4']];
 
 function Darstellung({ e }) {
+  // Designs kommen vom Server (designs/ und data/designs/); nach dem Laden oder Einfügen neu zeichnen
+  const [, neuZeichnen] = useState(0);
+  const [bericht, setBericht] = useState(null);
+  useEffect(() => { const f = () => neuZeichnen((n) => n + 1); window.addEventListener('kz-looks', f); return () => window.removeEventListener('kz-looks', f); }, []);
+  const designsEinfuegen = async (ev) => {
+    const dateien = [...ev.target.files];
+    ev.target.value = '';
+    if (!dateien.length) return;
+    try {
+      const liste = await Promise.all(dateien.slice(0, 55).map(async (d) => (d.size > 16 * 1024 ? { name: d.name, zuGross: true } : { name: d.name, text: await d.text() })));
+      const r = await api('/api/designs/import', { body: { dateien: liste } });
+      setBericht(r.bericht);
+      await looksLaden();
+    } catch (x) { toast(x.message || 'Designs konnten nicht gespeichert werden', { fehler: true }); }
+  };
+  const designLoeschen = async (id) => {
+    try { await api('/api/designs/loeschen', { body: { id } }); await looksLaden(); speichern({ look: STANDARD_LOOK }, 'Design entfernt'); } catch (x) { toast(x.message || 'Nicht möglich', { fehler: true }); }
+  };
   const [f, setF, geaendert] = useEntwurf({ ...STANDARD_FARBEN, ...(e.farben || {}) });
   const durchsicht = Number(e.durchsicht) || 0;
   const hintergrund = e.hintergrund || 'ton';
@@ -167,6 +185,12 @@ function Darstellung({ e }) {
         <span class="look-bild" aria-hidden="true"><span class="look-titel">Aa</span><span class="look-flaeche"><i></i><i></i><i></i></span><span class="look-knopf"></span></span>
         <span class="look-name">${l.name}</span><span class="look-vorbild">${l.vorbild}</span></button>`)}
     </div>
+    <div class="zeile" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <label class="knopf" style="cursor:pointer">Designs einfügen<input type="file" accept=".json,application/json" multiple hidden onChange=${designsEinfuegen} /></label>
+      ${LOOKS.find((l) => l.id === look)?.eingebaut === false && html`<button class="knopf" onClick=${() => designLoeschen(look)}>Dieses Design entfernen</button>`}
+      <span class="muted klein">Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.</span>
+    </div>
+    ${bericht && html`<ul class="muted klein" style="margin:0 0 12px;padding-left:18px" aria-live="polite">${bericht.map((b) => html`<li><strong>${b.datei}</strong>: ${b.art === 'uebernommen' ? 'übernommen' : b.art === 'umbenannt' ? 'übernommen, umbenannt' : 'übersprungen'} – ${b.text}</li>`)}</ul>`}
     ${wahl('Navigation', NAVIGATION, e.navigation || 'oben', (navigation) => ({ navigation }))}
     ${look === 'winter' ? html`<div class="zeile" style="margin-bottom:12px"><span style="min-width:110px">Schneefall</span><span class="muted klein">Beim Design Winter schneit es immer.</span></div>`
       : wahl('Schneefall', [['aus', 'Aus'], ['an', 'An']], e.schnee === true ? 'an' : 'aus', (v) => ({ schnee: v === 'an' }))}

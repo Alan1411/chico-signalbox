@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "sog",
+  "name": {
+    "de": "Sog",
+    "en": "Pull",
+    "pl": "Przyciąganie"
+  },
+  "stichwort": {
+    "de": "Pink, große Buchstaben",
+    "en": "Pink, big letters",
+    "pl": "Róż, duże litery"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#000000",
+    "bg2": "#0a0a0a",
+    "card": "#111111",
+    "card2": "#1a1a1a",
+    "hover": "#262626",
+    "border": "#242424",
+    "border2": "#3a3a3a",
+    "text": "#efefef",
+    "text2": "#b0b0b0",
+    "text3": "#8c8c8c",
+    "accent": "#ff98a2",
+    "accent2": "#ffb3ba",
+    "onAccent": "#000000"
+  },
+  "titel": {
+    "schrift": "unbounded",
+    "groesse": 30,
+    "groesseApp": 26,
+    "gewicht": 800,
+    "abstand": 0.01,
+    "grossbuchstaben": true,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 6,
+    "normal": 8,
+    "gross": 12
+  },
+  "pillen": true,
+  "bewegung": {
+    "dauer": 600,
+    "kurve": "expo"
+  },
+  "effekt": {
+    "art": "keiner",
+    "glas": 0,
+    "schnee": false
+  }
+}

@@ -133,16 +133,14 @@
    Jedes Design setzt seine ganze Palette, Schriften, Ecken und Bewegung. design.js stellt Farbschema, Signalfarbe und Schriftart
    dabei auf Standard, damit hier nichts dazwischenfunkt. Dieselben Farben stehen in windows-app/src/theme.rs (LOOKS). */
 
-/* Werkstatt – nach basement.studio: tiefes Schwarz, Geist halbfett und eng, Signal #ff4d00, Pillen-Knöpfe, Filmkorn */
-:root[data-look="werkstatt"] {
-  --bg: #000000; --bg-2: #000000; --card: #0d0d0d; --card-2: #1a1a1a; --hover: #2e2e2e; --border: #1f1f1f; --border-2: #2e2e2e;
-  --text: #e6e6e6; --text-2: #a3a3a3; --text-3: #808080; --accent: #ff4d00; --accent-2: #ff7033; --on-accent: #000000; --focus: #ff7033;
-  --display: "Geist", system-ui, sans-serif; --r-sm: 4px; --r: 6px; --r-lg: 10px; --t: 300ms cubic-bezier(.4, 0, .2, 1);
-}
-:root[data-look="werkstatt"] .tafelkopf h1 { font-size: 30px; font-weight: 600; letter-spacing: -.04em; }
-:root[data-look="werkstatt"] .marke { font-weight: 600; font-size: 14px; letter-spacing: -.03em; }
-:root[data-look="werkstatt"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
-:root[data-look="werkstatt"] body::after {
+/* Designs aus Dateien (designs/*.json, eigene in data/designs/): design.js setzt Farben, Ecken und Titelwerte als Variablen und
+   die Merkmale data-datei, data-pillen, data-effekt. Diese Regeln gelten für alle; Besonderheiten einzelner Designs stehen weiter unten. */
+:root[data-datei] .tafelkopf h1 { font-size: var(--titel-groesse); font-weight: var(--titel-gewicht); letter-spacing: var(--titel-abstand); font-style: var(--titel-stil); text-transform: var(--titel-gross); }
+:root[data-datei][data-pillen] :is(.knopf, .suche-knopf) { border-radius: 999px; }
+:root[data-effekt="koernung"] .marke { font-weight: 600; font-size: 14px; letter-spacing: -.03em; }
+:root[data-effekt="glut"][data-glas] :is(.kopf, .gleise, .fuss, .dock, .spalte, .bw-jetzt, .karte, .kachel, .projekt-karten, .lauf-quelle, .lauf-karte) { backdrop-filter: blur(22px) saturate(1.2); }
+/* Effekt „Körnung“: feines, flackerndes Filmkorn über allem */
+:root[data-effekt="koernung"] body::after {
   content: ""; position: fixed; inset: -50%; z-index: 9000; pointer-events: none; opacity: .07;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='k'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23k)'/></svg>");
   animation: korn .6s steps(5) infinite;
@@ -158,15 +156,6 @@
 :root[data-look="sog"] .tafelkopf h1 { font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
 :root[data-look="sog"] .karte > h2, :root[data-look="sog"] .karte-kopf h2 { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
 :root[data-look="sog"] :is(.knopf, .suche-knopf) { border-radius: 999px; }
-
-/* Glut – nach shadergradient.co und den Orange-auf-Schwarz-Bildern von background.supply: bewegter Shader-Verlauf, Glasflächen */
-:root[data-look="glut"] {
-  --bg: #0b0605; --bg-2: #0f0907; --card: #160d0a; --card-2: #1f1410; --hover: #2c1c16; --border: #3a2219; --border-2: #4d3026;
-  --text: #fff4ee; --text-2: #d6bcb0; --text-3: #ab8f82; --accent: #ff430a; --accent-2: #ff6a33; --on-accent: #1a0600; --focus: #ff8a5c;
-  --display: "Geist", system-ui, sans-serif; --r-sm: 6px; --r: 10px; --r-lg: 14px; --t: 250ms cubic-bezier(.22, 1, .36, 1);
-}
-:root[data-look="glut"] .tafelkopf h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
-:root[data-look="glut"][data-glas] :is(.kopf, .gleise, .fuss, .dock, .spalte, .bw-jetzt, .karte, .kachel, .projekt-karten, .lauf-quelle, .lauf-karte) { backdrop-filter: blur(22px) saturate(1.2); }
 
 /* Nachtzug – nach threlte.xyz: Nachtblau, ziehendes Sternfeld, Koralle als Signal, Rosa im Fokus */
 :root[data-look="nachtzug"] {

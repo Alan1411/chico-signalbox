@@ -7,7 +7,7 @@ use eframe::egui::{
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, RwLock};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Palette {
     pub bg: Color32,
     pub bg2: Color32,
@@ -90,9 +90,13 @@ pub struct Look {
     pub effekt: Effekt,
     /// so viel Prozent lassen Leisten und Karten vom bewegten Hintergrund durch
     pub glas: u8,
+    /// Schnee fällt immer (sonst nur mit der Einstellung `schnee`)
+    pub schnee: bool,
+    /// (Sprache, Name, Stichwort) aus der Design-Datei; leer bei der Tafel
+    pub texte: &'static [(&'static str, &'static str, &'static str)],
 }
 
-const fn pal(bg: u32, bg2: u32, card: u32, card2: u32, hover: u32, border: u32, border2: u32, text: u32, text2: u32, text3: u32, accent: u32, accent2: u32, on_accent: u32, hell: bool) -> Palette {
+pub const fn pal(bg: u32, bg2: u32, card: u32, card2: u32, hover: u32, border: u32, border2: u32, text: u32, text2: u32, text3: u32, accent: u32, accent2: u32, on_accent: u32, hell: bool) -> Palette {
     let basis = if hell { HELL } else { DUNKEL };
     Palette {
         bg: rgb(bg), bg2: rgb(bg2), card: rgb(card), card2: rgb(card2), hover: rgb(hover), border: rgb(border), border2: rgb(border2),
@@ -100,49 +104,97 @@ const fn pal(bg: u32, bg2: u32, card: u32, card2: u32, hover: u32, border: u32, 
     }
 }
 
-pub const LOOKS: [Look; 10] = [
-    Look { id: "tafel", name: "Abfahrtstafel", vorbild: "Das Original", hell: false, pal: DUNKEL, titel: Titelschrift::Unbounded, titel_groesse: 22.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Keiner, glas: 0 },
-    Look { id: "werkstatt", name: "Werkstatt", vorbild: "Schwarz mit Filmkorn", hell: false,
-        pal: pal(0x000000, 0x000000, 0x0d0d0d, 0x1a1a1a, 0x2e2e2e, 0x1f1f1f, 0x2e2e2e, 0xe6e6e6, 0xa3a3a3, 0x808080, 0xff4d00, 0xff7033, 0x000000, false),
-        titel: Titelschrift::Geist, titel_groesse: 28.0, grossbuchstaben: false, rund: 14, rund_karte: 6, effekt: Effekt::Koernung, glas: 0 },
-    Look { id: "sog", name: "Sog", vorbild: "Pink, große Buchstaben", hell: false,
-        pal: pal(0x000000, 0x0a0a0a, 0x111111, 0x1a1a1a, 0x262626, 0x242424, 0x3a3a3a, 0xefefef, 0xb0b0b0, 0x8c8c8c, 0xff98a2, 0xffb3ba, 0x000000, false),
-        titel: Titelschrift::Unbounded, titel_groesse: 26.0, grossbuchstaben: true, rund: 14, rund_karte: 8, effekt: Effekt::Keiner, glas: 0 },
-    Look { id: "glut", name: "Glut", vorbild: "Glühender Verlauf", hell: false,
-        pal: pal(0x0b0605, 0x0f0907, 0x160d0a, 0x1f1410, 0x2c1c16, 0x3a2219, 0x4d3026, 0xfff4ee, 0xd6bcb0, 0xab8f82, 0xff430a, 0xff6a33, 0x1a0600, false),
-        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 6, rund_karte: 10, effekt: Effekt::Glut, glas: 45 },
-    Look { id: "nachtzug", name: "Nachtzug", vorbild: "Sternenhimmel", hell: false,
-        pal: pal(0x0a0f19, 0x070b13, 0x0f1623, 0x151e2e, 0x1c2740, 0x1c2638, 0x2b3850, 0xf6f6f4, 0xaab3c5, 0x8790a4, 0xfa5532, 0xff7a5c, 0x1a0500, false),
-        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 4, rund_karte: 6, effekt: Effekt::Sterne, glas: 25 },
-    Look { id: "studio", name: "Studio", vorbild: "Pixel-Raster", hell: false,
-        pal: pal(0x181818, 0x101010, 0x1c1c1c, 0x242424, 0x2e2e2e, 0x2a2a2a, 0x343434, 0xdfdfdf, 0x9c9c9c, 0x8c8c8c, 0x8b78ff, 0xa596ff, 0x0d0826, false),
-        titel: Titelschrift::Geist, titel_groesse: 28.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Raster, glas: 0 },
-    Look { id: "galerie", name: "Galerie", vorbild: "Serif, runde Karten", hell: false,
-        pal: pal(0x09090b, 0x000000, 0x18181b, 0x27272a, 0x3f3f46, 0x27272a, 0x3f3f46, 0xf4f4f5, 0xa1a1aa, 0x8b8b94, 0x3f6ff8, 0x6b8fff, 0xffffff, false),
-        titel: Titelschrift::Georgia, titel_groesse: 28.0, grossbuchstaben: false, rund: 14, rund_karte: 12, effekt: Effekt::Keiner, glas: 0 },
-    Look { id: "papier", name: "Papier", vorbild: "Hell und kursiv", hell: true,
-        pal: pal(0xfcfcfa, 0xf3f3ef, 0xffffff, 0xf6f6f2, 0xecece6, 0xe4e4de, 0xc9c9c1, 0x0a0a0a, 0x3d3d3d, 0x5f5f5f, 0x0000ee, 0x0000b8, 0xffffff, true),
-        titel: Titelschrift::GeorgiaKursiv, titel_groesse: 28.0, grossbuchstaben: false, rund: 0, rund_karte: 0, effekt: Effekt::Keiner, glas: 0 },
-    // Winter: Nachtblau mit Nordlicht, Eisblau als Signal, Schnee fällt immer
-    Look { id: "winter", name: "Winter", vorbild: "Schneefall", hell: false,
-        pal: pal(0x0b1420, 0x08101a, 0x101c2c, 0x16243a, 0x1f3150, 0x1c2c44, 0x2b4060, 0xeef6ff, 0xa9bdd6, 0x8aa0bc, 0x7cc8ff, 0xa6dbff, 0x04121f, false),
-        titel: Titelschrift::Geist, titel_groesse: 26.0, grossbuchstaben: false, rund: 14, rund_karte: 10, effekt: Effekt::Winter, glas: 25 },
-    // Fusion: alle zehn Vorbilder zusammen (Verlauf, Raster, Sterne, Korn, Großbuchstaben, Pillen, Eckmarken, Glas)
-    Look { id: "fusion", name: "Fusion", vorbild: "Alle 10 Seiten zusammen", hell: false,
-        pal: pal(0x07070c, 0x050509, 0x0f0e17, 0x15131f, 0x221e33, 0x221f30, 0x36304a, 0xf3f1ee, 0xb9b3c6, 0x938ca3, 0xff5a36, 0xff7c5e, 0x160400, false),
-        titel: Titelschrift::Unbounded, titel_groesse: 24.0, grossbuchstaben: true, rund: 14, rund_karte: 10, effekt: Effekt::Fusion, glas: 40 },
+/// Die Abfahrtstafel ist das Original und bleibt im Code. Alle anderen Designs stehen als Dateien in designs/ (zur Bauzeit eingebettet)
+/// und als eigene auf dem Server (data/designs/, Knopf „Designs einfügen“), siehe design_datei.rs.
+const TAFEL: Look = Look { id: "tafel", name: "Abfahrtstafel", vorbild: "Das Original", hell: false, pal: DUNKEL, titel: Titelschrift::Unbounded, titel_groesse: 22.0, grossbuchstaben: false, rund: 3, rund_karte: 4, effekt: Effekt::Keiner, glas: 0, schnee: false, texte: &[] };
+
+const EINGEBAUTE: [&str; 9] = [
+    include_str!("../../designs/werkstatt.json"), include_str!("../../designs/sog.json"), include_str!("../../designs/glut.json"),
+    include_str!("../../designs/nachtzug.json"), include_str!("../../designs/studio.json"), include_str!("../../designs/galerie.json"),
+    include_str!("../../designs/papier.json"), include_str!("../../designs/winter.json"), include_str!("../../designs/fusion.json"),
 ];
+
+/// Alle Designs: Tafel, eingebaute, danach die eigenen vom Server
+static ALLE: RwLock<Vec<&'static Look>> = RwLock::new(Vec::new());
+/// Gesetzt, wenn eigene Designs geladen wurden: main richtet das gewählte Design dann neu ein
+pub static NEU_EINRICHTEN: AtomicBool = AtomicBool::new(false);
+static EINGEBAUT_ANZAHL: AtomicU8 = AtomicU8::new(0);
+
+fn alle_laden() -> Vec<&'static Look> {
+    let mut v: Vec<&'static Look> = vec![Box::leak(Box::new(TAFEL))];
+    for roh in EINGEBAUTE {
+        match serde_json::from_str::<serde_json::Value>(roh).map_err(|e| e.to_string()).and_then(|j| crate::design_datei::aus_json(&j)) {
+            Ok(l) => v.push(Box::leak(Box::new(l))),
+            Err(e) => eprintln!("Eingebautes Design kaputt: {e}"),
+        }
+    }
+    EINGEBAUT_ANZAHL.store(v.len() as u8, Ordering::Relaxed);
+    v
+}
+
+/// Alle Designs in Reihenfolge der Kacheln
+pub fn looks() -> Vec<&'static Look> {
+    {
+        let r = ALLE.read().unwrap_or_else(|e| e.into_inner());
+        if !r.is_empty() { return r.clone(); }
+    }
+    let mut w = ALLE.write().unwrap_or_else(|e| e.into_inner());
+    if w.is_empty() { *w = alle_laden(); }
+    w.clone()
+}
+
+/// Eigene Designs vom Server übernehmen (ersetzt die bisherigen eigenen; eingebaute und doppelte Ids bleiben unberührt). Gibt zurück, was nicht lesbar war.
+pub fn eigene_setzen(liste: &[serde_json::Value]) -> Vec<String> {
+    let mut fehler = Vec::new();
+    let basis = looks();
+    let n = usize::from(EINGEBAUT_ANZAHL.load(Ordering::Relaxed)).min(basis.len());
+    let mut neu: Vec<&'static Look> = basis[..n].to_vec();
+    for j in liste.iter().take(crate::design_datei::MAX_DATEIEN * 2) {
+        match crate::design_datei::aus_json(j) {
+            Ok(l) if neu.iter().any(|x| x.id == l.id) => fehler.push(format!("{}: Id doppelt, übersprungen", l.id)),
+            Ok(l) => {
+                // gleiche Id wie ein früher geladenes eigenes Design: das vorhandene weiterbenutzen (kein neues Leck)
+                let vorher = basis[n..].iter().find(|x| x.id == l.id && x.name == l.name && x.pal == l.pal && x.effekt == l.effekt);
+                neu.push(vorher.copied().unwrap_or_else(|| Box::leak(Box::new(l))));
+            }
+            Err(e) => fehler.push(e),
+        }
+    }
+    *ALLE.write().unwrap_or_else(|e| e.into_inner()) = neu;
+    NEU_EINRICHTEN.store(true, Ordering::Relaxed);
+    fehler
+}
+
+impl Look {
+    /// Name in der Sprache `sp` (fehlt sie: Deutsch, sonst der erste vorhandene)
+    pub fn name_in(&self, sp: &str) -> &'static str {
+        self.texte.iter().find(|t| t.0 == sp).or_else(|| self.texte.iter().find(|t| t.0 == "de")).or(self.texte.first()).map_or(self.name, |t| t.1)
+    }
+    pub fn vorbild_in(&self, sp: &str) -> &'static str {
+        self.texte.iter().find(|t| t.0 == sp).filter(|t| !t.2.is_empty()).or_else(|| self.texte.iter().find(|t| t.0 == "de")).or(self.texte.first()).map_or(self.vorbild, |t| t.2)
+    }
+    /// Für die Anzeige: Designs aus Dateien in der Sprache der App, die Tafel über die Übersetzungstabelle
+    pub fn anzeige_name(&self) -> String {
+        if self.texte.is_empty() { t(self.name) } else { self.name_in(crate::sprache::aktuell()).to_string() }
+    }
+    pub fn anzeige_vorbild(&self) -> String {
+        if self.texte.is_empty() { t(self.vorbild) } else { self.vorbild_in(crate::sprache::aktuell()).to_string() }
+    }
+}
 
 static LOOK_NR: AtomicU8 = AtomicU8::new(0);
 static R_KLEIN: AtomicU8 = AtomicU8::new(3);
 static R_KARTE: AtomicU8 = AtomicU8::new(4);
 
 pub fn look_nach_id(id: &str) -> (usize, &'static Look) {
-    LOOKS.iter().enumerate().find(|(_, l)| l.id == id).unwrap_or((0, &LOOKS[0]))
+    let alle = looks();
+    let nr = alle.iter().position(|l| l.id == id).or_else(|| alle.iter().position(|l| l.id == "werkstatt")).unwrap_or(0);
+    (nr, alle[nr])
 }
 /// Das gerade gewählte Design
 pub fn look() -> &'static Look {
-    &LOOKS[usize::from(LOOK_NR.load(Ordering::Relaxed)).min(LOOKS.len() - 1)]
+    let alle = looks();
+    alle[usize::from(LOOK_NR.load(Ordering::Relaxed)).min(alle.len() - 1)]
 }
 /// Ecken des gewählten Designs: kleine Bausteine (Gleisschilder, Auswahl) und Karten
 pub fn r_klein() -> CornerRadius { CornerRadius::same(R_KLEIN.load(Ordering::Relaxed).min(6)) }
@@ -610,8 +662,8 @@ pub fn look_kachel(ui: &mut Ui, l: &Look, aktiv: bool) -> Response {
         pt.line_segment([pos(flaeche.left() + 5.0, y), pos(flaeche.left() + 5.0 + (flaeche.width() - 10.0) * anteil, y)], Stroke::new(2.0, v.text.gamma_multiply(0.45)));
     }
     if matches!(l.effekt, Effekt::Raster | Effekt::Fusion) { eckmarken(pt, flaeche, if l.effekt == Effekt::Fusion { v.accent } else { v.text3 }); }
-    pt.text(rect.left_top() + Vec2::new(8.0, 74.0), Align2::LEFT_TOP, t(l.name), FontId::new(13.0, fett()), pal.text);
-    let vorbild = t(l.vorbild);
+    pt.text(rect.left_top() + Vec2::new(8.0, 74.0), Align2::LEFT_TOP, l.anzeige_name(), FontId::new(13.0, fett()), pal.text);
+    let vorbild = l.anzeige_vorbild();
     pt.text(rect.left_top() + Vec2::new(8.0, 92.0), Align2::LEFT_TOP, vorbild, FontId::new(11.0, FontFamily::Proportional), pal.text3);
     antwort
 }
@@ -942,7 +994,7 @@ mod schrift_tests {
     #[test]
     fn sonderzeichen_sind_in_jeder_schrift_da() {
         let ctx = egui::Context::default();
-        let faelle = SCHRIFTEN.iter().map(|(w, _)| (*w, "tafel")).chain(LOOKS.iter().map(|l| ("tafel", l.id)));
+        let faelle = SCHRIFTEN.iter().map(|(w, _)| (*w, "tafel")).chain(looks().into_iter().map(|l| ("tafel", l.id)));
         for (wahl, look_id) in faelle {
             schriften_einrichten(&ctx, wahl, look_id);
             ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();

@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "papier",
+  "name": {
+    "de": "Papier",
+    "en": "Paper",
+    "pl": "Papier"
+  },
+  "stichwort": {
+    "de": "Hell und kursiv",
+    "en": "Light and italic",
+    "pl": "Jasny i kursywa"
+  },
+  "autor": "Chico Signalbox",
+  "hell": true,
+  "farben": {
+    "bg": "#fcfcfa",
+    "bg2": "#f3f3ef",
+    "card": "#ffffff",
+    "card2": "#f6f6f2",
+    "hover": "#ecece6",
+    "border": "#e4e4de",
+    "border2": "#c9c9c1",
+    "text": "#0a0a0a",
+    "text2": "#3d3d3d",
+    "text3": "#5f5f5f",
+    "accent": "#0000ee",
+    "accent2": "#0000b8",
+    "onAccent": "#ffffff"
+  },
+  "titel": {
+    "schrift": "georgia",
+    "groesse": 32,
+    "groesseApp": 28,
+    "gewicht": 400,
+    "abstand": -0.01,
+    "grossbuchstaben": false,
+    "kursiv": true
+  },
+  "ecken": {
+    "klein": 0,
+    "normal": 0,
+    "gross": 0
+  },
+  "pillen": false,
+  "bewegung": {
+    "dauer": 200,
+    "kurve": "papier"
+  },
+  "effekt": {
+    "art": "keiner",
+    "glas": 0,
+    "schnee": false
+  }
+}

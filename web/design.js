@@ -1,6 +1,8 @@
 // Aussehen anwenden: Farbschema, Signalfarbe, Hintergrund und Durchsicht (Variablen in theme.css).
 // Die Wahl kommt aus den Einstellungen; eine Kopie in localStorage verhindert das Aufblitzen beim Laden. Das eigene Bild bleibt nur auf diesem Gerät.
 import { effektStarten, schneeStarten } from './look-effekte.js';
+import { anzeigeText, designPruefen, KURVE_CSS, SCHRIFT_CSS } from './design-modell.js';
+import { SPRACHE } from './sprache.js';
 
 export const SCHEMEN = [['dunkel', 'Dunkel'], ['schwarz', 'Schwarz'], ['hell', 'Hell'], ['weiss', 'Weiß']];
 export const AKZENTE = [['orange', 'Orange', '#ff4a1c'], ['blau', 'Blau', '#3d8bff'], ['gruen', 'Grün', '#22b56b'], ['violett', 'Violett', '#9a6bff'], ['pink', 'Pink', '#f0468f']];
@@ -8,30 +10,49 @@ export const HINTERGRUENDE = [['ton', 'Einfarbig'], ['verlauf', 'Farbverlauf'], 
 export const SCHRIFTEN = [['tafel', 'Tafel'], ['system', 'System'], ['verdana', 'Verdana'], ['serif', 'Serifen'], ['mono', 'Schreibmaschine']];
 export const istHell = (theme) => theme === 'hell' || theme === 'weiss';
 
-// Ganze Designs (Einstellung `look`). Jedes bringt eigene Farben, Schriften, Ecken, Bewegung und oft einen bewegten Hintergrund mit;
-// Farbschema, Signalfarbe und Schriftart gelten nur für die „Abfahrtstafel“. Dieselben Werte stehen in windows-app/src/theme.rs (LOOKS).
-// Jedes andere Design kann eine eigene Signal- und Schriftfarbe bekommen (Einstellung `lookFarben`, je Design { akzent, schrift } als #rrggbb);
+// Ganze Designs (Einstellung `look`). Sie stehen als Dateien auf dem Server: eingebaute in designs/, eigene (Knopf „Designs einfügen“)
+// in data/designs/. Die Abfahrtstafel ist das Original und bleibt im Code; Farbschema, Signalfarbe und Schriftart gelten nur für sie.
+// Jedes andere Design bringt Farben, Titelschrift, Ecken, Bewegung und Effekt mit (Format und Prüfung: design-modell.js).
+// Jedes Design außer der Tafel kann eine eigene Signal- und Schriftfarbe bekommen (Einstellung `lookFarben`, je Design { akzent, schrift } als #rrggbb);
 // der bewegte Hintergrund dreht dann seinen Farbton mit (CSS hue-rotate, in der App dieselbe Matrix im Shader).
 // vorschau: [Grund, Fläche, Schrift, Signal]
-export const LOOKS = [
-  { id: 'tafel', name: 'Abfahrtstafel', vorbild: 'Das Original', vorschau: ['#131517', '#1f2327', '#e7e9eb', '#ff4a1c'] },
-  { id: 'werkstatt', name: 'Werkstatt', vorbild: 'Schwarz mit Filmkorn', vorschau: ['#000000', '#1a1a1a', '#e6e6e6', '#ff4d00'], effekt: 'koernung' },
-  { id: 'sog', name: 'Sog', vorbild: 'Pink, große Buchstaben', vorschau: ['#000000', '#1a1a1a', '#efefef', '#ff98a2'] },
-  { id: 'glut', name: 'Glut', vorbild: 'Glühender Verlauf', vorschau: ['#0b0605', '#3a1408', '#fff4ee', '#ff430a'], effekt: 'glut', glas: 45 },
-  { id: 'nachtzug', name: 'Nachtzug', vorbild: 'Sternenhimmel', vorschau: ['#0a0f19', '#151e2e', '#f6f6f4', '#fa5532'], effekt: 'sterne', glas: 25 },
-  { id: 'studio', name: 'Studio', vorbild: 'Pixel-Raster', vorschau: ['#181818', '#242424', '#dfdfdf', '#8b78ff'], effekt: 'raster', glas: 20 },
-  { id: 'galerie', name: 'Galerie', vorbild: 'Serif, runde Karten', vorschau: ['#09090b', '#27272a', '#f4f4f5', '#3f6ff8'] },
-  { id: 'papier', name: 'Papier', vorbild: 'Hell und kursiv', vorschau: ['#fcfcfa', '#ffffff', '#0a0a0a', '#0000ee'], hell: true },
-  { id: 'winter', name: 'Winter', vorbild: 'Schneefall', vorschau: ['#0b1420', '#16243a', '#eef6ff', '#7cc8ff'], effekt: 'winter', glas: 25, schnee: true },
-  { id: 'fusion', name: 'Fusion', vorbild: 'Alle 10 Seiten zusammen', vorschau: ['#07070c', '#15131f', '#f3f1ee', '#ff5a36'], effekt: 'fusion', glas: 40 },
-];
+const TAFEL = { id: 'tafel', name: 'Abfahrtstafel', vorbild: 'Das Original', vorschau: ['#131517', '#1f2327', '#e7e9eb', '#ff4a1c'] };
+// Eine Design-Datei als Eintrag der Liste (Name und Stichwort in der Sprache der Oberfläche)
+export function lookAusDatei(d, eingebaut) {
+  const f = d.farben;
+  return { id: d.id, name: anzeigeText(d.name, SPRACHE), vorbild: anzeigeText(d.stichwort, SPRACHE), vorschau: [f.bg, f.card2, f.text, f.accent],
+    effekt: d.effekt.art === 'keiner' ? undefined : d.effekt.art, glas: d.effekt.glas, schnee: d.effekt.schnee, hell: d.hell, datei: d, eingebaut };
+}
+export const LOOKS = [TAFEL];
+const KASTEN = 'kz-looks';
+const einsetzen = (liste) => { LOOKS.length = 0; LOOKS.push(TAFEL, ...liste); };
+try { einsetzen((JSON.parse(localStorage.getItem(KASTEN)) || []).map((x) => lookAusDatei(x.d, x.e))); } catch {}
 // Navigation (Einstellung `navigation`): Gleisleiste oben, Seitenleiste links oder rechts (mit Kategorien und vollen Namen), Leiste unten
 export const NAVIGATION = [['oben', 'Oben'], ['links', 'Links'], ['rechts', 'Rechts'], ['unten', 'Unten']];
 // Ohne Wahl gilt „Werkstatt“
 export const STANDARD_LOOK = 'werkstatt';
-const lookVon = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK);
+const lookVon = (id) => LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK) || TAFEL;
+let letzte = null;
+
+// Designs vom Server holen (eingebaute ohne, eigene mit Anmeldung), merken und das gewählte Design neu anwenden
+export async function looksLaden() {
+  try {
+    const roh = await fetch('/designs/index.json').then((r) => (r.ok ? r.json() : { designs: [] }));
+    const eigene = await fetch('/api/designs').then((r) => (r.ok ? r.json() : { eigene: null })).catch(() => ({ eigene: null }));
+    const alt = LOOKS.filter((l) => !l.eingebaut && l.id !== 'tafel');
+    const liste = [
+      ...(roh.designs || []).map((d) => ({ d, e: true })),
+      ...(eigene.eigene ? eigene.eigene : alt.map((l) => l.datei)).map((d) => ({ d, e: false })),
+    ].filter((x) => designPruefen(x.d).ok);
+    einsetzen(liste.map((x) => lookAusDatei(x.d, x.e)));
+    localStorage.setItem(KASTEN, JSON.stringify(liste));
+    if (letzte) designAnwenden(letzte);
+    window.dispatchEvent(new Event('kz-looks'));
+  } catch { /* offline: der Zwischenspeicher bleibt */ }
+}
 
 export function designAnwenden(e) {
+  letzte = e;
   const h = document.documentElement;
   const look = lookVon(e?.look);
   const eigen = look.id === 'tafel';
@@ -51,8 +72,9 @@ export function designAnwenden(e) {
   h.dataset.schrift = d.schrift;
   h.dataset.hintergrund = d.hintergrund;
   h.toggleAttribute('data-glas', d.durchsicht > 0);
+  dateiAnwenden(h, eigen ? null : look.datei);
   const { akzent, schrift } = d.farben;
-  const setz = (k, v) => (v ? h.style.setProperty(k, v) : h.style.removeProperty(k));
+  const setz = (k, v) => { if (v) h.style.setProperty(k, v); }; // leer = Wert des Designs bleibt (dateiAnwenden hat vorher alles geräumt)
   setz('--accent', akzent);
   setz('--accent-2', akzent && `color-mix(in srgb, ${akzent} 80%, ${look.hell ? '#000' : '#fff'})`);
   setz('--focus', akzent && `color-mix(in srgb, ${akzent} 80%, ${look.hell ? '#000' : '#fff'})`);
@@ -69,6 +91,25 @@ export function designAnwenden(e) {
   effektStarten(look.effekt);
   schneeStarten(look.schnee || e?.schnee === true);
   localStorage.setItem('kz-design', JSON.stringify(d));
+}
+
+// Werte einer Design-Datei als CSS-Variablen und Merkmale an <html> (theme.css hat nur noch allgemeine Regeln dafür)
+const DATEI_VARS = ['--bg', '--bg-2', '--card', '--card-2', '--hover', '--border', '--border-2', '--text', '--text-2', '--text-3', '--accent', '--accent-2', '--on-accent', '--focus',
+  '--display', '--r-sm', '--r', '--r-lg', '--t', '--titel-groesse', '--titel-gewicht', '--titel-abstand', '--titel-stil', '--titel-gross', '--farbton'];
+function dateiAnwenden(h, d) {
+  for (const k of DATEI_VARS) h.style.removeProperty(k);
+  for (const k of ['datei', 'pillen', 'effekt']) h.removeAttribute(`data-${k}`);
+  if (!d) return;
+  const f = d.farben, setz = (k, v) => v !== '' && h.style.setProperty(k, v);
+  [['--bg', f.bg], ['--bg-2', f.bg2], ['--card', f.card], ['--card-2', f.card2], ['--hover', f.hover], ['--border', f.border], ['--border-2', f.border2],
+    ['--text', f.text], ['--text-2', f.text2], ['--text-3', f.text3], ['--accent', f.accent], ['--accent-2', f.accent2], ['--on-accent', f.onAccent], ['--focus', f.accent2],
+    ['--display', SCHRIFT_CSS[d.titel.schrift]], ['--r-sm', `${d.ecken.klein}px`], ['--r', `${d.ecken.normal}px`], ['--r-lg', `${d.ecken.gross}px`],
+    ['--t', `${d.bewegung.dauer}ms ${KURVE_CSS[d.bewegung.kurve]}`], ['--titel-groesse', `${d.titel.groesse}px`], ['--titel-gewicht', String(d.titel.gewicht)],
+    ['--titel-abstand', `${d.titel.abstand}em`], ['--titel-stil', d.titel.kursiv ? 'italic' : 'normal'], ['--titel-gross', d.titel.grossbuchstaben ? 'uppercase' : 'none'],
+  ].forEach(([k, v]) => setz(k, v));
+  h.setAttribute('data-datei', '');
+  h.toggleAttribute('data-pillen', d.pillen);
+  h.dataset.effekt = d.effekt.art;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;

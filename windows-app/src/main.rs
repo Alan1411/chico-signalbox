@@ -10,6 +10,7 @@ mod einrichten;
 mod diagramm;
 #[cfg(debug_assertions)]
 mod dev;
+mod design_datei;
 mod effekte;
 mod deinstallieren;
 #[cfg(target_os = "macos")]
@@ -138,6 +139,7 @@ struct App {
     eigene_titelleiste: bool,
     design: speicher::Design,
     durchsicht_angewandt: u8,
+    designs_geholt: bool,
     /// Vor der Anmeldung gewähltes Design: wird nach dem Login auf dem Server gespeichert
     look_wahl: Option<&'static str>,
     anmeldung: Anmeldung,
@@ -226,6 +228,7 @@ impl App {
             eigene_titelleiste: false,
             design,
             durchsicht_angewandt: 0,
+            designs_geholt: false,
             look_wahl: None,
     anmeldung: Anmeldung { server, passwort: String::new(), code: String::new(), laeuft: Arc::new(AtomicBool::new(false)), ergebnis: Arc::new(Mutex::new(None)) },
             gast: Default::default(),
@@ -429,17 +432,18 @@ impl App {
         let pal = theme::p();
         ui.label(theme::klein(t("Design")));
         let (d, luecke) = (30.0, 6.0);
-        let breite = theme::LOOKS.len() as f32 * (d + luecke) - luecke;
+        let alle = theme::looks();
+        let breite = alle.len() as f32 * (d + luecke) - luecke;
         ui.allocate_ui_with_layout(Vec2::new(breite, d), egui::Layout::left_to_right(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = luecke;
-            for l in &theme::LOOKS {
+            for l in alle.iter().copied() {
                 let (rect, antwort) = ui.allocate_exact_size(Vec2::splat(d), egui::Sense::click());
-                antwort.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, l.name));
+                antwort.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, l.anzeige_name()));
                 let aktiv = self.design.look == l.id;
                 let rand = if aktiv { Stroke::new(2.0, pal.text) } else { Stroke::new(1.0, if antwort.hovered() { pal.text2 } else { pal.border2 }) };
                 ui.painter().circle(rect.center(), d / 2.0 - 1.0, l.pal.bg, rand);
                 ui.painter().circle_filled(rect.center(), 6.0, l.pal.accent);
-                if antwort.on_hover_text(l.name).clicked() && !aktiv {
+                if antwort.on_hover_text(l.anzeige_name()).clicked() && !aktiv {
                     self.look_wahl = Some(l.id);
                     self.design.look = l.id.to_string();
                     self.design.look_akzent.clear();
@@ -591,6 +595,16 @@ impl eframe::App for App {
         }
         // Darstellung vom Server live übernehmen (inkl. Änderungen aus der Web-App) und lokal für den Start merken
         if self.angemeldet {
+            // Eigene Designs (Server: data/designs) einmal nach der Anmeldung holen; danach richtet sich das gewählte Design neu ein
+            if !self.designs_geholt {
+                self.designs_geholt = true;
+                let api = self.api.clone();
+                hintergrund(&ctx, move || { let _ = design_datei::vom_server_laden(&api); });
+            }
+            if theme::NEU_EINRICHTEN.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                theme::einrichten(&ctx, &self.design.look, &self.design.theme, &self.design.akzent);
+                theme::schriften_einrichten(&ctx, &self.design.schrift, &self.design.look);
+            }
             let server_design = {
                 let d = sperre(&self.geteilt);
                 d.geladen.then(|| speicher::Design::aus_einstellungen(&d.einstellungen))
@@ -621,7 +635,7 @@ impl eframe::App for App {
             theme::einrichten(&ctx, &self.design.look, &self.design.theme, &self.design.akzent);
         }
         effekte::malen(ui); // bewegter Hintergrund des Designs, unter allem anderen
-        effekte::schnee(&ui.ctx().clone(), self.design.schnee || theme::look().id == "winter"); // Schneefall über allem
+        effekte::schnee(&ui.ctx().clone(), self.design.schnee || theme::look().schnee); // Schneefall über allem
         self.titelleiste(ui, &ctx);
         if !self.angemeldet {
             self.anmelden_ui(ui, &ctx);

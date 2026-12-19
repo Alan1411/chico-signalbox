@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "nachtzug",
+  "name": {
+    "de": "Nachtzug",
+    "en": "Night train",
+    "pl": "Pociąg nocny"
+  },
+  "stichwort": {
+    "de": "Sternenhimmel",
+    "en": "Starry sky",
+    "pl": "Rozgwieżdżone niebo"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#0a0f19",
+    "bg2": "#070b13",
+    "card": "#0f1623",
+    "card2": "#151e2e",
+    "hover": "#1c2740",
+    "border": "#1c2638",
+    "border2": "#2b3850",
+    "text": "#f6f6f4",
+    "text2": "#aab3c5",
+    "text3": "#8790a4",
+    "accent": "#fa5532",
+    "accent2": "#ff7a5c",
+    "onAccent": "#1a0500"
+  },
+  "titel": {
+    "schrift": "geist",
+    "groesse": 28,
+    "groesseApp": 26,
+    "gewicht": 700,
+    "abstand": -0.02,
+    "grossbuchstaben": false,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 4,
+    "normal": 6,
+    "gross": 8
+  },
+  "pillen": false,
+  "bewegung": {
+    "dauer": 300,
+    "kurve": "standard"
+  },
+  "effekt": {
+    "art": "sterne",
+    "glas": 25,
+    "schnee": false
+  }
+}

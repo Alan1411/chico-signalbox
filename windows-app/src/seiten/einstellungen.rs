@@ -47,11 +47,52 @@ pub struct Zustand {
     sicherungen: Arc<Mutex<Option<Value>>>,
     sicherungen_angefordert: bool,
     sichern_laeuft: Arc<AtomicBool>,
+    // Designs einfügen: Bericht des Servers (Datei, Art, Text)
+    design_bericht: Arc<Mutex<Vec<(String, String, String)>>>,
+    design_laeuft: Arc<AtomicBool>,
 }
 
 fn patch(k: &Kontext, p: Value, text: &'static str) {
     let toasts = k.toasts.clone();
     k.aktion_dann("einstellungen.update", json!({ "patch": p }), move |_| toasts.zeige(t(text)));
+}
+
+/// Knopf „Designs einfügen“: Ordner wählen, alle .json darin an den Server schicken (er prüft und speichert), Bericht anzeigen
+fn designs_einfuegen(ui: &mut Ui, k: &Kontext, z: &mut Zustand, aktuell: &str) {
+    ui.horizontal_wrapped(|ui| {
+        let laeuft = z.design_laeuft.load(Ordering::Relaxed);
+        if ui.add_enabled(!laeuft, egui::Button::new(t("Designs einfügen"))).clicked() {
+            if let Some(ordner) = rfd::FileDialog::new().set_title(t("Ordner mit Design-Dateien (.json) wählen")).pick_folder() {
+                z.design_laeuft.store(true, Ordering::Relaxed);
+                let (bericht, laeuft, toasts) = (z.design_bericht.clone(), z.design_laeuft.clone(), k.toasts.clone());
+                k.aufruf(
+                    move |api| Ok(crate::design_datei::importieren(api, &ordner)),
+                    move |r| {
+                        laeuft.store(false, Ordering::Relaxed);
+                        match r {
+                            Ok(b) => *bericht.lock().unwrap_or_else(|e| e.into_inner()) = b,
+                            Err(e) => toasts.zeige(e),
+                        }
+                    },
+                );
+            }
+        }
+        let eigen = theme::looks().iter().skip(10).any(|l| l.id == aktuell);
+        if eigen && theme::knopf(ui, "Dieses Design entfernen").clicked() {
+            let id = aktuell.to_string();
+            k.aufruf(
+                move |api| { api.post("/api/designs/loeschen", &json!({ "id": id }))?; crate::design_datei::vom_server_laden(api) },
+                |_| {},
+            );
+            patch(k, json!({ "look": "werkstatt" }), "Design entfernt");
+        }
+        ui.label(theme::klein(t("Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.")));
+    });
+    let b = z.design_bericht.lock().unwrap_or_else(|e| e.into_inner());
+    for (datei, art, text) in b.iter() {
+        let was = match art.as_str() { "uebernommen" => "übernommen", "umbenannt" => "übernommen, umbenannt", _ => "übersprungen" };
+        ui.label(theme::klein(format!("{datei}: {} – {text}", t(was))));
+    }
 }
 
 fn deinstallieren(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
@@ -158,12 +199,14 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             ui.add_space(8.0);
             ui.label(theme::klein(t("Designs")));
             ui.horizontal_wrapped(|ui| {
-                for l in &theme::LOOKS {
+                for l in theme::looks() {
                     if theme::look_kachel(ui, l, design.look == l.id).clicked() && design.look != l.id {
                         patch(k, json!({ "look": l.id }), "Design gewechselt");
                     }
                 }
             });
+            ui.add_space(6.0);
+            designs_einfuegen(ui, k, z, &design.look);
             ui.add_space(6.0);
             // Navigation (oben, links, rechts, unten) und Schneefall gelten für jedes Design
             ui.horizontal_wrapped(|ui| {

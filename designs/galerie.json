@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "galerie",
+  "name": {
+    "de": "Galerie",
+    "en": "Gallery",
+    "pl": "Galeria"
+  },
+  "stichwort": {
+    "de": "Serif, runde Karten",
+    "en": "Serif, round cards",
+    "pl": "Szeryfy, okrągłe karty"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#09090b",
+    "bg2": "#000000",
+    "card": "#18181b",
+    "card2": "#27272a",
+    "hover": "#3f3f46",
+    "border": "#27272a",
+    "border2": "#3f3f46",
+    "text": "#f4f4f5",
+    "text2": "#a1a1aa",
+    "text3": "#8b8b94",
+    "accent": "#3f6ff8",
+    "accent2": "#6b8fff",
+    "onAccent": "#ffffff"
+  },
+  "titel": {
+    "schrift": "georgia",
+    "groesse": 32,
+    "groesseApp": 28,
+    "gewicht": 500,
+    "abstand": -0.01,
+    "grossbuchstaben": false,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 8,
+    "normal": 12,
+    "gross": 16
+  },
+  "pillen": true,
+  "bewegung": {
+    "dauer": 300,
+    "kurve": "standard"
+  },
+  "effekt": {
+    "art": "keiner",
+    "glas": 0,
+    "schnee": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "fusion",
+  "name": {
+    "de": "Fusion",
+    "en": "Fusion",
+    "pl": "Fuzja"
+  },
+  "stichwort": {
+    "de": "Alle 10 Seiten zusammen",
+    "en": "All 10 sites combined",
+    "pl": "Wszystkie 10 stron razem"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#07070c",
+    "bg2": "#050509",
+    "card": "#0f0e17",
+    "card2": "#15131f",
+    "hover": "#221e33",
+    "border": "#221f30",
+    "border2": "#36304a",
+    "text": "#f3f1ee",
+    "text2": "#b9b3c6",
+    "text3": "#938ca3",
+    "accent": "#ff5a36",
+    "accent2": "#ff7c5e",
+    "onAccent": "#160400"
+  },
+  "titel": {
+    "schrift": "unbounded",
+    "groesse": 30,
+    "groesseApp": 24,
+    "gewicht": 700,
+    "abstand": 0.01,
+    "grossbuchstaben": true,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 6,
+    "normal": 10,
+    "gross": 14
+  },
+  "pillen": true,
+  "bewegung": {
+    "dauer": 500,
+    "kurve": "expo"
+  },
+  "effekt": {
+    "art": "fusion",
+    "glas": 40,
+    "schnee": false
+  }
+}

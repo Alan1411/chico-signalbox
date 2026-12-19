@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "glut",
+  "name": {
+    "de": "Glut",
+    "en": "Ember",
+    "pl": "Żar"
+  },
+  "stichwort": {
+    "de": "Glühender Verlauf",
+    "en": "Glowing gradient",
+    "pl": "Żarzący się gradient"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#0b0605",
+    "bg2": "#0f0907",
+    "card": "#160d0a",
+    "card2": "#1f1410",
+    "hover": "#2c1c16",
+    "border": "#3a2219",
+    "border2": "#4d3026",
+    "text": "#fff4ee",
+    "text2": "#d6bcb0",
+    "text3": "#ab8f82",
+    "accent": "#ff430a",
+    "accent2": "#ff6a33",
+    "onAccent": "#1a0600"
+  },
+  "titel": {
+    "schrift": "geist",
+    "groesse": 28,
+    "groesseApp": 26,
+    "gewicht": 600,
+    "abstand": -0.03,
+    "grossbuchstaben": false,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 6,
+    "normal": 10,
+    "gross": 14
+  },
+  "pillen": false,
+  "bewegung": {
+    "dauer": 250,
+    "kurve": "sanft"
+  },
+  "effekt": {
+    "art": "glut",
+    "glas": 45,
+    "schnee": false
+  }
+}

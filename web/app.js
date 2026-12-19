@@ -1,7 +1,7 @@
 import { html, render, useEffect, useState, useErrorBoundary } from '/vendor/preact-htm.js';
 import { Icon } from './icons.js';
 import { SPRACHE, LOCALE } from './sprache.js';
-import { designAnwenden } from './design.js';
+import { designAnwenden, looksLaden } from './design.js';
 import { useStore, ladeAlles, verbindeLive, toasts, useRoute, geh, S } from './util.js';
 import { Dialog, Fehler } from './komponenten.js';
 import { Palette } from './palette.js';
@@ -98,6 +98,7 @@ function App() {
   useEffect(() => {
     if (!s.einstellungen) return;
     designAnwenden(s.einstellungen);
+    looksLaden();
     // andere Sprache: einmal neu laden, dann ist alles übersetzt
     const sprache = s.einstellungen.sprache || 'en';
     if (sprache !== SPRACHE) { localStorage.setItem('kz-sprache', sprache); location.reload(); }

@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "werkstatt",
+  "name": {
+    "de": "Werkstatt",
+    "en": "Workshop",
+    "pl": "Warsztat"
+  },
+  "stichwort": {
+    "de": "Schwarz mit Filmkorn",
+    "en": "Black with film grain",
+    "pl": "Czerń z ziarnem filmowym"
+  },
+  "autor": "Chico Signalbox",
+  "hell": false,
+  "farben": {
+    "bg": "#000000",
+    "bg2": "#000000",
+    "card": "#0d0d0d",
+    "card2": "#1a1a1a",
+    "hover": "#2e2e2e",
+    "border": "#1f1f1f",
+    "border2": "#2e2e2e",
+    "text": "#e6e6e6",
+    "text2": "#a3a3a3",
+    "text3": "#808080",
+    "accent": "#ff4d00",
+    "accent2": "#ff7033",
+    "onAccent": "#000000"
+  },
+  "titel": {
+    "schrift": "geist",
+    "groesse": 30,
+    "groesseApp": 28,
+    "gewicht": 600,
+    "abstand": -0.04,
+    "grossbuchstaben": false,
+    "kursiv": false
+  },
+  "ecken": {
+    "klein": 4,
+    "normal": 6,
+    "gross": 10
+  },
+  "pillen": true,
+  "bewegung": {
+    "dauer": 300,
+    "kurve": "standard"
+  },
+  "effekt": {
+    "art": "koernung",
+    "glas": 0,
+    "schnee": false
+  }
+}

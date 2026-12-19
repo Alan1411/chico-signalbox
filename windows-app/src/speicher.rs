@@ -110,7 +110,9 @@ impl Design {
         self.durchsicht = self.durchsicht.min(70);
         if !matches!(self.sprache.as_str(), "de" | "en" | "pl") { self.sprache = "en".into(); }
         if !matches!(self.schrift.as_str(), "tafel" | "system" | "verdana" | "serif" | "mono") { self.schrift = "tafel".into(); }
-        if !crate::theme::LOOKS.iter().any(|l| l.id == self.look) { self.look = "werkstatt".into(); }
+        let id_ok = (2..=32).contains(&self.look.len()) && self.look.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+        // eigene Designs kommen erst nach der Anmeldung vom Server: eine gültig geformte Id bleibt stehen (unbekannt = Werkstatt)
+        if !id_ok { self.look = "werkstatt".into(); }
         if !matches!(self.navigation.as_str(), "oben" | "links" | "rechts" | "unten") { self.navigation = "oben".into(); }
         if self.look == "tafel" { self.look_akzent.clear(); self.look_schrift.clear(); }
         for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe, &mut self.look_akzent, &mut self.look_schrift] {
