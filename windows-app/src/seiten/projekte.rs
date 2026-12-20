@@ -50,6 +50,7 @@ struct DateienListe {
 pub struct Zustand {
     #[cfg(debug_assertions)]
     test_init: bool,
+    test_reiter: bool,
     ansicht: Ansicht,
     q: String,
     status: String,
@@ -310,6 +311,12 @@ pub fn detail(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand, id: &str) {
     });
     ui.add_space(10.0);
 
+    #[cfg(debug_assertions)]
+    if !z.test_reiter {
+        // nur zum Testen: KZ_APP_REITER=tokens öffnet den Reiter Tokens
+        z.test_reiter = true;
+        if std::env::var("KZ_APP_REITER").as_deref() == Ok("tokens") { z.reiter = Reiter::Tokens; }
+    }
     let offen = p.aufgaben.iter().filter(|a| !a.fertig).count();
     ui.horizontal(|ui| {
         for (r, name) in [(Reiter::Aufgaben, format!("Aufgaben ({offen} offen)")), (Reiter::Dateien, "Dateien".into()), (Reiter::Notizen, "Notizen".into()), (Reiter::Verlauf, "Verlauf".into()), (Reiter::Tokens, "Tokens".into())] {
@@ -486,7 +493,74 @@ fn notizen(ui: &mut Ui, k: &Kontext, z: &mut Zustand, p: &crate::modell::Projekt
     }
 }
 
+/// Token-Checks nach Änderungen: API-Kosten, Limits und wie viel % jede Änderung ungefähr verbraucht hat
+fn token_checks(ui: &mut Ui, p: &crate::modell::Projekt) {
+    let ueber = ui.label(theme::klein(t("TOKEN-CHECKS NACH ÄNDERUNGEN")));
+    #[cfg(debug_assertions)]
+    if std::env::var("KZ_APP_REITER").as_deref() == Ok("tokens") { ueber.scroll_to_me(Some(egui::Align::TOP)); }
+    let _ = ueber;
+    ui.add_space(6.0);
+    let l: Vec<_> = p.tokenchecks.iter().rev().collect();
+    let Some(neu) = l.first() else {
+        ui.label(theme::klein(format!("{} node kz.js tokencheck {} \"…\"", t("Noch keine Token-Checks. Claude trägt nach jeder Änderung einen ein:"), p.id)));
+        ui.add_space(16.0);
+        return;
+    };
+    let dollar = |x: f64| format!("${}", format!("{x:.2}").replace('.', ","));
+    let plus = |v: Option<f64>| v.map_or("–".to_string(), |v| format!("+{v} %"));
+    let summe = |f: fn(&crate::modell::Tokencheck) -> Option<f64>| {
+        if l.iter().any(|c| f(c).is_some()) { Some(l.iter().filter_map(|c| f(c)).sum::<f64>()) } else { None }
+    };
+    let pal = theme::p();
+    let farbe = |v: f64| if v >= 90.0 { pal.danger } else if v >= 70.0 { pal.warn } else { pal.ok };
+    let api: f64 = l.iter().map(|c| c.plus_usd).sum();
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.label(theme::klein(t("API-Kosten im Projekt")));
+            ui.label(RichText::new(dollar(api)).size(20.0).family(theme::mono()));
+            ui.label(theme::klein(format!("{} · {} {}", t("Listenpreis"), t("letzter Check"), relativ(&neu.zeit))));
+        });
+        ui.add_space(28.0);
+        for (titel, wert, reset, letzter, gesamt) in [
+            ("5-Stunden-Limit", neu.limit5h, &neu.reset5h, neu.plus5h, summe(|c| c.plus5h)),
+            ("Wochenlimit", neu.limit_woche, &neu.reset_woche, neu.plus_woche, summe(|c| c.plus_woche)),
+        ] {
+            ui.vertical(|ui| {
+                ui.label(theme::klein(t(titel)));
+                match wert {
+                    Some(v) => {
+                        ui.label(RichText::new(format!("{v} %")).size(20.0).family(theme::mono()));
+                        theme::led_balken(ui, v, 180.0, farbe(v));
+                    }
+                    None => { ui.label(RichText::new("–").size(20.0)); }
+                }
+                ui.label(theme::klein(format!("{}: {} {} · ca. {} {}", t("Verbraucht"), plus(letzter), t("letzter Check"), plus(gesamt), t("im Projekt"))));
+                ui.label(theme::klein(reset.as_deref().map_or(t("kein Reset bekannt").to_string(), |r| format!("Reset {}", datum_zeit(r)))));
+            });
+            ui.add_space(28.0);
+        }
+    });
+    ui.add_space(10.0);
+    egui::Grid::new("token_checks").striped(true).spacing([18.0, 6.0]).show(ui, |ui| {
+        for kopf in ["Zeit", "Änderung", "Tokens", "+ Tokens", "API", "+ API", "5 h", "+ 5 h", "Woche", "+ Woche"] { ui.label(theme::klein(t(kopf))); }
+        ui.end_row();
+        let pro = |v: Option<f64>| v.map_or("–".to_string(), |v| format!("{v} %"));
+        for c in &l {
+            ui.label(RichText::new(datum_zeit(&c.zeit)).family(theme::mono()));
+            ui.label(if c.text.is_empty() { "–" } else { c.text.as_str() });
+            for s in [zahl(c.tokens), zahl(c.plus_tokens), dollar(c.usd), dollar(c.plus_usd), pro(c.limit5h), plus(c.plus5h), pro(c.limit_woche), plus(c.plus_woche)] {
+                ui.label(RichText::new(s).family(theme::mono()));
+            }
+            ui.end_row();
+        }
+    });
+    ui.add_space(20.0);
+}
+
 fn projekt_tokens(ui: &mut Ui, k: &Kontext, p: &crate::modell::Projekt) {
+    token_checks(ui, p);
+    ui.label(theme::klein(t("TOKENS AUS DEN LOGS (PROJEKTORDNER)")));
+    ui.add_space(6.0);
     k.tokens_anfordern();
     let Some(t_dat) = &k.d.tokens else { ui.label(theme::klein(t("Lade …"))); return };
     let z: Vec<Zeile> = tokens::zeilen(t_dat).into_iter().filter(|r| r.projekt == p.id).collect();

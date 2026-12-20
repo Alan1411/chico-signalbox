@@ -37,6 +37,31 @@ pub struct Projekt {
     pub aktualisiert: String,
     pub notizen: String,
     pub aufgaben: Vec<Aufgabe>,
+    /// Token-Checks nach Änderungen (`kz tokencheck`): Tokens, API-Kosten nach Listenpreis, Abo-Limits in %
+    pub tokenchecks: Vec<Tokencheck>,
+}
+
+#[derive(Deserialize, Default, Clone, Debug)]
+#[serde(default)]
+pub struct Tokencheck {
+    pub id: String,
+    pub zeit: String,
+    pub text: String,
+    pub tokens: f64,
+    #[serde(rename = "plusTokens")]
+    pub plus_tokens: f64,
+    pub usd: f64,
+    #[serde(rename = "plusUsd")]
+    pub plus_usd: f64,
+    pub limit5h: Option<f64>,
+    pub plus5h: Option<f64>,
+    pub reset5h: Option<String>,
+    #[serde(rename = "limitWoche")]
+    pub limit_woche: Option<f64>,
+    #[serde(rename = "plusWoche")]
+    pub plus_woche: Option<f64>,
+    #[serde(rename = "resetWoche")]
+    pub reset_woche: Option<String>,
 }
 
 #[derive(Deserialize, Default, Clone, Debug)]

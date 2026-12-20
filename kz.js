@@ -11,6 +11,7 @@ import { monitorStatus, monitorText, lokalScannen } from './server/laeufe.js';
 import { BEWERBUNG_SPALTEN, BEWERBUNG_ZUSATZ } from './web/bewerbungen-modell.js';
 import { fristenSortiert, wannText, rhythmusText } from './web/fristen-modell.js';
 import { briefingBauen, briefingSenden, heuteBerlin } from './server/briefing.js';
+import { zeileLesen } from './server/tokens/claude.js';
 
 const HILFE = `kz – Chico Signalbox von der Kommandozeile
 
@@ -21,6 +22,9 @@ Projekte
                         [--beschreibung "..."] [--obsidian "Projekte/Name.md"] [--dateien "Claude/Thema/Ordner"]
   kz projekt update <id> [--status läuft] [--fortschritt 40] [--naechster "..."] [--prioritaet hoch]
                         [--tags a,b] [--beschreibung "..."] [--ordner <pfad>] [--notizen "..."] [--archiviert true]
+  kz tokencheck <projekt-id> "Was geändert" [--limit5h 15] [--reset5h <ISO-Zeit>] [--woche 78] [--resetwoche <ISO-Zeit>] [--sitzung <id>]
+        Nach jeder Änderung: Tokens der laufenden Claude-Sitzung (aus ~/.claude/projects), API-Kosten nach Listenpreis,
+        Zuwachs seit dem letzten Check und die Abo-Limits → Reiter „Tokens“ im Projekt
 Aufgaben
   kz aufgabe neu <projekt-id> "Text" [--fuer claude] [--faellig 2026-10-25]
   kz aufgabe fertig <aufgaben-id>
@@ -208,6 +212,18 @@ export function kz(argv, ausgabe = console.log, werStandard = process.env.KZ_WER
     }
   }
 
+  if (bereich === 'tokencheck') {
+    let modelle = opt.modelle;
+    if (typeof modelle === 'string') try { modelle = JSON.parse(modelle); } catch { throw new Error('--modelle ist kein JSON'); }
+    const c = ausfuehren('projekt.tokencheck', { id: befehl, text: a1, sitzung: opt.sitzung, modelle,
+      limit5h: opt.limit5h, reset5h: opt.reset5h, limitWoche: opt.woche, resetWoche: opt.resetwoche }, wer);
+    const f = (n) => n.toLocaleString('de-DE');
+    return raus(`Token-Check: ${f(c.tokens)} Tokens (+${f(c.plusTokens)}) · API $${c.usd.toFixed(2)} (+$${c.plusUsd.toFixed(2)})`
+      + `${c.limit5h != null ? ` · 5h ${c.limit5h} %${c.plus5h != null ? ` (+${c.plus5h})` : ''}` : ''}`
+      + `${c.limitWoche != null ? ` · Woche ${c.limitWoche} %${c.plusWoche != null ? ` (+${c.plusWoche})` : ''}` : ''}`
+      + `${c.ohnePreis ? `\nAchtung: kein Preis für ${c.ohnePreis.join(', ')} (zählt als $0, in Einstellungen → Preise eintragen)` : ''}`, c);
+  }
+
   if (bereich === 'aufgabe') {
     if (befehl === 'neu') {
       const a = ausfuehren('aufgabe.neu', { projekt: a1, text: a2, wer_macht: opt.fuer, faellig: opt.faellig }, wer);
@@ -262,6 +278,29 @@ export function kz(argv, ausgabe = console.log, werStandard = process.env.KZ_WER
   throw new Error(`Unbekannter Befehl: ${pos.join(' ')}\n\n${HILFE}`);
 }
 
+// Tokens einer Claude-Code-Sitzung pro Modell [input, output, cacheWrite, cacheRead] aus den lokalen Logs
+// (Haupt-Datei + subagents/, jede Nachricht einmal). Ohne ID: die zuletzt geschriebene Sitzung, also die laufende.
+export function sitzungLesen(sitzung, wurzel = path.join(os.homedir(), '.claude', 'projects')) {
+  let datei;
+  for (const d of fs.readdirSync(wurzel)) for (const f of fs.readdirSync(path.join(wurzel, d)).filter((f) => f.endsWith('.jsonl'))) {
+    const p = path.join(wurzel, d, f);
+    if (sitzung ? f === `${sitzung}.jsonl` : !datei || fs.statSync(p).mtimeMs > fs.statSync(datei).mtimeMs) datei = p;
+  }
+  if (!datei) throw new Error(`Keine Claude-Sitzung${sitzung ? ` „${sitzung}“` : ''} gefunden`);
+  const id = path.basename(datei, '.jsonl');
+  const sub = path.join(path.dirname(datei), id, 'subagents');
+  const dateien = [datei, ...(fs.existsSync(sub) ? fs.readdirSync(sub).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(sub, f)) : [])];
+  const modelle = {}, gesehen = new Set();
+  for (const f of dateien) for (const z of fs.readFileSync(f, 'utf8').split('\n')) {
+    const s = zeileLesen(z);
+    if (!s || gesehen.has(s[0])) continue;
+    gesehen.add(s[0]);
+    const m = (modelle[s[2]] ||= [0, 0, 0, 0]);
+    for (let i = 0; i < 4; i++) m[i] += s[4 + i];
+  }
+  return { sitzung: id, modelle };
+}
+
 // Netz-Modus (PC mit Chico Signalbox auf dem VPS): KZ_SERVER + KZ_SCHLUESSEL in .env.
 // Der Befehl läuft dann auf dem Server mit demselben kz(). Mit KZ_DATA (z. B. in Tests) bleibt es immer lokal.
 async function imNetz(argv) {
@@ -285,6 +324,17 @@ async function imNetz(argv) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!process.env.KZ_DATA) try { process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '.env')); } catch {}
   const argv = process.argv.slice(2);
+  if (argv[0] === 'tokencheck' && !argv.some((a) => a.startsWith('--modelle'))) {
+    // Sitzung: --sitzung, sonst die eigene von Claude Code (CLAUDE_CODE_SESSION_ID), sonst die zuletzt geschriebene
+    const o = argumente(argv).opt, env = process.env.CLAUDE_CODE_SESSION_ID;
+    let s;
+    try {
+      if (o.sitzung === true) throw new Error('--sitzung braucht eine ID');
+      if (typeof o.sitzung === 'string') s = sitzungLesen(o.sitzung);
+      else { try { s = env && sitzungLesen(env); } catch {} s ||= sitzungLesen(); }
+    } catch (e) { console.error(`Fehler: ${e.message}`); process.exit(1); }
+    argv.push('--sitzung', s.sitzung, '--modelle', JSON.stringify(s.modelle));
+  }
   if (argv[0] === 'monitor' && (!process.env.KZ_SERVER || process.env.KZ_DATA)) await lokalScannen();
   if (process.env.KZ_SERVER && !process.env.KZ_DATA) imNetz(argv).catch((e) => { console.error(`Fehler: ${e.message}`); process.exit(1); });
   else try { kz(argv); } catch (e) { console.error(`Fehler: ${e.message}`); process.exit(1); }

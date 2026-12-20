@@ -291,7 +291,46 @@ function ProjektVerlauf({ p, verlauf }) {
     <div>${v.text}</div><div class="klein muted">${werName(v.wer)} · ${datumZeit(v.zeit)}</div></li>`)}</ul>`;
 }
 
+// Token-Checks nach jeder Änderung (kz tokencheck): API-Kosten nach Listenpreis und Abo-Limits zum Zeitpunkt
+const dollar = (x) => `$${(x || 0).toFixed(2).replace('.', ',')}`;
+const limitFarbe = (v) => (v >= 90 ? 'var(--danger)' : v >= 70 ? 'var(--warn)' : 'var(--ok)');
+function TokenChecks({ p }) {
+  const l = (p.tokenchecks || []).slice().reverse();
+  if (!l.length) return html`<p class="klein muted" style="margin:0 0 16px">Noch keine Token-Checks. Claude trägt nach jeder Änderung einen ein: <code>node kz.js tokencheck ${p.id} "Was geändert"</code></p>`;
+  const neu = l[0];
+  const api = l.reduce((s, c) => s + (c.plusUsd || 0), 0);
+  // „verbraucht“ = Summe der Zuwächse aller Checks im Projekt (ungefähr, das Limit gilt fürs ganze Konto)
+  const summe = (f) => (l.some((c) => c[f] != null) ? l.reduce((s, c) => s + (c[f] || 0), 0) : null);
+  const plus = (v) => (v == null ? '–' : `+${v} %`);
+  const limit = (titel, wert, reset, letzter, gesamt) => html`<div class="kachel"><div class="titel">${titel}</div>
+    ${wert == null ? html`<div class="wert muted">–</div>` : html`<div class="wert">${wert} %</div><${Balken} wert=${wert} farbe=${limitFarbe(wert)} />`}
+    <div class="unter">Verbraucht: ${plus(letzter)} letzter Check · ca. ${plus(gesamt)} im Projekt</div>
+    <div class="unter">${reset ? `Reset ${datumZeit(reset)}` : 'kein Reset bekannt'}</div></div>`;
+  return html`<div class="kacheln" style="margin-bottom:16px">
+      <div class="kachel"><div class="titel">API-Kosten im Projekt</div><div class="wert">${dollar(api)}</div><div class="unter">Summe aller Checks (Listenpreis)</div></div>
+      <div class="kachel"><div class="titel">Letzter Check</div><div class="wert">${kurz(neu.tokens)}</div><div class="unter">${dollar(neu.usd)} Sitzung · ${relativ(neu.zeit)}</div></div>
+      ${limit('5-Stunden-Limit', neu.limit5h, neu.reset5h, neu.plus5h, summe('plus5h'))}
+      ${limit('Wochenlimit', neu.limitWoche, neu.resetWoche, neu.plusWoche, summe('plusWoche'))}
+    </div>
+    <div class="tabelle-huelle" style="margin-bottom:20px"><table class="tabelle">
+      <thead><tr><th>Zeit</th><th>Änderung</th><th class="num">Tokens</th><th class="num">+ Tokens</th><th class="num">API</th><th class="num">+ API</th><th class="num">5 h</th><th class="num">+ 5 h</th><th class="num">Woche</th><th class="num">+ Woche</th></tr></thead>
+      <tbody>${l.map((c) => html`<tr key=${c.id}>
+        <td class="num" title=${c.sitzung || ''}>${datumZeit(c.zeit)}</td><td>${c.text || '–'}</td>
+        <td class="num">${zahl(c.tokens)}</td><td class="num">${zahl(c.plusTokens)}</td>
+        <td class="num">${dollar(c.usd)}</td><td class="num">${dollar(c.plusUsd)}</td>
+        <td class="num">${c.limit5h == null ? '–' : `${c.limit5h} %`}</td><td class="num">${plus(c.plus5h)}</td>
+        <td class="num">${c.limitWoche == null ? '–' : `${c.limitWoche} %`}</td><td class="num">${plus(c.plusWoche)}</td></tr>`)}</tbody>
+    </table></div>`;
+}
+
 function ProjektTokens({ p }) {
+  return html`<h2 class="klein muted" style="text-transform:uppercase;letter-spacing:.6px;margin-top:0">Token-Checks nach Änderungen</h2>
+    <${TokenChecks} p=${p} />
+    <h2 class="klein muted" style="text-transform:uppercase;letter-spacing:.6px">Tokens aus den Logs (Projektordner)</h2>
+    <${ProjektLogTokens} p=${p} />`;
+}
+
+function ProjektLogTokens({ p }) {
   const t = useTokens();
   if (!t) return html`<${Skeleton} zeilen=${4} />`;
   const z = (t.zeilen || []).filter((r) => r[T.projekt] === p.id);
