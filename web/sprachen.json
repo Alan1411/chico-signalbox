@@ -4340,5 +4340,25 @@
  "Fertig, liegt in den Downloads": [
   "Done, saved to Downloads",
   "Gotowe, zapisano w Pobranych"
+ ],
+ "Dateien hierher ziehen oder auswählen. Bilder bleiben auf diesem Gerät. Alles andere geht zum Umwandeln an deinen Server und wird dort nicht gespeichert.": [
+  "Drop files here or choose them. Images stay on this device. Everything else is sent to your server for conversion and is not stored there.",
+  "Przeciągnij pliki tutaj lub wybierz. Obrazy zostają na tym urządzeniu. Reszta trafia do konwersji na twój serwer i nie jest tam zapisywana."
+ ],
+ "Bitte nur Dateien einer Sorte auf einmal wählen.": [
+  "Please choose files of one kind at a time.",
+  "Wybierz naraz pliki jednego rodzaju."
+ ],
+ "MP3 (nur Ton)": [
+  "MP3 (audio only)",
+  "MP3 (tylko dźwięk)"
+ ],
+ "WAV (nur Ton)": [
+  "WAV (audio only)",
+  "WAV (tylko dźwięk)"
+ ],
+ "GIF (höchstens 30 Sekunden)": [
+  "GIF (30 seconds max)",
+  "GIF (maks. 30 sekund)"
  ]
 }
