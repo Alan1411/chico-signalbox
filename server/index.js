@@ -26,6 +26,7 @@ import './dateien.js';
 import { teilenAnfrage } from './teilen.js';
 import './anmeldedaten.js';
 import { kalenderAnfrage } from './extras.js';
+import './converter.js';
 import './entsperren.js';
 import { einrichtungsHinweis } from './einrichtung.js';
 import './app-update.js';

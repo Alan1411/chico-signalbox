@@ -4304,5 +4304,41 @@
  "Noch keine aktuellen Token-Checks (kz tokencheck).": [
   "No current token checks yet (kz tokencheck).",
   "Brak aktualnych kontroli tokenów (kz tokencheck)."
+ ],
+ "Converter": [
+  "Converter",
+  "Konwerter"
+ ],
+ "Umwandeln": [
+  "Convert",
+  "Konwertuj"
+ ],
+ "Wandelt um …": [
+  "Converting …",
+  "Konwertuję …"
+ ],
+ "Dateien hierher ziehen oder auswählen. Bilder bleiben auf diesem Gerät. PDFs gehen zum Umwandeln an deinen Server und werden dort nicht gespeichert.": [
+  "Drop files here or choose them. Images stay on this device. PDFs are sent to your server for conversion and are not stored there.",
+  "Przeciągnij pliki tutaj lub wybierz. Obrazy zostają na tym urządzeniu. Pliki PDF trafiają do konwersji na twój serwer i nie są tam zapisywane."
+ ],
+ "Bitte entweder nur Bilder oder nur PDFs wählen.": [
+  "Please choose either only images or only PDFs.",
+  "Wybierz albo same obrazy, albo same pliki PDF."
+ ],
+ "PDF (alle Bilder in einer Datei)": [
+  "PDF (all images in one file)",
+  "PDF (wszystkie obrazy w jednym pliku)"
+ ],
+ "PNG (jede Seite ein Bild)": [
+  "PNG (one image per page)",
+  "PNG (każda strona jako obraz)"
+ ],
+ "Text": [
+  "Text",
+  "Tekst"
+ ],
+ "Fertig, liegt in den Downloads": [
+  "Done, saved to Downloads",
+  "Gotowe, zapisano w Pobranych"
  ]
 }

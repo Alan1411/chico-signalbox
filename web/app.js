@@ -25,6 +25,7 @@ import { Waechter } from './seiten/waechter.js';
 import { Besucher } from './seiten/besucher.js';
 import { ServerSeite } from './seiten/server.js';
 import { Drucker } from './seiten/drucker.js';
+import { Converter } from './seiten/converter.js';
 import { useTresor, jetztSperren } from './tresor.js';
 
 // Reihenfolge nach Gebrauch: Arbeit (1–4), KI-Zahlen (5–6), Alltag (7–10), Server und Zugang (11–13), zuletzt die Einstellungen (Zahnrad ganz rechts).
@@ -48,6 +49,7 @@ export const SEITEN = [
   { pfad: '/besucher', gruppe: 'Server & Zugang', modul: 'besucher', name: 'Besucher', icon: 'besucher', C: Besucher },
   { pfad: '/server', gruppe: 'Server & Zugang', name: 'Server', icon: 'server', C: ServerSeite },
   { pfad: '/drucker', gruppe: 'Server & Zugang', name: 'Drucker', icon: 'drucker', C: Drucker },
+  { pfad: '/converter', gruppe: 'Server & Zugang', name: 'Converter', icon: 'converter', C: Converter },
   { pfad: '/einstellungen', name: 'Einstellungen', icon: 'einstellungen', C: Einstellungen },
 ];
 const EINSTELLUNGEN = '/einstellungen';
