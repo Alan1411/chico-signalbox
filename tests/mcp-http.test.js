@@ -19,7 +19,7 @@ test('MCP: Anmeldung, Token, Werkzeuge', async () => {
   fs.writeFileSync(path.join(tmp, 'zugang.json'), JSON.stringify({ version: 1, passwort: passwortHash('nur-ein-testpasswort'), totp: { geheimnis, letzterSchritt: -1 }, sitzungen: [] }));
   const port = 7200 + Math.floor(Math.random() * 600);
   const srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, stdio: 'ignore',
-    env: { ...process.env, KZ_DATA: tmp, KZ_PORT: String(port), KZ_KEIN_SCAN: '1', KZ_CACHE: path.join(tmp, 'c.json'), KZ_HOST: 'kz.test', KZ_MCP_BENUTZER: 'tester', KZ_NTFY: '' } });
+    env: { ...process.env, KZ_DATA: tmp, KZ_PORT: String(port), KZ_KEIN_SCAN: '1', KZ_CACHE: path.join(tmp, 'c.json'), KZ_HOST: 'kz.test', KZ_MCP_BENUTZER: 'tester', KZ_MCP_TERMINAL: 'an', KZ_MCP_SHELL: JSON.stringify([process.execPath, '-e']), KZ_NTFY: '' } });
   const ruf = (pfad, { method = 'GET', body, kopf = {} } = {}) => new Promise((ok, nein) => {
     const r = http.request({ host: '127.0.0.1', port, path: pfad, method, headers: { host: 'kz.test', ...kopf } }, (res) => {
       let t = '';
@@ -40,7 +40,8 @@ test('MCP: Anmeldung, Token, Werkzeuge', async () => {
     const ziel = 'https://claude.ai/api/mcp/auth_callback';
     const verifier = crypto.randomBytes(32).toString('base64url');
     const q = { client_id: 'c1', redirect_uri: ziel, state: 's', response_type: 'code', code_challenge_method: 'S256', code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url') };
-    const code = () => totp(geheimnis, Math.floor(Date.now() / 30000));
+    const erster = totp(geheimnis, Math.floor(Date.now() / 30000)); // fest, sonst kippt der Test an der 30-s-Grenze
+    const code = () => erster;
     const login = (extra) => ruf('/oauth/anmelden', { method: 'POST', body: new URLSearchParams({ ...q, benutzer: 'tester', passwort: 'nur-ein-testpasswort', code: code(), ...extra }).toString() });
     assert.equal((await login({ benutzer: 'fremd' })).status, 403);
     assert.equal((await login({ passwort: 'falsch' })).status, 403);
@@ -59,9 +60,12 @@ test('MCP: Anmeldung, Token, Werkzeuge', async () => {
     assert.ok(namen.includes('projekte_liste') && !namen.includes('tokencheck'));
     assert.equal((await mcp(tok.access_token, 'tools/call', { name: 'projekte_liste' })).json().result.isError, undefined);
     assert.equal((await mcp(tok.refresh_token, 'tools/list')).status, 401);
+    assert.ok(namen.includes('terminal'));
+    const shell = (await mcp(tok.access_token, 'tools/call', { name: 'terminal', arguments: { befehl: 'console.log("hallo", process.env.KZ_HOST)' } })).json();
+    assert.match(shell.result.content[0].text, /hallo undefined/, 'läuft, ohne Server-Umgebung');
 
     await new Promise((w) => setTimeout(w, 30000 - (Date.now() % 30000) + 200)); // neuer 2FA-Code
-    const zweite = await login({});
+    const zweite = await login({ code: totp(geheimnis, Math.floor(Date.now() / 30000)) });
     assert.equal(zweite.status, 403);
     assert.match(zweite.text, /schon eine Verbindung/);
     assert.equal((await ruf('/api/mcp/zuruecksetzen', { method: 'POST' })).status, 401);

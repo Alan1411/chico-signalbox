@@ -360,4 +360,5 @@ Tests: `node --test`, insbesondere `tests/rdp.test.js` (falscher guacd + echter 
 - **Websites-Wächter:** `data/websites.json`, alle 10 Minuten auf dem Server, nur https und öffentliche Adressen.
 - **Drucker:** Moonraker über die PC-Brücke (`KZ_DRUCKER`, Standard `http://192.168.178.25:7125`). Steuern nur hinter dem Entsperren, KIs nie. Nach Änderungen die PC-Brücke neu starten.
 - **Claude-Limit-Prognose:** `web/prognose.js` aus den Token-Checks, Meldung bei 80/95 % Wochenlimit.
+- **MCP übers Internet** (`server/mcp.js`, `/mcp`): an mit `KZ_MCP_BENUTZER`, eine Verbindung. `KZ_MCP_TERMINAL=an` gibt Claude dort dauerhaft eine Shell (Wunsch des Nutzers, Ausnahme zu 2e); Zeile entfernen und Dienst neu starten schaltet sie ab.
 - **MCP:** `scripts/mcp-server.js` (stdio, ruft kz.js auf). Anmelden: `claude mcp add --scope user signalbox -- node <Repo>/scripts/mcp-server.js`
