@@ -79,6 +79,18 @@ describe('Token-Check pro Projekt', { concurrency: false }, () => {
     assert.deepEqual(s.modelle, { 'claude-opus-5-5': [1, 2, 3, 4], 'claude-haiku-5-5': [1, 2, 3, 4] });
   });
 
+  test('anfrageLesen zählt nur ab Alans letzter eigener Nachricht, Tool-Ergebnisse zählen nicht als Anfrage', async () => {
+    const { anfrageLesen, anfrageText } = await import('../kz.js');
+    const a = (id, out) => JSON.stringify({ type: 'assistant', timestamp: '2026-12-21T18:00:00Z', message: { id, model: 'claude-opus-5-5', usage: { input_tokens: 0, output_tokens: out, cache_creation_input_tokens: 0, cache_read_input_tokens: 1000000 } } });
+    const u = (content, isMeta) => JSON.stringify({ type: 'user', isMeta, message: { content } });
+    const f = path.join(tmp, 'anfrage.jsonl');
+    fs.writeFileSync(f, [u('erste Frage'), a('m1', 500), u('zweite Frage'), a('m2', 100),
+      u([{ type: 'tool_result', content: 'x' }]), u('Hinweis', true), a('m3', 100)].join('\n'));
+    assert.deepEqual(anfrageLesen(f), { 'claude-opus-5-5': [0, 200, 0, 2000000] });
+    // 2 Mio. Cache gelesen × $0,20 + 200 Antwort × $20 pro Mio. = $0,40
+    assert.match(anfrageText(anfrageLesen(f)), /^Diese Anfrage: \$0\.40 /);
+  });
+
   test('alte Einstellungen bekommen die neuen Standardpreise, eigene Modelle bleiben', () => {
     fs.writeFileSync(path.join(data, 'einstellungen.json'), JSON.stringify({ version: 1,
       preise: { 'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite: 4, cacheRead: 0.2, waehrung: 'USD' }, 'gpt-6': { input: 1, output: 2, cacheWrite: 0, cacheRead: 0, waehrung: 'USD' } } }));

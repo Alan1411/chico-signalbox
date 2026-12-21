@@ -2,7 +2,7 @@
 // kz – Daten der Chico Signalbox sicher ändern (für Claude, Codex, Antigravity und dich).
 // Schreibt über dieselben Aktionen wie die App: Backup, atomar, Sperre, Verlaufseintrag.
 import { ausfuehren } from './server/aktionen.js';
-import { lesen, DATA } from './server/store.js';
+import { lesen, DATA, STANDARD } from './server/store.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -298,7 +298,41 @@ export function sitzungLesen(sitzung, wurzel = path.join(os.homedir(), '.claude'
     const m = (modelle[s[2]] ||= [0, 0, 0, 0]);
     for (let i = 0; i < 4; i++) m[i] += s[4 + i];
   }
-  return { sitzung: id, modelle };
+  return { sitzung: id, modelle, anfrage: anfrageLesen(datei) };
+}
+
+// Tokens seit Alans letzter eigener Nachricht (= diese Anfrage), pro Modell [input, output, cacheWrite, cacheRead]
+export function anfrageLesen(datei) {
+  const zeilen = fs.readFileSync(datei, 'utf8').split('\n');
+  let start = 0;
+  zeilen.forEach((z, i) => {
+    let o; try { o = JSON.parse(z); } catch { return; }
+    const c = o?.type === 'user' && !o.isMeta && o.message?.content;
+    if (typeof c === 'string' || (Array.isArray(c) && c.some((t) => t.type === 'text') && !c.some((t) => t.type === 'tool_result'))) start = i;
+  });
+  const modelle = {}, gesehen = new Set();
+  for (const z of zeilen.slice(start)) {
+    const s = zeileLesen(z);
+    if (!s || gesehen.has(s[0])) continue;
+    gesehen.add(s[0]);
+    const m = (modelle[s[2]] ||= [0, 0, 0, 0]);
+    for (let i = 0; i < 4; i++) m[i] += s[4 + i];
+  }
+  return modelle;
+}
+
+// Eine Zeile: was diese Anfrage gekostet hat (Listenpreise aus den Standard-Einstellungen)
+export function anfrageText(modelle, preise = STANDARD.einstellungen.preise) {
+  const sum = [0, 0, 0, 0];
+  let usd = 0;
+  for (const [m, z] of Object.entries(modelle)) {
+    z.forEach((v, i) => { sum[i] += v; });
+    const k = Object.keys(preise).filter((p) => m.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+    if (k) usd += (z[0] * preise[k].input + z[1] * preise[k].output + z[2] * preise[k].cacheWrite + z[3] * preise[k].cacheRead) / 1e6;
+  }
+  const f = (n) => n.toLocaleString('de-DE');
+  return `Diese Anfrage: $${usd.toFixed(2)} · ${f(sum[0] + sum[1] + sum[2] + sum[3])} Tokens `
+    + `(neu ${f(sum[0])} · Antwort ${f(sum[1])} · Cache geschrieben ${f(sum[2])} · Cache gelesen ${f(sum[3])})`;
 }
 
 // Netz-Modus (PC mit Chico Signalbox auf dem VPS): KZ_SERVER + KZ_SCHLUESSEL in .env.
@@ -324,6 +358,7 @@ async function imNetz(argv) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!process.env.KZ_DATA) try { process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '.env')); } catch {}
   const argv = process.argv.slice(2);
+  let anfrage = '';
   if (argv[0] === 'tokencheck' && !argv.some((a) => a.startsWith('--modelle'))) {
     // Sitzung: --sitzung, sonst die eigene von Claude Code (CLAUDE_CODE_SESSION_ID), sonst die zuletzt geschriebene
     const o = argumente(argv).opt, env = process.env.CLAUDE_CODE_SESSION_ID;
@@ -334,8 +369,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       else { try { s = env && sitzungLesen(env); } catch {} s ||= sitzungLesen(); }
     } catch (e) { console.error(`Fehler: ${e.message}`); process.exit(1); }
     argv.push('--sitzung', s.sitzung, '--modelle', JSON.stringify(s.modelle));
+    anfrage = anfrageText(s.anfrage);
   }
   if (argv[0] === 'monitor' && (!process.env.KZ_SERVER || process.env.KZ_DATA)) await lokalScannen();
-  if (process.env.KZ_SERVER && !process.env.KZ_DATA) imNetz(argv).catch((e) => { console.error(`Fehler: ${e.message}`); process.exit(1); });
+  if (process.env.KZ_SERVER && !process.env.KZ_DATA) await imNetz(argv).catch((e) => { console.error(`Fehler: ${e.message}`); process.exit(1); });
   else try { kz(argv); } catch (e) { console.error(`Fehler: ${e.message}`); process.exit(1); }
+  if (anfrage) console.log(anfrage);
 }
