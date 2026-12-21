@@ -150,7 +150,7 @@ function App() {
   return html`<div class=${`layout ${zu ? 'gleise-zu' : ''}`}>
     <header class="kopf">
       <button class="menue-knopf" onClick=${umschalten} aria-expanded=${!zu} aria-label=${zu ? 'Seitenleiste aufklappen' : 'Seitenleiste einklappen'}><${Icon} n="menue" g=${20} />${zu && neu ? html`<span class="zahl">${neu}</span>` : null}</button>
-      <a class="marke" href="#/" aria-label="Zur Übersicht"><${Icon} n="logo" g=${20} /><span>Chico Signalbox</span></a>
+      <a class="marke" href="#/" aria-label="Zur Übersicht"><img src="/favicon.svg?v=2" width="20" height="20" alt="" /><span>Chico Signalbox</span></a>
       <button class="suche-knopf" onClick=${() => setDialog('palette')} aria-label="Suche öffnen">
         <${Icon} n="suche" /><span>Suchen oder Befehl …</span><kbd>Strg K</kbd></button>
       ${s.offline && html`<span class="abzeichen punkt" style="--f: var(--danger)">Server getrennt</span>`}
