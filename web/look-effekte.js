@@ -23,7 +23,7 @@ export function schneeStarten(an) {
   if (an && document.body) schnee.stopp = leinwand('schnee', flocken);
 }
 
-// Leinwand anlegen und mit ~30 Bildern pro Sekunde zeichnen; Pause im Hintergrund-Tab, nur 4 Bilder pro Sekunde ohne Fensterfokus (Fenster liegt neben einem anderen Programm), bei „Bewegung reduzieren“ ein stehendes Bild
+// Leinwand anlegen und mit ~30 Bildern pro Sekunde zeichnen; Pause im Hintergrund-Tab (auch ohne Fensterfokus flüssig, das Fenster liegt oft neben Claude), bei „Bewegung reduzieren“ ein stehendes Bild
 function leinwand(klasse, machen) {
   const c = document.createElement('canvas');
   c.className = klasse;
@@ -35,7 +35,7 @@ function leinwand(klasse, machen) {
   const start = performance.now() - Math.random() * 60000;
   const bild = (jetzt) => {
     raf = RUHIG.matches || document.hidden ? 0 : requestAnimationFrame(bild);
-    if (jetzt - zuletzt < (document.hasFocus() ? 32 : 250)) return;
+    if (jetzt - zuletzt < 32) return;
     zuletzt = jetzt;
     zeichner.male((jetzt - start) / 1000);
   };

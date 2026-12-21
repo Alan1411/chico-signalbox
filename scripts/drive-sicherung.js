@@ -23,7 +23,7 @@ const MAX_DATEI = String(500 * 1024 * 1024); // einzelne Dateien über 500 MB ni
 const GEHEIM = ['.env', '.env.local', '.env.production', '*.pem', '*.key', 'id_rsa', 'id_ed25519', 'rclone.conf', 'zugang.json', 'credentials.json'];
 // das eigene data/ und cache/ (Zwischenablage-Verlauf, Zugang) gehören nicht in die Cloud
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PRIVAT = [path.join(REPO, 'data'), path.join(REPO, 'cache')];
+const PRIVAT = [path.join(REPO, 'data'), path.join(REPO, 'cache'), ...(S.privat || []).map(pfad)];
 
 const ausf = (cmd, args, zeit = 30 * 60 * 1000) => new Promise((ok) =>
   execFile(cmd, args, { windowsHide: true, timeout: zeit, maxBuffer: 50 * 1024 * 1024 }, (e, out, err) => ok({ code: e ? (e.code ?? 1) : 0, out: String(out), err: String(err) })));

@@ -8,6 +8,7 @@ import { ausfuehren } from './aktionen.js';
 import { kz } from '../kz.js';
 import { routen as zusatzRouten, bus } from './router.js';
 import { HOST, OEFFENTLICH, LOGIN, anmeldung, clientIp } from './login.js';
+import { mcpAnfrage } from './mcp.js';
 import { anfrage, waechterStarten } from './waechter.js';
 import { besucherStarten } from './besucher.js';
 import { brueckeStatus, amPc } from './pc.js';
@@ -216,6 +217,7 @@ const server = http.createServer(async (req, res) => {
       return await teilenAnfrage(req, res, p, url, (s, d) => json(res, s, d));
     }
     if (eingebauteAntwort(p, res)) return;
+    if (await mcpAnfrage(req, res, p, url)) return; // Claude vom Handy (server/mcp.js), eigene Anmeldung
     if (p.startsWith('/kalender/')) return kalenderAnfrage(res, p, clientIp(req)); // iPhone-Abo, geheimer Link
     if (p.startsWith('/vendor/') && statisch(res, path.join(ROOT, 'vendor'), p.slice(8))) return;
     if (p.startsWith('/anhaenge/') && statisch(res, path.join(DATA, 'anhaenge'), p.slice(10), true)) return;

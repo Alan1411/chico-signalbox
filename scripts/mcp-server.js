@@ -42,14 +42,14 @@ export function argumente(name, a = {}) {
 const aufrufen = (argv) => new Promise((ok, nein) => execFile(process.execPath, [KZ, ...argv], { timeout: 60000, windowsHide: true, maxBuffer: 5e6 },
   (e, aus, err) => (e ? nein(new Error((err || e.message).trim())) : ok(aus.trim()))));
 
-export async function antworten({ id, method, params }) {
+export async function antworten({ id, method, params }, ausfuehren = aufrufen) {
   if (id === undefined) return null; // Benachrichtigungen bekommen keine Antwort
   const gut = (result) => ({ jsonrpc: '2.0', id, result });
   if (method === 'initialize') return gut({ protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'signalbox', version: '1.0.0' } });
   if (method === 'ping') return gut({});
   if (method === 'tools/list') return gut({ tools: werkzeuge() });
   if (method === 'tools/call') {
-    try { return gut({ content: [{ type: 'text', text: (await aufrufen(argumente(params.name, params.arguments))) || 'Fertig' }] }); }
+    try { return gut({ content: [{ type: 'text', text: (await ausfuehren(argumente(params.name, params.arguments))) || 'Fertig' }] }); }
     catch (e) { return gut({ content: [{ type: 'text', text: e.message }], isError: true }); }
   }
   return { jsonrpc: '2.0', id, error: { code: -32601, message: 'Unbekannte Methode' } };
