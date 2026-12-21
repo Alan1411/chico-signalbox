@@ -86,6 +86,8 @@ route('POST', '/api/converter/datei', async ({ req, res, url, json }) => {
   if (Number(req.headers['content-length']) > DATEI_MAX) return zuGross();
   if (laeuft >= 1) return json(429, { fehler: 'Es wird gerade schon umgewandelt, gleich noch mal versuchen' });
   laeuft += 2;
+  let belegt = true;
+  const frei = () => { if (belegt) { belegt = false; laeuft -= 2; } };
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-conv-'));
   try {
     const ein = path.join(ordner, `ein${endung}`);
@@ -105,10 +107,11 @@ route('POST', '/api/converter/datei', async ({ req, res, url, json }) => {
       const prog = office ? 'LibreOffice' : 'ffmpeg';
       return json(400, { fehler: e.code === 'ENOENT' ? `Auf dem Server fehlt ${prog}` : 'Umwandeln fehlgeschlagen (passt die Datei zum Zielformat?)' });
     }
+    frei(); // vor dem Senden: sonst gilt die nächste Datei noch als „läuft schon“
     res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(aus).size, 'cache-control': 'no-store' });
     await pipeline(fs.createReadStream(aus), res);
   } finally {
-    laeuft -= 2;
+    frei();
     fs.rmSync(ordner, { recursive: true, force: true });
   }
 });
