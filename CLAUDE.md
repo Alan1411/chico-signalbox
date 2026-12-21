@@ -362,3 +362,6 @@ Tests: `node --test`, insbesondere `tests/rdp.test.js` (falscher guacd + echter 
 - **Claude-Limit-Prognose:** `web/prognose.js` aus den Token-Checks, Meldung bei 80/95 % Wochenlimit.
 - **MCP übers Internet** (`server/mcp.js`, `/mcp`): an mit `KZ_MCP_BENUTZER`, eine Verbindung. `KZ_MCP_TERMINAL=an` gibt Claude dort dauerhaft eine Shell (Wunsch des Nutzers, Ausnahme zu 2e); Zeile entfernen und Dienst neu starten schaltet sie ab.
 - **MCP:** `scripts/mcp-server.js` (stdio, ruft kz.js auf). Anmelden: `claude mcp add --scope user signalbox -- node <Repo>/scripts/mcp-server.js`
+
+## Update-Check (seit 22.12.2026)
+- `scripts/update-check.js` meldet alle 2 Tage verfügbare Updates aufs Handy, installiert nichts. Server: `update-check.timer` (apt, Node, rclone). PC: Windows-Aufgabe „Signalbox Update-Check“ (winget), Kopie des Skripts im Brücken-Ordner. Docker-Images und Spiele-Server-Inhalte werden nicht geprüft.
