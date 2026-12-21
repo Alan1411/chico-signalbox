@@ -16,6 +16,17 @@ Chico Signalbox to tablica do pracy z AI do programowania, którą hostujesz sam
 
 https://github.com/user-attachments/assets/7b9f6019-e91c-46a7-abb3-1d77d6867d6f
 
+## Motywy
+
+Dziesięć motywów, nawigacja z boku lub na dole, opcjonalnie śnieg i rosnące paski. W projektancie możesz też przygotować własny plik motywu.
+
+<img src="docs/screenshots/designs.png" alt="Motywy" width="100%" />
+
+<p>
+<img src="docs/screenshots/design-winter.png" alt="Winter" width="49%" />
+<img src="docs/screenshots/design-glut.png" alt="Glut" width="49%" />
+</p>
+
 ## Na Macu
 
 Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału. Te dwa obrazy pokazują niemiecki interfejs.

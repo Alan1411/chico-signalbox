@@ -16,6 +16,17 @@ Chico Signalbox is a self-hosted board for working with coding AIs. You write do
 
 https://github.com/user-attachments/assets/7b9f6019-e91c-46a7-abb3-1d77d6867d6f
 
+## Designs
+
+Ten designs, with side or bottom navigation, optional snow and growing bars. You can also build your own design file in the designer.
+
+<img src="docs/screenshots/designs.png" alt="Designs" width="100%" />
+
+<p>
+<img src="docs/screenshots/design-winter.png" alt="Winter" width="49%" />
+<img src="docs/screenshots/design-glut.png" alt="Glut" width="49%" />
+</p>
+
 ## On the Mac
 
 The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour. These two pictures show the German interface.

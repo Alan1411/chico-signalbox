@@ -16,6 +16,17 @@ Chico Signalbox ist eine selbst gehostete Tafel für die Arbeit mit Coding-KIs. 
 
 https://github.com/user-attachments/assets/7b9f6019-e91c-46a7-abb3-1d77d6867d6f
 
+## Designs
+
+Zehn Designs, Navigation seitlich oder unten, auf Wunsch Schnee und wachsende Balken. Im Designer kannst du dir auch eine eigene Design-Datei bauen.
+
+<img src="docs/screenshots/designs.png" alt="Designs" width="100%" />
+
+<p>
+<img src="docs/screenshots/design-winter.png" alt="Winter" width="49%" />
+<img src="docs/screenshots/design-glut.png" alt="Glut" width="49%" />
+</p>
+
 ## Auf dem Mac
 
 Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe. Diese zwei Bilder zeigen die deutsche Oberfläche.
