@@ -130,4 +130,33 @@ async function windowsMeldung({ titel, text }) {
   return { ok: true };
 }
 
-export const PC_FUNKTIONEN = { windowsMeldung, oeffnen, claudeHintergrund, ordnerWaehlen, git, gitInit, commits };
+// Letzte Drive-Sicherung (scripts/drive-sicherung.js)
+async function sicherungStand() {
+  try { return JSON.parse(fs.readFileSync(new URL('../cache/drive-sicherung.json', import.meta.url), 'utf8')); } catch { return {}; }
+}
+
+// 3D-Drucker über Moonraker im Heimnetz; von außen nur diese drei Aktionen
+const DRUCK_AKTIONEN = { pause: 'pause', weiter: 'resume', abbrechen: 'cancel' };
+async function drucker({ aktion } = {}) {
+  const basis = process.env.KZ_DRUCKER || 'http://192.168.178.25:7125';
+  const hole = async (pfad, opt) => {
+    let r;
+    try { r = await fetch(basis + pfad, { signal: AbortSignal.timeout(5000), ...opt }); } catch { throw fehler('Drucker nicht erreichbar (ausgeschaltet?)'); }
+    if (!r.ok) throw fehler(`Drucker meldet Fehler ${r.status}`);
+    return (await r.json()).result;
+  };
+  if (aktion) {
+    if (!Object.hasOwn(DRUCK_AKTIONEN, aktion)) throw fehler('Unbekannte Aktion');
+    await hole(`/printer/print/${DRUCK_AKTIONEN[aktion]}`, { method: 'POST' });
+  }
+  const { status: s } = await hole('/printer/objects/query?print_stats&virtual_sdcard&extruder&heater_bed');
+  const anteil = s.virtual_sdcard?.progress || 0, gedruckt = s.print_stats?.print_duration || 0;
+  const temp = (t) => (t ? { ist: t.temperature, soll: t.target } : null);
+  return {
+    zustand: s.print_stats?.state || 'standby', datei: s.print_stats?.filename || '',
+    fortschritt: Math.round(anteil * 100), rest: anteil > 0.01 ? Math.round((gedruckt * (1 - anteil)) / anteil) : null,
+    duese: temp(s.extruder), bett: temp(s.heater_bed),
+  };
+}
+
+export const PC_FUNKTIONEN = { drucker, sicherungStand, windowsMeldung, oeffnen, claudeHintergrund, ordnerWaehlen, git, gitInit, commits };

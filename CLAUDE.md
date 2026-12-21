@@ -352,3 +352,12 @@ Der WebSocket-Endpunkt `/api/rdp/tunnel` prüft Host und Origin; mit `KZ_HOST` z
 Benutzername, Passwort und optionale Domäne kommen erst auf `required` in den Browserdialog und werden als `argv`-Streams übertragen. Keine Zugangsdaten in URL, Konfiguration, Verlauf oder Browser-Speicher. Der Verlauf enthält nur Ziel und Zeitpunkt des geöffneten Tunnels. Die Zwischenablage überträgt Text bis 100.000 Zeichen, keine Dateien oder Bilder. Audio/Video werden nicht ausgehandelt. Tastenkürzel der Chico Signalbox pausieren bei Desktop-Fokus; `Strg+Alt+Umschalt` bringt den Fokus zur Verbindungsleiste zurück.
 
 Tests: `node --test`, insbesondere `tests/rdp.test.js` (falscher guacd + echter Serverprozess + Node-WebSocket) und `tests/rdp-tunnel.test.js` (SSH-Lebenszyklus mit Prozessattrappe). Kein installierter guacd oder echter SSH-Schlüssel nötig. Einrichtung von guacd/xrdp, SSH-Schlüssel/authorized_keys, Windows-RDP und iPhone-WebView erfolgt getrennt.
+
+## 8. Server, Drucker, Kalender-Abo, MCP (seit 21.12.2026)
+
+- Server-Seite in `server/extras.js`; Web `web/seiten/server.js` (Ampel, Websites, Kalender-Abo) und `drucker.js`. Nur Web (Windows- und iPhone-App haben die Seiten nicht). Tests: `tests/extras.test.js`.
+- **Kalender-Abo:** `/kalender/<Token>.ics` ohne Login (Gespräche, Fristen, Aufgaben mit Datum). Standardmäßig aus; Ein/Aus nur hinter dem Entsperren, nie mit API-Schlüssel. Token in `data/kalender.json` (in keiner Sicherung).
+- **Websites-Wächter:** `data/websites.json`, alle 10 Minuten auf dem Server, nur https und öffentliche Adressen.
+- **Drucker:** Moonraker über die PC-Brücke (`KZ_DRUCKER`, Standard `http://192.168.178.25:7125`). Steuern nur hinter dem Entsperren, KIs nie. Nach Änderungen die PC-Brücke neu starten.
+- **Claude-Limit-Prognose:** `web/prognose.js` aus den Token-Checks, Meldung bei 80/95 % Wochenlimit.
+- **MCP:** `scripts/mcp-server.js` (stdio, ruft kz.js auf). Anmelden: `claude mcp add --scope user signalbox -- node <Repo>/scripts/mcp-server.js`

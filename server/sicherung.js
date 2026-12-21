@@ -25,7 +25,7 @@ async function sichern(zusatz = '') {
   // Zugangsdaten (Passwort-Hash, 2FA-Geheimnis, Sitzungen) und der Tab „Anmeldedaten“ (samt Schlüssel und Kopien in backup/) kommen nie in eine Sicherung
   const r = await ausf(TAR, ['-a', '-c', '-f', path.join(ORDNER, name), '--exclude', 'zugang.json', '--exclude', 'zugang.json.*', '--exclude', '.zugang.lock',
     '--exclude', 'anmeldedaten.*', '--exclude', '.anmeldedaten.lock', '--exclude', 'tresor.key',
-    '--exclude', 'freigaben.*', '--exclude', 'spotify.*', '--exclude', 'gaeste.*', '--exclude', 'besucher.*', '--exclude', 'geoip', '--exclude', '.freigaben.lock', '-C', DATA, '.'], { timeout: 120000 });
+    '--exclude', 'freigaben.*', '--exclude', 'spotify.*', '--exclude', 'kalender.*', '--exclude', 'gaeste.*', '--exclude', 'besucher.*', '--exclude', 'geoip', '--exclude', '.freigaben.lock', '-C', DATA, '.'], { timeout: 120000 });
   if (r.fehler) throw new Error(`Sichern fehlgeschlagen: ${r.err || r.fehler.message}`);
   return name;
 }

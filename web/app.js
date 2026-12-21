@@ -23,6 +23,8 @@ import { TerminalSeite } from './seiten/terminal.js';
 import { Chats } from './seiten/chats.js';
 import { Waechter } from './seiten/waechter.js';
 import { Besucher } from './seiten/besucher.js';
+import { ServerSeite } from './seiten/server.js';
+import { Drucker } from './seiten/drucker.js';
 import { useTresor, jetztSperren } from './tresor.js';
 
 // Reihenfolge nach Gebrauch: Arbeit (1–4), KI-Zahlen (5–6), Alltag (7–10), Server und Zugang (11–13), zuletzt die Einstellungen (Zahnrad ganz rechts).
@@ -44,6 +46,8 @@ export const SEITEN = [
   { pfad: '/chats', gruppe: 'Server & Zugang', modul: 'chats', name: 'Chats', icon: 'chat', C: Chats },
   { pfad: '/waechter', gruppe: 'Server & Zugang', modul: 'waechter', name: 'Wächter', icon: 'waechter', C: Waechter },
   { pfad: '/besucher', gruppe: 'Server & Zugang', modul: 'besucher', name: 'Besucher', icon: 'besucher', C: Besucher },
+  { pfad: '/server', gruppe: 'Server & Zugang', name: 'Server', icon: 'server', C: ServerSeite },
+  { pfad: '/drucker', gruppe: 'Server & Zugang', name: 'Drucker', icon: 'drucker', C: Drucker },
   { pfad: '/einstellungen', name: 'Einstellungen', icon: 'einstellungen', C: Einstellungen },
 ];
 const EINSTELLUNGEN = '/einstellungen';

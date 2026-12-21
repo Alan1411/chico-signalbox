@@ -480,6 +480,9 @@ const aktionen = {
     const lim = [c.limit5h != null && `5h ${c.limit5h} %${pl(c.plus5h)}`, c.limitWoche != null && `Woche ${c.limitWoche} %${pl(c.plusWoche)}`].filter(Boolean).join(', ');
     protokoll({ wer, projekt: p.id, art: 'tokens', daten: { tokencheck: c.id },
       text: `${c.text ? `${c.text} | ` : ''}${f(c.tokens)} Tokens (+${f(c.plusTokens)}), API $${c.usd.toFixed(2)} (+$${c.plusUsd.toFixed(2)})${lim ? ` | ${lim}` : ''}` });
+    // Wochenlimit bei 80 und 95 % aufs Handy, je Fenster einmal
+    const stufe = c.limitWoche >= 95 ? 95 : c.limitWoche >= 80 ? 80 : 0;
+    if (stufe) melden({ titel: `Claude-Wochenlimit ${stufe} %`, text: `Stand ${c.limitWoche} %`, art: 'limit', schluessel: `claudewoche|${String(c.resetWoche).slice(0, 10)}|${stufe}` });
     return c;
   },
 
