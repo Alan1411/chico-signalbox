@@ -71,6 +71,8 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     let heute = Local::now().date_naive();
     let heute_s = tag_key(Local::now());
 
+    prognose_karte(ui, &k.d.projekte);
+
     // Filterzeile
     let mut modelle: Vec<String> = alle.iter().map(|r| r.modell.clone()).collect::<HashSet<_>>().into_iter().collect();
     modelle.sort();
@@ -316,4 +318,32 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
 
 fn kurz_paar(n: f64) -> (String, &'static str) {
     crate::format::kurz_teile(n)
+}
+
+/// Wann ist das Claude-Limit voll? Wie web/prognose.js: Tempo = Durchschnitt seit Fensterbeginn, aus den Token-Checks.
+fn prognose_karte(ui: &mut Ui, projekte: &[crate::modell::Projekt]) {
+    let jetzt = Local::now().timestamp_millis();
+    let ms = |s: &str| chrono::DateTime::parse_from_rfc3339(s).map(|d| d.timestamp_millis()).ok();
+    let wann = |m: i64| chrono::DateTime::from_timestamp_millis(m).map(|d| d.with_timezone(&Local).format("%d.%m. %H:%M").to_string()).unwrap_or_default();
+    let mut zeilen = Vec::new();
+    for (name, woche, dauer) in [("5 Stunden", false, 5 * 3_600_000i64), ("Woche", true, 7 * 86_400_000)] {
+        let letzter = projekte.iter().flat_map(|p| &p.tokenchecks).filter_map(|c| {
+            let (prozent, reset) = if woche { (c.limit_woche, &c.reset_woche) } else { (c.limit5h, &c.reset5h) };
+            let reset = ms(reset.as_deref()?)?;
+            (reset > jetzt).then_some((c.zeit.as_str(), prozent?, reset))
+        }).max_by_key(|x| x.0);
+        let Some((zeit, prozent, reset)) = letzter else { continue };
+        let Some(stand) = ms(zeit) else { continue };
+        let seit = stand - (reset - dauer);
+        let voll = if prozent >= 100.0 { Some(stand) } else if prozent > 0.0 && seit > dauer / 50 { Some(stand + ((100.0 - prozent) * (seit as f64 / prozent)) as i64) } else { None };
+        let text = voll.filter(|v| *v < reset).map(|v| format!("{} {}", t("voll etwa"), wann(v))).unwrap_or_else(|| t("reicht bis zum Reset"));
+        zeilen.push((name, format!("{prozent:.0} %  ·  {text}  ·  Reset {}", wann(reset))));
+    }
+    if zeilen.is_empty() { return; }
+    theme::karte(ui, "Claude-Limit Prognose", |_| {}, |ui| {
+        for (name, text) in &zeilen {
+            ui.horizontal(|ui| { ui.label(t(name)); ui.label(theme::gedaempft(text.clone())); });
+        }
+    });
+    ui.add_space(10.0);
 }

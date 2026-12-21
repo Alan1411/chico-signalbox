@@ -46,7 +46,7 @@ use std::time::Duration;
 
 /// (Name, kurzer Name, Pfad in der Web-App). Die Reihenfolge ist die der Gleisnummern 1 bis 16 und dieselbe wie in `SEITEN` in web/app.js:
 /// Arbeit (1–4), KI-Zahlen (5–6), Alltag (7–10), Server und Zugang (11–13), Chats (14), Wächter (15), Besucher (16), zuletzt die Einstellungen (Zahnrad ganz rechts).
-pub const SEITEN: [(&str, &str, &str); 17] = [
+pub const SEITEN: [(&str, &str, &str); 19] = [
     ("Übersicht", "Übersicht", "/"),
     ("Projekte", "Projekte", "/projekte"),
     ("Eingang", "Eingang", "/eingang"),
@@ -63,13 +63,15 @@ pub const SEITEN: [(&str, &str, &str); 17] = [
     ("Chats", "Chats", "/chats"),
     ("Wächter", "Wächter", "/waechter"),
     ("Besucher", "Besucher", "/besucher"),
+    ("Server", "Server", "/server"),
+    ("Drucker", "Drucker", "/drucker"),
     ("Einstellungen", "Einstellungen", "/einstellungen"),
 ];
 /// Seitennummern, auf die der Code besonders reagiert (die Tests unten prüfen, dass sie zur Liste passen)
 pub const S_EINGANG: usize = 3;
 pub const S_RDP: usize = 12;
 pub const S_TERMINAL: usize = 13;
-pub const S_EINSTELLUNGEN: usize = 17;
+pub const S_EINSTELLUNGEN: usize = 19;
 
 /// Kategorie einer Seite in der Seitenleiste (Navigation links oder rechts), wie `gruppe` in web/app.js
 fn gruppe_von(seite: usize) -> &'static str {
@@ -986,8 +988,8 @@ mod tests {
         let ohne = serde_json::json!({ "tokens": false, "zwischenablage": false });
         assert_eq!(sichtbare(&ohne).len(), SEITEN.len() - 2);
         assert_eq!(sichtbare(&serde_json::Value::Null).len(), SEITEN.len());
-        assert_eq!(SEITEN[S_EINSTELLUNGEN - 2].2, "/besucher", "die Besucher stehen direkt vor den Einstellungen, wie in web/app.js");
-        assert_eq!(SEITEN[S_EINSTELLUNGEN - 3].2, "/waechter");
+        assert_eq!(SEITEN[S_EINSTELLUNGEN - 4].2, "/besucher", "die Besucher stehen direkt vor den Einstellungen, wie in web/app.js");
+        assert_eq!(SEITEN[S_EINSTELLUNGEN - 5].2, "/waechter");
         assert_eq!(SEITEN.len(), S_EINSTELLUNGEN, "die Einstellungen sind die letzte Seite (Zahnrad ganz rechts)");
         assert_eq!(SEITEN[1].2, "/projekte");
         assert_eq!(SEITEN[7].2, "/fristen");
