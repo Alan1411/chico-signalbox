@@ -25,14 +25,14 @@ export function ServerSeite() {
   }, []);
   const sende = (body) => api('/api/websites', { body }).then((r) => { setW(r); setNeu(''); setFehler(''); }).catch(zeigeFehler);
   if (!s || !w) return html`<${Fehler} text=${fehler} /><${Skeleton} zeilen=${6} />`;
-  const drive = s.drive?.ende ? Date.parse(s.drive.ende) : null;
+  const drive = s.drive?.tag ? Date.parse(s.drive.tag) : null; // letzter vollständig erfolgreicher Tag
   const zeilen = [
     ['Speicherplatz', `${gb(s.platte.frei)} von ${gb(s.platte.gesamt)} frei`, s.platte.frei > s.platte.gesamt * 0.1],
     ['Arbeitsspeicher', `${gb(s.ram.frei)} von ${gb(s.ram.gesamt)} frei`, s.ram.frei > s.ram.gesamt * 0.1],
     ['Laufzeit', `${Math.floor(s.laufzeit / 86400)} Tage ${Math.floor(s.laufzeit / 3600) % 24} Std`, true],
     ['PC-Brücke', s.bruecke ? 'verbunden' : 'nicht verbunden (PC aus?)', s.bruecke],
     ['Server-Sicherung', wann(s.sicherung), s.sicherung && Date.now() - s.sicherung < 7 * 864e5],
-    ['Drive-Sicherung vom PC', s.drive ? wann(drive) : 'PC nicht erreichbar', drive && Date.now() - drive < 3 * 864e5 && s.drive.ok !== false],
+    ['Drive-Sicherung vom PC', s.drive ? (drive ? new Date(drive).toLocaleDateString('de-DE') : 'noch nie') : 'PC nicht erreichbar', drive && Date.now() - drive < 3 * 864e5],
   ];
   return html`<${Fehler} text=${fehler} />
     <section class="karte"><div class="karte-kopf"><h2>Ampel</h2></div>
@@ -48,7 +48,20 @@ export function ServerSeite() {
     </section>
     <section class="karte"><div class="karte-kopf"><h2>Kalender-Abo fürs iPhone</h2></div>
       <${Tresor} titel="Kalender-Abo" hinweis="Der Link zeigt Termine ohne Anmeldung."><${Kalender} /></${Tresor}>
+    </section>
+    <section class="karte"><div class="karte-kopf"><h2>Claude-Zugang (MCP)</h2></div>
+      <${Tresor} titel="MCP-Zugang" hinweis="Zurücksetzen erlaubt eine neue Verbindung."><${Mcp} /></${Tresor}>
     </section>`;
+}
+
+function Mcp() {
+  const [m, setM] = useState();
+  const fehlerToast = (e) => toast(e.message, { fehler: true });
+  useEffect(() => { api('/api/mcp').then(setM).catch(fehlerToast); }, []);
+  if (!m) return html`<${Skeleton} zeilen=${2} />`;
+  if (!m.an) return html`<p class="muted">Ausgeschaltet.</p>`;
+  return html`<p>${m.bis ? `Verbunden. Weitere Anmeldungen werden abgelehnt. Ohne Nutzung verfällt die Verbindung am ${new Date(m.bis).toLocaleDateString('de-DE')}.` : 'Noch nicht verbunden: die nächste Anmeldung wird angenommen.'}</p>
+    <div class="zeile"><button class="knopf" onClick=${() => confirm('MCP-Verbindung trennen?') && api('/api/mcp/zuruecksetzen', { body: {} }).then(setM).catch(fehlerToast)}>MCP zurücksetzen</button></div>`;
 }
 
 function Kalender() {

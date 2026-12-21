@@ -7,6 +7,8 @@ import path from 'node:path';
 import { DATA } from './store.js';
 import { HOST, OEFFENTLICH, zugangLesen, zugangAendern, passwortOk, totpPruefen, sperreFuer, falscheAnmeldung, clientIp } from './login.js';
 import { melden } from './meldungen.js';
+import { route } from './router.js';
+import { braucheEntsperrt } from './tresor.js';
 import { antworten } from '../scripts/mcp-server.js';
 import { kz } from '../kz.js';
 
@@ -26,6 +28,20 @@ const stempel = () => sha(zugangLesen().passwort?.hash || '');
 const lesen = () => { try { return JSON.parse(fs.readFileSync(DATEI(), 'utf8')).tokens.filter((t) => t.ablauf > Date.now()); } catch { return []; } };
 const speichern = (tokens) => fs.writeFileSync(DATEI(), JSON.stringify({ version: 1, tokens: tokens.slice(-20) }), { mode: 0o600 });
 const gueltig = (token, art) => token && lesen().find((t) => t.art === art && t.hash === sha(token) && t.pw === stempel());
+
+// Sperre: nach der ersten Verbindung keine weitere Anmeldung, bis „Zurücksetzen“ (Seite Server, entsperrt) oder 30 Tage ohne Nutzung
+const verbunden = () => lesen().find((t) => t.art === 'refresh' && t.pw === stempel());
+
+route('GET', '/api/mcp', ({ req, json }) => {
+  if (braucheEntsperrt(req, json)) return;
+  json(200, { an: !!BENUTZER(), bis: verbunden()?.ablauf || null });
+});
+route('POST', '/api/mcp/zuruecksetzen', ({ req, json }) => {
+  if (braucheEntsperrt(req, json)) return;
+  codes.clear();
+  speichern([]);
+  json(200, { an: !!BENUTZER(), bis: null });
+});
 
 function ausgeben(client, ohne) {
   const access = zufall(), refresh = zufall(), pw = stempel();
@@ -89,6 +105,10 @@ async function anmelden(req, res, url) {
     falscheAnmeldung(ip, pwOk, 'MCP', req.headers['user-agent']);
     return formular(res, q, 'Benutzername, Passwort oder Code stimmt nicht.', 403);
   }
+  if (verbunden()) { // richtige Zugangsdaten, aber schon verbunden: melden, dann weiß der Nutzer, falls er es nicht selbst war
+    melden({ titel: 'MCP-Anmeldung abgelehnt', text: `Schon verbunden · IP ${ip}`, art: 'info' });
+    return formular(res, q, 'Es ist schon eine Verbindung aktiv. Zuerst in der Signalbox unter Server „MCP zurücksetzen“.', 403);
+  }
   for (const [k, v] of codes) if (v.ablauf < Date.now()) codes.delete(k);
   const code = zufall();
   codes.set(code, { client: q.client_id, ziel: q.redirect_uri, challenge: q.code_challenge, ablauf: Date.now() + 60e3 });
@@ -106,7 +126,7 @@ async function token(req, res) {
   if (q.grant_type === 'authorization_code') {
     const c = codes.get(q.code);
     codes.delete(q.code);
-    if (!c || c.ablauf < Date.now() || c.client !== q.client_id || c.ziel !== q.redirect_uri || sha(q.code_verifier || '') !== c.challenge) return nein();
+    if (verbunden() || !c || c.ablauf < Date.now() || c.client !== q.client_id || c.ziel !== q.redirect_uri || sha(q.code_verifier || '') !== c.challenge) return nein();
     return senden(res, 200, ausgeben(c.client));
   }
   if (q.grant_type === 'refresh_token') {

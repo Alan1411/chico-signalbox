@@ -60,6 +60,12 @@ test('MCP: Anmeldung, Token, Werkzeuge', async () => {
     assert.equal((await mcp(tok.access_token, 'tools/call', { name: 'projekte_liste' })).json().result.isError, undefined);
     assert.equal((await mcp(tok.refresh_token, 'tools/list')).status, 401);
 
+    await new Promise((w) => setTimeout(w, 30000 - (Date.now() % 30000) + 200)); // neuer 2FA-Code
+    const zweite = await login({});
+    assert.equal(zweite.status, 403);
+    assert.match(zweite.text, /schon eine Verbindung/);
+    assert.equal((await ruf('/api/mcp/zuruecksetzen', { method: 'POST' })).status, 401);
+
     const neu = (await holen({ grant_type: 'refresh_token', refresh_token: tok.refresh_token })).json();
     assert.ok(neu.access_token);
     assert.equal((await holen({ grant_type: 'refresh_token', refresh_token: tok.refresh_token })).status, 400);
