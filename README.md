@@ -14,7 +14,9 @@
 
 Chico Signalbox is a self-hosted board for working with coding AIs. You write down what Claude Code, Codex or Antigravity should do, keep track of your projects and see how many tokens they used. It runs on your own computer or server, with no cloud account and no tracking.
 
-https://github.com/user-attachments/assets/7b9f6019-e91c-46a7-abb3-1d77d6867d6f
+https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
+
+
 
 ## Designs
 
