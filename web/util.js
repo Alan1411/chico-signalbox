@@ -1,12 +1,14 @@
 // Gemeinsame Helfer: Daten-Store, API, Formatierung (deutsch), Toasts, Router.
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { marked } from '/vendor/marked.esm.js';
-import { t, LOCALE } from './sprache.js';
+import { t, SPRACHE, LOCALE } from './sprache.js';
 
 // ---------- Formatierung ----------
 const NF = new Intl.NumberFormat(LOCALE);
 export const zahl = (n) => (n == null || Number.isNaN(n) ? '–' : NF.format(Math.round(n)));
 export const prozent = (n, stellen = 0) => (n == null || !Number.isFinite(n) ? '–' : `${n.toLocaleString(LOCALE, { maximumFractionDigits: stellen })} %`);
+// Dezimalzahl in Eingabefeldern: Punkt auf Englisch, sonst Komma (gelesen wird beides)
+export const dezimal = (n) => (SPRACHE === 'en' ? String(n) : String(n).replace('.', ','));
 export const euro = (n) => (n == null ? '–' : n.toLocaleString(LOCALE, { style: 'currency', currency: 'EUR', maximumFractionDigits: n < 10 ? 2 : 0 }));
 export function kurz(n) {
   if (n == null) return '–';

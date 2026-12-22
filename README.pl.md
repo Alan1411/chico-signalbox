@@ -94,6 +94,8 @@ Zawsze włączone: przegląd, projekty, skrzynka, ustawienia. Resztę włączasz
 | `briefing` | poranna wiadomość na telefon | serwer |
 | `praktikumCheck` | czyta odpowiedzi na aplikacje z Gmaila (domyślnie wyłączone) | serwer, hasło aplikacji |
 | `driveSicherung` | codzienna kopia projektów (domyślnie wyłączone) | Windows |
+| `server` | stan serwera, monitor stron, subskrypcja kalendarza, połączenie MCP dla Claude (domyślnie wyłączone) | serwer |
+| `converter` | konwersja obrazów, PDF, audio, wideo i plików Office na własnym serwerze, bez zewnętrznych usług | ffmpeg, LibreOffice, poppler |
 
 Czaty, terminal i pulpit zdalny są zablokowane, dopóki nie włączysz ich w **Ustawienia → Bezpieczeństwo**.
 

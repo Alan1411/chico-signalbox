@@ -16,6 +16,7 @@ const VERLAUF_MAX = 5000;
 export const DATEIEN = ['projekte', 'eingang', 'ablage', 'zwischenablage', 'verlauf', 'einstellungen', 'meldungen', 'bewerbungen', 'fristen', 'chats'];
 
 const HOME = process.env.USERPROFILE || process.env.HOME || '';
+const PREISE_STAND = '2026-12-20'; // hochzählen, wenn sich STANDARD.einstellungen.preise ändert
 export const STANDARD = {
   anmeldedaten: { version: 1, eintraege: [] }, // nicht in DATEIEN: server/anmeldedaten.js
   freigaben: { version: 1, eintraege: [] }, // nicht in DATEIEN (enthält die geheimen Link-Token): server/teilen.js
@@ -45,14 +46,22 @@ export const STANDARD = {
       codex: { tag: null, woche: null },
       antigravity: { tag: null, woche: null },
     },
-    // Preis pro 1 Mio. Tokens (Listenpreise der Anthropic-API, Stand 06.10.2026). Schlüssel = Modell-Anfang,
-    // der längste passende gewinnt. waehrung USD wird mit usdZuEur umgerechnet. Cache schreiben = 1-h-Cache (2× Input).
+    // Preis pro 1 Mio. Tokens (Listenpreise der Anthropic-API, platform.claude.com/docs/en/about-claude/pricing, Stand PREISE_STAND).
+    // Schlüssel = Modell-Anfang, der längste passende gewinnt. waehrung USD wird mit usdZuEur umgerechnet.
+    // Cache schreiben = 1-h-Cache (2× Input): Claude Code schreibt nur den (in Alans Logs 0 Tokens mit 5 min).
+    // Haiku 5.5: Preis bis 100k Prompt-Tokens (darüber 5×, pro Anfrage nicht unterscheidbar).
     preise: {
+      'claude-fable-5-2': { input: 8, output: 40, cacheWrite: 16, cacheRead: 0.2, waehrung: 'USD' },
       'claude-fable-5-1': { input: 10, output: 50, cacheWrite: 20, cacheRead: 0.25, waehrung: 'USD' },
+      'claude-fable-5': { input: 10, output: 50, cacheWrite: 20, cacheRead: 1, waehrung: 'USD' },
       'claude-opus-5-5': { input: 4, output: 20, cacheWrite: 8, cacheRead: 0.2, waehrung: 'USD' },
       'claude-opus-5': { input: 5, output: 25, cacheWrite: 10, cacheRead: 0.5, waehrung: 'USD' },
-      'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite: 4, cacheRead: 0.2, waehrung: 'USD' },
+      'claude-opus-4': { input: 5, output: 25, cacheWrite: 10, cacheRead: 0.5, waehrung: 'USD' },
+      'claude-opus-4-1': { input: 15, output: 75, cacheWrite: 30, cacheRead: 1.5, waehrung: 'USD' },
+      'claude-opus-4-2025': { input: 15, output: 75, cacheWrite: 30, cacheRead: 1.5, waehrung: 'USD' },
+      'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite: 4, cacheRead: 0.1, waehrung: 'USD' },
       'claude-sonnet-5': { input: 2, output: 10, cacheWrite: 4, cacheRead: 0.2, waehrung: 'USD' },
+      'claude-sonnet-4': { input: 3, output: 15, cacheWrite: 6, cacheRead: 0.3, waehrung: 'USD' },
       'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheWrite: 0.2, cacheRead: 0.01, waehrung: 'USD' },
       'claude-haiku-4-5': { input: 1, output: 5, cacheWrite: 2, cacheRead: 0.1, waehrung: 'USD' },
     },
@@ -117,6 +126,11 @@ export function lesen(name) {
     }
     if (name === 'einstellungen') for (const k of ['pfade', 'limits', 'zwischenablage', 'laeufe', 'briefing'])
       daten[k] = { ...klon(STANDARD.einstellungen[k]), ...daten[k] };
+    // neue Standardpreise einmal übernehmen; eigene Einträge (andere Modelle) bleiben
+    if (name === 'einstellungen' && daten.preiseStand !== PREISE_STAND) {
+      daten.preise = { ...daten.preise, ...klon(STANDARD.einstellungen.preise) };
+      daten.preiseStand = PREISE_STAND;
+    }
     return { daten, fehler: null };
   } catch (e) {
     return { daten: klon(STANDARD[name]), fehler: `${name}.json ist kaputt (${e.message}). Letzte Sicherung liegt in data/backup/.` };

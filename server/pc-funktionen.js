@@ -130,4 +130,9 @@ async function windowsMeldung({ titel, text }) {
   return { ok: true };
 }
 
-export const PC_FUNKTIONEN = { windowsMeldung, oeffnen, claudeHintergrund, ordnerWaehlen, git, gitInit, commits };
+// Letzte Drive-Sicherung (scripts/drive-sicherung.js)
+async function sicherungStand() {
+  try { return JSON.parse(fs.readFileSync(new URL('../cache/drive-sicherung.json', import.meta.url), 'utf8')); } catch { return {}; }
+}
+
+export const PC_FUNKTIONEN = { sicherungStand, windowsMeldung, oeffnen, claudeHintergrund, ordnerWaehlen, git, gitInit, commits };

@@ -423,6 +423,69 @@ const aktionen = {
     return p;
   },
 
+  // Token-Check nach einer Änderung: Tokens der KI-Sitzung (pro Modell), API-Kosten nach Listenpreis,
+  // Zuwachs seit dem letzten Check derselben Sitzung (projektübergreifend) und die Abo-Limits (5 h / Woche).
+  'projekt.tokencheck'(x, wer) {
+    const modelle = x.modelle && typeof x.modelle === 'object' ? x.modelle : {};
+    const e = lesen('einstellungen').daten;
+    const usd = (m, [i, o, cw, cr]) => {
+      const k = Object.keys(e.preise || {}).filter((p) => m.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+      if (!k) return 0;
+      const p = e.preise[k];
+      const betrag = (i * (p.input || 0) + o * (p.output || 0) + cw * (p.cacheWrite || 0) + cr * (p.cacheRead || 0)) / 1e6;
+      return p.waehrung === 'EUR' ? betrag / (e.usdZuEur || 1) : betrag;
+    };
+    let tokens = 0, kosten = 0;
+    const ohnePreis = [];
+    for (const [m, w] of Object.entries(modelle)) {
+      const z = [0, 1, 2, 3].map((i) => Math.max(0, Number(w?.[i]) || 0));
+      tokens += z[0] + z[1] + z[2] + z[3];
+      const k = usd(m, z);
+      if (k === 0 && z.some(Boolean) && !Object.keys(e.preise || {}).some((p) => m.startsWith(p))) ohnePreis.push(m);
+      kosten += k;
+    }
+    const prozent = (v) => {
+      if (v === undefined || v === '' || v === null) return null;
+      if (typeof v === 'boolean' || !Number.isFinite(Number(v))) throw new Error('Limit muss eine Zahl von 0 bis 100 sein');
+      return Math.min(100, Math.max(0, Number(v)));
+    };
+    const zeit = (v) => (v && Number.isFinite(Date.parse(v)) ? new Date(v).toISOString() : null);
+    const { p, c } = aendern('projekte', (d) => {
+      const p = findeProjekt(d, x.id);
+      const sitzung = norm(x.sitzung) || null;
+      const vorher = sitzung && d.projekte.flatMap((q) => q.tokenchecks || []).filter((c) => c.sitzung === sitzung)
+        .sort((a, b) => a.zeit.localeCompare(b.zeit)).at(-1);
+      const c = {
+        id: id('tc'), zeit: jetzt(), wer, text: norm(x.text), sitzung, tokens, usd: Math.round(kosten * 1e4) / 1e4,
+        plusTokens: tokens - (vorher?.tokens || 0), plusUsd: Math.round((kosten - (vorher?.usd || 0)) * 1e4) / 1e4,
+        limit5h: prozent(x.limit5h), reset5h: zeit(x.reset5h), limitWoche: prozent(x.limitWoche), resetWoche: zeit(x.resetWoche),
+        ...(ohnePreis.length ? { ohnePreis } : {}),
+      };
+      // Verbrauch seit dem letzten Check mit Limit (kontoweit, also über alle Projekte). Neuer Reset = neues Fenster ab 0.
+      const alle = d.projekte.flatMap((q) => q.tokenchecks || []).sort((a, b) => a.zeit.localeCompare(b.zeit));
+      for (const [feld, reset, plus] of [['limit5h', 'reset5h', 'plus5h'], ['limitWoche', 'resetWoche', 'plusWoche']]) {
+        if (c[feld] == null) { c[plus] = null; continue; }
+        const v = alle.filter((q) => q[feld] != null).at(-1);
+        if (!v) { c[plus] = null; continue; }
+        const gleich = v[reset] && c[reset] ? v[reset] === c[reset] : c[feld] >= v[feld];
+        c[plus] = gleich ? Math.max(0, c[feld] - v[feld]) : c[feld];
+      }
+      (p.tokenchecks ||= []).push(c);
+      if (p.tokenchecks.length > 200) p.tokenchecks.splice(0, p.tokenchecks.length - 200);
+      p.aktualisiert = jetzt();
+      return { p, c };
+    });
+    const f = (n) => n.toLocaleString('de-DE');
+    const pl = (v) => (v != null ? ` (+${v})` : '');
+    const lim = [c.limit5h != null && `5h ${c.limit5h} %${pl(c.plus5h)}`, c.limitWoche != null && `Woche ${c.limitWoche} %${pl(c.plusWoche)}`].filter(Boolean).join(', ');
+    protokoll({ wer, projekt: p.id, art: 'tokens', daten: { tokencheck: c.id },
+      text: `${c.text ? `${c.text} | ` : ''}${f(c.tokens)} Tokens (+${f(c.plusTokens)}), API $${c.usd.toFixed(2)} (+$${c.plusUsd.toFixed(2)})${lim ? ` | ${lim}` : ''}` });
+    // Wochenlimit bei 80 und 95 % aufs Handy, je Fenster einmal
+    const stufe = c.limitWoche >= 95 ? 95 : c.limitWoche >= 80 ? 80 : 0;
+    if (stufe) melden({ titel: `Claude-Wochenlimit ${stufe} %`, text: `Stand ${c.limitWoche} %`, art: 'limit', schluessel: `claudewoche|${String(c.resetWoche).slice(0, 10)}|${stufe}` });
+    return c;
+  },
+
   'projekt.loeschen'(x, wer) {
     const p = aendern('projekte', (d) => {
       const p = findeProjekt(d, x.id);

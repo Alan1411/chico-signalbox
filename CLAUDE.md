@@ -352,3 +352,15 @@ Der WebSocket-Endpunkt `/api/rdp/tunnel` prüft Host und Origin; mit `KZ_HOST` z
 Benutzername, Passwort und optionale Domäne kommen erst auf `required` in den Browserdialog und werden als `argv`-Streams übertragen. Keine Zugangsdaten in URL, Konfiguration, Verlauf oder Browser-Speicher. Der Verlauf enthält nur Ziel und Zeitpunkt des geöffneten Tunnels. Die Zwischenablage überträgt Text bis 100.000 Zeichen, keine Dateien oder Bilder. Audio/Video werden nicht ausgehandelt. Tastenkürzel der Chico Signalbox pausieren bei Desktop-Fokus; `Strg+Alt+Umschalt` bringt den Fokus zur Verbindungsleiste zurück.
 
 Tests: `node --test`, insbesondere `tests/rdp.test.js` (falscher guacd + echter Serverprozess + Node-WebSocket) und `tests/rdp-tunnel.test.js` (SSH-Lebenszyklus mit Prozessattrappe). Kein installierter guacd oder echter SSH-Schlüssel nötig. Einrichtung von guacd/xrdp, SSH-Schlüssel/authorized_keys, Windows-RDP und iPhone-WebView erfolgt getrennt.
+
+## 8. Server, Kalender-Abo, MCP (seit 21.12.2026)
+
+- Server-Seite in `server/extras.js`; Web `web/seiten/server.js` (Ampel, Websites, Kalender-Abo), Windows-App `src/seiten/server.rs`. Tests: `tests/extras.test.js`.
+- **Kalender-Abo:** `/kalender/<Token>.ics` ohne Login (Gespräche, Fristen, Aufgaben mit Datum). Standardmäßig aus; Ein/Aus nur hinter dem Entsperren, nie mit API-Schlüssel. Token in `data/kalender.json` (in keiner Sicherung).
+- **Websites-Wächter:** `data/websites.json`, alle 10 Minuten auf dem Server, nur https und öffentliche Adressen.
+- **Claude-Limit-Prognose:** `web/prognose.js` aus den Token-Checks, Meldung bei 80/95 % Wochenlimit.
+- **MCP übers Internet** (`server/mcp.js`, `/mcp`): an mit `KZ_MCP_BENUTZER`, eine Verbindung. `KZ_MCP_TERMINAL=an` gibt Claude dort dauerhaft eine Shell (Wunsch des Nutzers, Ausnahme zu 2e); Zeile entfernen und Dienst neu starten schaltet sie ab.
+- **MCP:** `scripts/mcp-server.js` (stdio, ruft kz.js auf). Anmelden: `claude mcp add --scope user signalbox -- node <Repo>/scripts/mcp-server.js`
+
+## Update-Check (seit 22.12.2026)
+- `scripts/update-check.js` meldet alle 2 Tage verfügbare Updates aufs Handy, installiert nichts. Server: `update-check.timer` (apt, Node, rclone). PC: Windows-Aufgabe „Signalbox Update-Check“ (winget), Kopie des Skripts im Brücken-Ordner. Docker-Images und Spiele-Server-Inhalte werden nicht geprüft.

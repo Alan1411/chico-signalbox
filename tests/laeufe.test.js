@@ -73,7 +73,8 @@ test('Läufe: echte Route mit Login, API-Schlüssel, Validierung, Dedup und CLI'
   fs.writeFileSync(path.join(tmp, 'zugang.json'), JSON.stringify(zugang));
   fs.writeFileSync(path.join(tmp, 'einstellungen.json'), JSON.stringify({ version: 1, laeufe: { ordner: [] } }));
   const server = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, KZ_HOST: 'kz.test', KZ_PORT: String(port), KZ_DATA: tmp,
-    KZ_KEIN_SCAN: '1', KZ_NTFY: '', KZ_LAEUFE_CACHE: path.join(tmp, 'laeufe.json') }, stdio: ['ignore', 'pipe', 'pipe'] });
+    KZ_KEIN_SCAN: '1', KZ_NTFY: '', KZ_LAEUFE_CACHE: path.join(tmp, 'laeufe.json'),
+    HOME: tmp, USERPROFILE: tmp }, stdio: ['ignore', 'pipe', 'pipe'] }); // eigener Benutzerordner: sonst liest der Server die echten Claude-Protokolle mit
   let aus = '';
   server.stderr.on('data', c => { aus += c; });
   t.after(async () => { const ende = once(server, 'exit'); server.kill(); await ende; fs.rmSync(tmp, { recursive: true, force: true }); });

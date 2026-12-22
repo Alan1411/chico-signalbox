@@ -4032,5 +4032,439 @@
   "Name und Datei fehlen": ["Name and file are missing", "Brakuje imienia i pliku"],
   "Das ist nicht deine Nachricht": ["That is not your message", "To nie jest twoja wiadomość"],
   "Dateien landen auf deinem Speicher unter Claude/Login-Chat. Gäste bis 5 GB am Tag, du bis 50 GB je Datei.": ["Files go to your storage under Claude/Login-Chat. Guests up to 5 GB a day, you up to 50 GB per file.", "Pliki trafiają na twój dysk do Claude/Login-Chat. Goście do 5 GB dziennie, ty do 50 GB na plik."],
-  "Zu viele Downloads gleichzeitig": ["Too many downloads at once", "Zbyt wiele pobrań naraz"]
+  "Zu viele Downloads gleichzeitig": ["Too many downloads at once", "Zbyt wiele pobrań naraz"],
+ "Server": [
+  "Server",
+  "Serwer"
+ ],
+ "Ampel": [
+  "Status",
+  "Stan"
+ ],
+ "Prüfen": [
+  "Check",
+  "Sprawdź"
+ ],
+ "Speicherplatz": [
+  "Disk space",
+  "Miejsce na dysku"
+ ],
+ "Arbeitsspeicher": [
+  "Memory",
+  "Pamięć RAM"
+ ],
+ "Laufzeit": [
+  "Uptime",
+  "Czas działania"
+ ],
+ "{} von {} frei": [
+  "{} of {} free",
+  "{} z {} wolne"
+ ],
+ "{} Tage {} Std": [
+  "{} days {} hr",
+  "{} dni {} godz."
+ ],
+ "frei": [
+  "free",
+  "wolne"
+ ],
+ "Std": [
+  "hr",
+  "godz."
+ ],
+ "nicht verbunden (PC aus?)": [
+  "not connected (PC off?)",
+  "brak połączenia (PC wyłączony?)"
+ ],
+ "Server-Sicherung": [
+  "Server backup",
+  "Kopia serwera"
+ ],
+ "Drive-Sicherung vom PC": [
+  "Drive backup from PC",
+  "Kopia z PC na Drive"
+ ],
+ "PC nicht erreichbar": [
+  "PC not reachable",
+  "PC niedostępny"
+ ],
+ "Websites": [
+  "Websites",
+  "Strony"
+ ],
+ "Jetzt prüfen": [
+  "Check now",
+  "Sprawdź teraz"
+ ],
+ "noch nicht geprüft": [
+  "not checked yet",
+  "jeszcze niesprawdzone"
+ ],
+ "erreichbar": [
+  "reachable",
+  "dostępna"
+ ],
+ "erreichbar ({})": [
+  "reachable ({})",
+  "dostępna ({})"
+ ],
+ "Fehler: {}": [
+  "Error: {}",
+  "Błąd: {}"
+ ],
+ "Zertifikat bis": [
+  "certificate until",
+  "certyfikat do"
+ ],
+ "Zertifikat bis {}": [
+  "certificate until {}",
+  "certyfikat do {}"
+ ],
+ "Entfernen": [
+  "Remove",
+  "Usuń"
+ ],
+ "Wirklich entfernen": [
+  "Really remove",
+  "Na pewno usunąć"
+ ],
+ "Kalender und MCP": [
+  "Calendar and MCP",
+  "Kalendarz i MCP"
+ ],
+ "Der Kalender-Link zeigt Termine ohne Anmeldung, der MCP-Zugang verbindet Claude.": [
+  "The calendar link shows dates without signing in; the MCP access connects Claude.",
+  "Link kalendarza pokazuje terminy bez logowania, a dostęp MCP łączy Claude."
+ ],
+ "Kalender-Abo fürs iPhone": [
+  "Calendar subscription for iPhone",
+  "Subskrypcja kalendarza na iPhone"
+ ],
+ "Kalender-Abo": [
+  "Calendar subscription",
+  "Subskrypcja kalendarza"
+ ],
+ "Der Link zeigt Termine ohne Anmeldung.": [
+  "The link shows dates without signing in.",
+  "Link pokazuje terminy bez logowania."
+ ],
+ "Ausgeschaltet.": [
+  "Switched off.",
+  "Wyłączone."
+ ],
+ "Link erzeugen": [
+  "Create link",
+  "Utwórz link"
+ ],
+ "Neuen Link erzeugen": [
+  "Create new link",
+  "Utwórz nowy link"
+ ],
+ "Ausschalten": [
+  "Switch off",
+  "Wyłącz"
+ ],
+ "Wer den Link hat, sieht Gespräche, Fristen und Aufgaben mit Datum.": [
+  "Anyone with the link sees interviews, deadlines and dated tasks.",
+  "Każdy, kto ma link, widzi rozmowy, terminy i zadania z datą."
+ ],
+ "Am iPhone: Einstellungen → Apps → Kalender → Kalenderaccounts → Account hinzufügen → Andere → Kalenderabo, dann den Link einfügen. Wer den Link hat, sieht Gespräche, Fristen und Aufgaben mit Datum.": [
+  "On the iPhone: Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar, then paste the link. Anyone with the link sees interviews, deadlines and dated tasks.",
+  "Na iPhonie: Ustawienia → Aplikacje → Kalendarz → Konta → Dodaj konto → Inne → Subskrypcja kalendarza, potem wklej link. Każdy, kto ma link, widzi rozmowy, terminy i zadania z datą."
+ ],
+ "Claude-Zugang (MCP)": [
+  "Claude access (MCP)",
+  "Dostęp Claude (MCP)"
+ ],
+ "MCP-Zugang": [
+  "MCP access",
+  "Dostęp MCP"
+ ],
+ "Zurücksetzen erlaubt eine neue Verbindung.": [
+  "Resetting allows a new connection.",
+  "Reset pozwala na nowe połączenie."
+ ],
+ "Verbunden, weitere Anmeldungen werden abgelehnt. Ohne Nutzung verfällt die Verbindung am": [
+  "Connected; further sign-ins are rejected. Without use the connection expires on",
+  "Połączono; kolejne logowania są odrzucane. Bez użycia połączenie wygaśnie"
+ ],
+ "Verbunden. Weitere Anmeldungen werden abgelehnt. Ohne Nutzung verfällt die Verbindung am {}.": [
+  "Connected. Further sign-ins are rejected. Without use the connection expires on {}.",
+  "Połączono. Kolejne logowania są odrzucane. Bez użycia połączenie wygaśnie {}."
+ ],
+ "Noch nicht verbunden: die nächste Anmeldung wird angenommen.": [
+  "Not connected yet: the next sign-in will be accepted.",
+  "Jeszcze niepołączone: następne logowanie zostanie przyjęte."
+ ],
+ "MCP zurücksetzen": [
+  "Reset MCP",
+  "Zresetuj MCP"
+ ],
+ "Verbindung wirklich trennen": [
+  "Really disconnect",
+  "Na pewno rozłączyć"
+ ],
+ "MCP-Verbindung trennen?": [
+  "Disconnect MCP?",
+  "Rozłączyć MCP?"
+ ],
+ "Druckt": [
+  "Printing",
+  "Drukuje"
+ ],
+ "Abgebrochen": [
+  "Cancelled",
+  "Anulowane"
+ ],
+ "Rest etwa": [
+  "About left",
+  "Zostało ok."
+ ],
+ "Restzeit": [
+  "Time left",
+  "Pozostały czas"
+ ],
+ "Düse": [
+  "Nozzle",
+  "Dysza"
+ ],
+ "Bett": [
+  "Bed",
+  "Stół"
+ ],
+ "kein Auftrag": [
+  "no job",
+  "brak zadania"
+ ],
+ "Steuern": [
+  "Control",
+  "Sterowanie"
+ ],
+ "Weiter": [
+  "Continue",
+  "Dalej"
+ ],
+ "Pause": [
+  "Pause",
+  "Pauza"
+ ],
+ "Druck wirklich abbrechen": [
+  "Really cancel print",
+  "Na pewno anulować wydruk"
+ ],
+ "Druck wirklich abbrechen? Das lässt sich nicht rückgängig machen.": [
+  "Really cancel the print? This cannot be undone.",
+  "Na pewno anulować wydruk? Tego nie można cofnąć."
+ ],
+ "Claude-Limit Prognose": [
+  "Claude limit forecast",
+  "Prognoza limitu Claude"
+ ],
+ "5 Stunden": [
+  "5 hours",
+  "5 godzin"
+ ],
+ "Woche": [
+  "Week",
+  "Tydzień"
+ ],
+ "voll etwa": [
+  "full around",
+  "pełny ok."
+ ],
+ "voll etwa {}": [
+  "full around {}",
+  "pełny ok. {}"
+ ],
+ "reicht bis zum Reset": [
+  "lasts until reset",
+  "wystarczy do resetu"
+ ],
+ "Reset {}": [
+  "Reset {}",
+  "Reset {}"
+ ],
+ "Noch keine aktuellen Token-Checks (kz tokencheck).": [
+  "No current token checks yet (kz tokencheck).",
+  "Brak aktualnych kontroli tokenów (kz tokencheck)."
+ ],
+ "Converter": [
+  "Converter",
+  "Konwerter"
+ ],
+ "Umwandeln": [
+  "Convert",
+  "Konwertuj"
+ ],
+ "Wandelt um …": [
+  "Converting …",
+  "Konwertuję …"
+ ],
+ "Dateien hierher ziehen oder auswählen. Bilder bleiben auf diesem Gerät. PDFs gehen zum Umwandeln an deinen Server und werden dort nicht gespeichert.": [
+  "Drop files here or choose them. Images stay on this device. PDFs are sent to your server for conversion and are not stored there.",
+  "Przeciągnij pliki tutaj lub wybierz. Obrazy zostają na tym urządzeniu. Pliki PDF trafiają do konwersji na twój serwer i nie są tam zapisywane."
+ ],
+ "Bitte entweder nur Bilder oder nur PDFs wählen.": [
+  "Please choose either only images or only PDFs.",
+  "Wybierz albo same obrazy, albo same pliki PDF."
+ ],
+ "PDF (alle Bilder in einer Datei)": [
+  "PDF (all images in one file)",
+  "PDF (wszystkie obrazy w jednym pliku)"
+ ],
+ "PNG (jede Seite ein Bild)": [
+  "PNG (one image per page)",
+  "PNG (każda strona jako obraz)"
+ ],
+ "Text": [
+  "Text",
+  "Tekst"
+ ],
+ "Fertig, liegt in den Downloads": [
+  "Done, saved to Downloads",
+  "Gotowe, zapisano w Pobranych"
+ ],
+ "Dateien hierher ziehen oder auswählen. Bilder bleiben auf diesem Gerät. Alles andere geht zum Umwandeln an deinen Server und wird dort nicht gespeichert.": [
+  "Drop files here or choose them. Images stay on this device. Everything else is sent to your server for conversion and is not stored there.",
+  "Przeciągnij pliki tutaj lub wybierz. Obrazy zostają na tym urządzeniu. Reszta trafia do konwersji na twój serwer i nie jest tam zapisywana."
+ ],
+ "Bitte nur Dateien einer Sorte auf einmal wählen.": [
+  "Please choose files of one kind at a time.",
+  "Wybierz naraz pliki jednego rodzaju."
+ ],
+ "MP3 (nur Ton)": [
+  "MP3 (audio only)",
+  "MP3 (tylko dźwięk)"
+ ],
+ "WAV (nur Ton)": [
+  "WAV (audio only)",
+  "WAV (tylko dźwięk)"
+ ],
+ "GIF (höchstens 30 Sekunden)": [
+  "GIF (30 seconds max)",
+  "GIF (maks. 30 sekund)"
+ ],
+ "Startseite anpassen": ["Customize home page", "Dostosuj stronę główną"],
+ "Bausteine ein- und ausblenden und verschieben": ["Show, hide and move blocks", "Pokaż, ukryj i przesuń bloki"],
+ "Pfeile verschieben, × blendet aus. Wird sofort gespeichert.": ["Arrows move a block, × hides it. Saved right away.", "Strzałki przesuwają blok, × go ukrywa. Zapisuje się od razu."],
+ "Alles ausgeblendet. Über „Startseite anpassen“ holst du Bausteine zurück.": ["Everything is hidden. Use \"Customize home page\" to bring blocks back.", "Wszystko ukryte. Bloki przywrócisz przez „Dostosuj stronę główną”."],
+ "Nach links": ["Move left", "W lewo"],
+ "Nach rechts": ["Move right", "W prawo"],
+ "Nach oben": ["Move up", "W górę"],
+ "Nach unten": ["Move down", "W dół"],
+ "In die andere Spalte": ["To the other column", "Do drugiej kolumny"],
+ "Spalte →": ["Column →", "Kolumna →"],
+ "← Spalte": ["← Column", "← Kolumna"],
+ "Ausblenden": ["Hide", "Ukryj"],
+ "{} ausblenden": ["Hide {}", "Ukryj {}"],
+ "{} anordnen": ["Arrange {}", "Ułóż {}"],
+ "{} (Tokens sind ausgeschaltet)": ["{} (tokens are turned off)", "{} (tokeny są wyłączone)"],
+ "{} zu {} erreicht ({} von {} Tokens)": ["{} at {} ({} of {} tokens)", "{}: osiągnięto {} ({} z {} tokenów)"],
+ "{} zu {} erreicht ({} von {})": ["{} at {} ({} of {})", "{}: osiągnięto {} ({} z {})"],
+ "Dauerhaft entsperrt für {} ({})": ["Permanently unlocked for {} ({})", "Odblokowano na stałe dla {} ({})"],
+ "Entsperrt ({})": ["Unlocked ({})", "Odblokowano ({})"],
+ "Seitenleiste aufklappen": ["Open sidebar", "Rozwiń panel boczny"],
+ "Seitenleiste einklappen": ["Close sidebar", "Zwiń panel boczny"],
+ "Nur Vorschau: hier wird nichts gespeichert": ["Preview only: nothing is saved here", "Tylko podgląd: nic się tu nie zapisuje"],
+ "Strg": ["Ctrl", "Ctrl"],
+ "abgeschickt": ["sent", "wysłano"],
+ "beantwortet": ["answered", "z odpowiedzią"],
+ "{} beantwortet ({} %)": ["{} answered ({} %)", "{} z odpowiedzią ({} %)"],
+ "{} Eingang bestätigt": ["{} receipt confirmed", "{} potwierdzono odbiór"],
+ "Eingang bestätigt {}": ["receipt confirmed {}", "potwierdzono odbiór {}"],
+ "Eingang {}": ["Received {}", "Odebrano {}"],
+ "Ø {} Tage bis zur Antwort": ["avg {} days to a reply", "śr. {} dni do odpowiedzi"],
+ "Ø 1 Tag bis zur Antwort": ["avg 1 day to a reply", "śr. 1 dzień do odpowiedzi"],
+ "{} Bewerbungen brauchen dich bald": ["{} applications need you soon", "{} aplikacji wkrótce wymaga uwagi"],
+ "1 Bewerbung braucht dich bald": ["1 application needs you soon", "1 aplikacja wkrótce wymaga uwagi"],
+ "{} Bewerbungen brauchen etwas von dir": ["{} applications need something from you", "{} aplikacji czeka na ciebie"],
+ "1 Bewerbung braucht etwas von dir": ["1 application needs something from you", "1 aplikacja czeka na ciebie"],
+ "Reiter „{}“ gelöscht, {} Bewerbungen stehen jetzt unter „Ohne Reiter“": ["Tab \"{}\" deleted, {} applications are now under \"No tab\"", "Usunięto zakładkę „{}”, aplikacje ({}) są teraz w „Bez zakładki”"],
+ "Reiter „{}“ gelöscht, 1 Bewerbung steht jetzt unter „Ohne Reiter“": ["Tab \"{}\" deleted, 1 application is now under \"No tab\"", "Usunięto zakładkę „{}”, 1 aplikacja jest teraz w „Bez zakładki”"],
+ "{} Bewerbungen nach „{}“ verschoben": ["{} applications moved to \"{}\"", "Przeniesiono aplikacje ({}) do „{}”"],
+ "1 Bewerbung nach „{}“ verschoben": ["1 application moved to \"{}\"", "Przeniesiono 1 aplikację do „{}”"],
+ "Die {} Bewerbungen bleiben erhalten („Ohne Reiter“).": ["The {} applications are kept (\"No tab\").", "Aplikacje ({}) zostają („Bez zakładki”)."],
+ "Die 1 Bewerbung bleibt erhalten („Ohne Reiter“).": ["The application is kept (\"No tab\").", "Aplikacja zostaje („Bez zakładki”)."],
+ "Diese Bewerbung hat noch keinen Reiter. Alle verschieben nach": ["This application has no tab yet. Move all to", "Ta aplikacja nie ma jeszcze zakładki. Przenieś wszystkie do"],
+ "Diese {} Bewerbungen haben noch keinen Reiter. Alle verschieben nach": ["These {} applications have no tab yet. Move all to", "Te aplikacje ({}) nie mają jeszcze zakładki. Przenieś wszystkie do"],
+ "„{}“ → {}": ["\"{}\" → {}", "„{}” → {}"],
+ "Nr {}": ["No. {}", "Nr {}"],
+ "Antworten, Statuswechsel und Nachfragen stehen im Verlauf der Detailspalte.": ["Replies, status changes and follow-ups are in the history of the detail column.", "Odpowiedzi, zmiany statusu i zapytania są w historii w kolumnie szczegółów."],
+ "im Jahr ({} wiederkehrende mit Betrag)": ["/ year ({} recurring with an amount)", "/ rok ({} cyklicznych z kwotą)"],
+ "Nächster Termin (Pflichtfeld)": ["Next date (required)", "Następny termin (wymagane)"],
+ "Datum (Pflichtfeld)": ["Date (required)", "Data (wymagane)"],
+ "Google Drive, iCloud, OneDrive, Dropbox und andere": ["Google Drive, iCloud, OneDrive, Dropbox and others", "Google Drive, iCloud, OneDrive, Dropbox i inne"],
+ "Achtung: endgültig gelöscht, kein Papierkorb.": ["Warning: deleted for good, there is no trash.", "Uwaga: usunięcie jest trwałe, nie ma kosza."],
+ "Landet im Papierkorb von {}.": ["Goes to the {} trash.", "Trafi do kosza {}."],
+ "{} Dateien, {}:": ["{} files, {}:", "{} plików, {}:"],
+ "1 Datei, {}:": ["1 file, {}:", "1 plik, {}:"],
+ "Speicher": ["Storage", "Dysk"],
+ "Hier trägst du Zugangsdaten für deinen Cloud-Speicher ein.": ["Enter the credentials for your cloud storage here.", "Tutaj wpisujesz dane dostępu do swojego dysku w chmurze."],
+ "Feld leer lassen: beim Verbinden öffnet sich der Browser zum Anmelden. Sonst: Auf deinem PC": ["Leave the field empty: the browser opens for sign-in when you connect. Otherwise: on your PC, install", "Zostaw pole puste: przy łączeniu otworzy się przeglądarka do logowania. W przeciwnym razie zainstaluj na komputerze"],
+ "So bekommst du den Zugangs-Text: Auf deinem PC": ["How to get the access text: on your PC, install", "Jak uzyskać tekst dostępu: zainstaluj na komputerze"],
+ "installieren, diesen Befehl starten, im Browser anmelden und den Text von { bis } hier einfügen.": [", run this command, sign in in the browser and paste the text from { to } here.", ", uruchom to polecenie, zaloguj się w przeglądarce i wklej tutaj tekst od { do }."],
+ "Braucht dein normales Apple-Passwort und den Code auf deinem Apple-Gerät. „Erweiterter Datenschutz“ muss bei Apple aus sein. Nach etwa 30 Tagen musst du neu verbinden.": ["Needs your normal Apple password and the code on your Apple device. \"Advanced Data Protection\" must be off at Apple. After about 30 days you have to connect again.", "Wymaga zwykłego hasła Apple i kodu z urządzenia Apple. „Zaawansowana ochrona danych” musi być wyłączona. Po około 30 dniach trzeba połączyć się ponownie."],
+ "{} trennen? Freigabe-Links werden beendet.": ["Disconnect {}? Share links will end.", "Odłączyć {}? Linki udostępniania wygasną."],
+ "KI": ["AI", "AI"],
+ "Cache gelesen": ["Cache read", "Odczyt z pamięci podręcznej"],
+ "Zeilen": ["rows", "wierszy"],
+ "verbraucht (Fenster {} Tage, zurückgesetzt am {}, Stand {})": ["used ({}-day window, resets on {}, updated {})", "zużyte (okno {} dni, reset {}, stan {})"],
+ "verbraucht (Fenster {} Std., zurückgesetzt am {}, Stand {})": ["used ({}-hour window, resets on {}, updated {})", "zużyte (okno {} godz., reset {}, stan {})"],
+ "verbraucht (zurückgesetzt am {}, Stand {})": ["used (resets on {}, updated {})", "zużyte (reset {}, stan {})"],
+ "verbraucht (Fenster {} Tage, Stand {})": ["used ({}-day window, updated {})", "zużyte (okno {} dni, stan {})"],
+ "verbraucht (Fenster {} Std., Stand {})": ["used ({}-hour window, updated {})", "zużyte (okno {} godz., stan {})"],
+ "Hello Claude, PC-Entsperren, Terminal, Remote-Desktop und die Windows-App ein- oder ausschalten.": ["Turn Hello Claude, PC unlock, terminal, remote desktop and the Windows app on or off.", "Włącz lub wyłącz Hello Claude, odblokowanie komputera, terminal, zdalny pulpit i aplikację Windows."],
+ "PIN setzen und Nachrichten verwalten.": ["Set a PIN and manage messages.", "Ustaw PIN i zarządzaj wiadomościami."],
+ "Designs einfügen": ["Add designs", "Dodaj motywy"],
+ "Designer öffnen": ["Open designer", "Otwórz projektanta"],
+ "Dieses Design entfernen": ["Remove this design", "Usuń ten motyw"],
+ "Design entfernt": ["Design removed", "Usunięto motyw"],
+ "Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.": ["The files are saved on the server and then apply on all devices.", "Pliki zapisują się na serwerze i działają na wszystkich urządzeniach."],
+ "Designs konnten nicht gespeichert werden": ["Designs could not be saved", "Nie udało się zapisać motywów"],
+ "Nicht möglich": ["Not possible", "Niemożliwe"],
+ ": übernommen – {}": [": added – {}", ": dodano – {}"],
+ ": übernommen, umbenannt – {}": [": added, renamed – {}", ": dodano, zmieniono nazwę – {}"],
+ ": übersprungen – {}": [": skipped – {}", ": pominięto – {}"],
+ "{} frei wählen": ["{}: pick any color", "{}: wybierz dowolny kolor"],
+ "Wer die PIN kennt, kann ohne Konto auf der Login-Seite lesen und schreiben. Der Chat ist an.": ["Anyone who knows the PIN can read and write on the sign-in page without an account. The chat is on.", "Kto zna PIN, może bez konta czytać i pisać na stronie logowania. Czat jest włączony."],
+ "Wer die PIN kennt, kann ohne Konto auf der Login-Seite lesen und schreiben. Der Chat ist aus, bis du eine PIN setzt.": ["Anyone who knows the PIN can read and write on the sign-in page without an account. The chat is off until you set a PIN.", "Kto zna PIN, może bez konta czytać i pisać na stronie logowania. Czat jest wyłączony, dopóki nie ustawisz PIN-u."],
+ "Neue PIN": ["New PIN", "Nowy PIN"],
+ "PIN gespeichert": ["PIN saved", "Zapisano PIN"],
+ "Chat ausgeschaltet": ["Chat turned off", "Czat wyłączony"],
+ "Alle Nachrichten löschen?": ["Delete all messages?", "Usunąć wszystkie wiadomości?"],
+ "https://ntfy.sh/dein-geheimer-kanal": ["https://ntfy.sh/your-secret-channel", "https://ntfy.sh/twoj-tajny-kanal"],
+ "{} Zur Sicherheit brauchst du dafür noch einmal dein Login-Passwort und einen frischen 2FA-Code. Nach {} Minuten ohne Aktion sperrt es sich wieder. Das Entsperren gilt zusammen für Terminal, Remote-Desktop, Anmeldedaten, Zugang und Sicherungen.": ["{} For safety you need your sign-in password and a fresh 2FA code again. It locks again after {} minutes without activity. Unlocking covers terminal, remote desktop, credentials, access and backups together.", "{} Dla bezpieczeństwa potrzebne jest jeszcze raz hasło logowania i świeży kod 2FA. Po {} minutach bez aktywności blokuje się ponownie. Odblokowanie obejmuje terminal, zdalny pulpit, dane logowania, dostęp i kopie zapasowe."],
+ "Sperrt sich nach {} Minuten ohne Eingabe. Beim Öffnen bekommst du eine Mitteilung aufs Handy.": ["Locks after {} minutes without input. You get a phone notification when it is opened.", "Blokuje się po {} minutach bez wpisywania. Przy otwarciu dostaniesz powiadomienie na telefon."],
+ "Passwort (leer lassen = unverändert)": ["Password (leave empty = unchanged)", "Hasło (puste = bez zmian)"],
+ "Anmeldedaten ({}/{})": ["Credentials ({}/{})", "Dane logowania ({}/{})"],
+ "Kommt von": ["Comes from", "Przychodzi z"],
+ "bis": ["to", "do"],
+ "aus": ["from", "z"],
+ "{}: Dieses Bildformat kann der Browser nicht lesen": ["{}: the browser cannot read this image format", "{}: przeglądarka nie odczyta tego formatu obrazu"],
+ "{}: Bild ist zu groß": ["{}: image is too large", "{}: obraz jest za duży"],
+ "Läufe konnten nicht geladen werden: {}. Angezeigte Daten sind möglicherweise veraltet.": ["Runs could not be loaded: {}. The data shown may be out of date.", "Nie udało się wczytać przebiegów: {}. Wyświetlane dane mogą być nieaktualne."],
+ "{}: Daten fehlen oder sind veraltet": ["{}: data is missing or out of date", "{}: brak danych lub są nieaktualne"],
+ "{}: Aktuell": ["{}: up to date", "{}: aktualne"],
+ "Stand: {}": ["Updated: {}", "Stan: {}"],
+ "Veraltet": ["Out of date", "Nieaktualne"],
+ "Start: {}": ["Start: {}", "Start: {}"],
+ "Laufzeit: {}": ["Runtime: {}", "Czas działania: {}"],
+ "Letzte Aktivität {}": ["Last activity {}", "Ostatnia aktywność {}"],
+ "angelegt {}": ["created {}", "utworzono {}"],
+ "Noch keine Token-Checks. Claude trägt nach jeder Änderung einen ein:": ["No token checks yet. Claude adds one after every change:", "Brak kontroli tokenów. Claude dodaje jedną po każdej zmianie:"],
+ "Verbraucht: {} letzter Check": ["Used: {} last check", "Zużyte: {} ostatnia kontrola"],
+ "ca. {} im Projekt": ["about {} in this project", "ok. {} w projekcie"],
+ "kein Reset bekannt": ["no reset known", "reset nieznany"],
+ "API-Kosten im Projekt": ["API cost in this project", "Koszty API w projekcie"],
+ "Summe aller Checks (Listenpreis)": ["Total of all checks (list price)", "Suma wszystkich kontroli (cena katalogowa)"],
+ "Letzter Check": ["Last check", "Ostatnia kontrola"],
+ "Sitzung": ["session", "sesja"],
+ "5-Stunden-Limit": ["5-hour limit", "Limit 5-godzinny"],
+ "Änderung": ["Change", "Zmiana"],
+ "+ Woche": ["+ Week", "+ Tydzień"],
+ "Token-Checks nach Änderungen": ["Token checks after changes", "Kontrole tokenów po zmianach"],
+ "Tokens aus den Logs (Projektordner)": ["Tokens from the logs (project folder)", "Tokeny z logów (folder projektu)"],
+ "{} Commits, {} Aufgaben, {} Sessions": ["{} commits, {} tasks, {} sessions", "{} commitów, {} zadań, {} sesji"],
+ "{} Einträge (max. {}, gepinnte bleiben)": ["{} entries (max. {}, pinned ones stay)", "{} wpisów (maks. {}, przypięte zostają)"]
 }

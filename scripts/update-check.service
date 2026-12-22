@@ -1,0 +1,8 @@
+[Unit]
+Description=Signalbox Update-Check
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/chico-signalbox
+Environment=TZ=Europe/Berlin
+ExecStart=%h/.local/opt/node22/bin/node scripts/update-check.js

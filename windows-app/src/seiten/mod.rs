@@ -4,12 +4,14 @@ pub mod anmeldedaten;
 pub mod bewerbungen;
 pub mod chats;
 pub mod dateien;
+pub mod converter;
 pub mod eingang;
 pub mod einstellungen;
 pub mod fristen;
 pub mod laeufe;
 pub mod projekte;
 pub mod rdp;
+pub mod server;
 pub mod statistik;
 pub mod terminal;
 pub mod tokens;
@@ -42,6 +44,8 @@ pub struct Zustand {
     pub chats: chats::Zustand,
     pub waechter: waechter::Zustand,
     pub besucher: besucher::Zustand,
+    pub server: server::Zustand,
+    pub converter: converter::Zustand,
 }
 
 /// Seite 1 bis 16; `projekt` ist gesetzt, wenn ein Projekt geöffnet ist.
@@ -64,7 +68,9 @@ pub fn zeige(nr: usize, projekt: Option<&str>, ui: &mut Ui, k: &mut Kontext, z: 
         (14, _) => chats::zeige(ui, k, &mut z.chats),
         (15, _) => waechter::zeige(ui, k, &mut z.waechter),
         (16, _) => besucher::zeige(ui, k, &mut z.besucher),
-        (17, _) => einstellungen::zeige(ui, k, &mut z.einstellungen),
+        (17, _) => server::zeige(ui, k, &mut z.server),
+        (18, _) => converter::zeige(ui, k, &mut z.converter),
+        (19, _) => einstellungen::zeige(ui, k, &mut z.einstellungen),
         (n, _) => noch_nicht(ui, n),
     }
 }

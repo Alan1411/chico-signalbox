@@ -1,4 +1,5 @@
 import { LOCALE } from '../sprache.js';
+import { prognose } from '../prognose.js';
 import { html, useState, useMemo, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
 import {
@@ -31,6 +32,17 @@ function tageListe(von, bis) {
   const r = [];
   for (let d = new Date(von + 'T00:00:00'); tagKey(d) <= bis; d.setDate(d.getDate() + 1)) r.push(tagKey(d));
   return r;
+}
+
+// Claude-Abo: wann ist das Limit beim bisherigen Tempo voll?
+function Prognose({ projekte }) {
+  const wann = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const zeilen = [['5 Stunden', prognose(projekte, 'limit5h')], ['Woche', prognose(projekte, 'limitWoche')]].filter(([, p]) => p);
+  return html`<section class="karte"><div class="karte-kopf"><h2>Claude-Limit Prognose</h2></div>
+    ${!zeilen.length ? html`<p class="muted">Noch keine aktuellen Token-Checks (kz tokencheck).</p>`
+      : html`<table class="tabelle"><tbody>${zeilen.map(([name, p]) => html`<tr><td>${name}</td><td class="num">${p.prozent} %</td>
+          <td>${p.voll ? `voll etwa ${wann(p.voll)}` : 'reicht bis zum Reset'} · Reset ${wann(p.reset)}</td></tr>`)}</tbody></table>`}
+  </section>`;
 }
 
 export function Tokens() {
@@ -198,6 +210,7 @@ export function Tokens() {
       </tbody></table>
     </section>
 
+    <${Prognose} projekte=${s.projekte?.projekte || s.projekte} />
     <div class="raster raster-2">
       <section class="karte"><div class="karte-kopf"><h2>Geschätzte Kosten pro KI</h2><a class="rechts klein" href="#/einstellungen">Preise bearbeiten</a></div>
         <table class="tabelle"><thead><tr><th>KI</th><th class="num">Tokens</th><th class="num">Kosten</th></tr></thead><tbody>

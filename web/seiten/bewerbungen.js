@@ -2,6 +2,7 @@
 // mit Kontakt, Fristen, Verlauf und Notiz. Die Regeln (nächster Schritt, Kennzahlen, Mailtext, CSV) stehen in bewerbungen-modell.js.
 import { html, useState, useEffect, useMemo } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
+import { t as uebersetzt, SPRACHE } from '../sprache.js';
 import { useStore, aktion, datum, tagKey, toast, kopieren } from '../util.js';
 import { Dialog, Fehler, Skeleton, Leer, Bearbeitbar } from '../komponenten.js';
 import {
@@ -26,7 +27,7 @@ const terminText = (t) => {
   if (!t) return '';
   const [tag, uhr] = String(t).split('T');
   const d = new Date(`${tag}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? String(t) : `${WOCHENTAG[d.getDay()]} ${datum(tag)}${uhr ? `, ${uhr} Uhr` : ''}`;
+  return Number.isNaN(d.getTime()) ? String(t) : `${uebersetzt(WOCHENTAG[d.getDay()])} ${datum(tag)}${uhr ? `, ${uhr}${SPRACHE === 'de' ? ' Uhr' : ''}` : ''}`;
 };
 const kurzDatum = (tag) => { const d = datum(tag); return d === '–' ? '' : d.slice(0, 5); };
 function vor(tag, heute) {

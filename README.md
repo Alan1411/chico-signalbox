@@ -94,6 +94,8 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 | `briefing` | morning message to your phone | server |
 | `praktikumCheck` | reads replies to applications from Gmail (off by default) | server, app password |
 | `driveSicherung` | daily backup of your projects (off by default) | Windows |
+| `server` | server status, website monitor, calendar subscription, MCP connection for Claude (off by default) | server |
+| `converter` | convert images, PDF, audio, video and Office files on your own server, no outside service | ffmpeg, LibreOffice, poppler |
 
 Chats, terminal and remote desktop stay locked until you turn them on under **Settings → Security**.
 

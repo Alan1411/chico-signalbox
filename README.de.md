@@ -94,6 +94,8 @@ Immer an: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest d
 | `briefing` | Morgenmeldung aufs Handy | Server |
 | `praktikumCheck` | liest Antworten auf Bewerbungen aus Gmail (standardmäßig aus) | Server, App-Passwort |
 | `driveSicherung` | tägliche Sicherung deiner Projekte (standardmäßig aus) | Windows |
+| `server` | Serverstatus, Website-Wächter, Kalender-Abo, MCP-Verbindung für Claude (standardmäßig aus) | Server |
+| `converter` | Bilder, PDF, Audio, Video und Office-Dateien auf dem eigenen Server umwandeln, ohne fremden Dienst | ffmpeg, LibreOffice, poppler |
 
 Chats, Terminal und Remote-Desktop bleiben gesperrt, bis du sie unter **Einstellungen → Sicherheit** einschaltest.
 

@@ -10,16 +10,27 @@ const i = SPRACHE === 'pl' ? 1 : 0;
 const woerter = SPRACHE === 'de' ? {} : await fetch('/sprachen.json').then((r) => r.json()).catch(() => ({}));
 const wort = (k) => (Object.hasOwn(woerter, k) ? woerter[k][i] : null);
 const muster = Object.keys(woerter).filter((k) => k.includes('{}')).sort((a, b) => b.length - a.length)
-  .map((k) => [new RegExp(`^${k.split('{}').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)')}$`), woerter[k][i]]);
+  .map((k) => [new RegExp(`^${k.split('{}').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)')}$`), woerter[k][i], k.includes(' · ')]);
 
+function ausMuster(s, mitPunkt) {
+  for (const [re, ziel, punkt] of muster) {
+    const m = punkt === mitPunkt && re.exec(s);
+    if (m) { let n = 1; return ziel.replace(/\{\}/g, () => kern(m[n++] ?? '')); } // „Gesendet {}“ mit „vor 3 Tagen“ darin
+  }
+  return null;
+}
 function kern(s) {
   const direkt = wort(s);
   if (direkt != null) return direkt;
-  for (const [re, ziel] of muster) {
-    const m = re.exec(s);
-    if (m) { let n = 1; return ziel.replace(/\{\}/g, () => { const teil = m[n++] ?? ''; return wort(teil) ?? teil; }); }
+  if (s.includes(' · ')) { // zusammengesetzte Zeilen Stück für Stück, sonst griffe ein {} über mehrere Stücke
+    const u = ausMuster(s, true) ?? s.split(' · ').map(kern).join(' · ');
+    if (u !== s) return u;
   }
-  return s.includes(' · ') ? s.split(' · ').map(kern).join(' · ') : s; // zusammengesetzte Zeilen Stück für Stück
+  const u = ausMuster(s, false);
+  if (u != null) return u;
+  // Zahlen und Satzzeichen am Rand gehören nicht zum Eintrag: „7 offene Aufgaben“, „3 von 12“, „Zertifikat ·“
+  const [, vorn, mitte, hinten] = /^([\d.,:·$€%\s]*)(.*?)([\d.,:·$€%\s]*)$/.exec(s);
+  return mitte && mitte !== s ? vorn + (wort(mitte) ?? mitte) + hinten : s;
 }
 
 export function t(s) {
