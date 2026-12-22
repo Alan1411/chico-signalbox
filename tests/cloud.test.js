@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ordnerPruefen, ANBIETER } from '../server/cloud.js';
+import { freiePorts } from './fixtures/port.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RCLONE = [process.env.KZ_RCLONE, path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', 'rclone.exe'), path.join(os.homedir(), '.local', 'bin', 'rclone'), 'rclone']
@@ -28,7 +29,7 @@ test('verbinden, Dateien sehen, trennen', { skip: !RCLONE && 'rclone fehlt' }, a
   fs.writeFileSync(path.join(wolke, 'aus-der-cloud.txt'), 'x');
   fs.writeFileSync(path.join(standard, 'vorher.txt'), 'x');
   fs.writeFileSync(conf, '');
-  const port = 6600 + Math.floor(Math.random() * 300), dav = port + 400;
+  const [port, dav] = await freiePorts(2);
   const env = { ...process.env, RCLONE_CONFIG: conf };
   const cloud = spawn(RCLONE, ['serve', 'webdav', wolke, '--addr', `127.0.0.1:${dav}`, '--user', 'ich', '--pass', 'geheim'], { stdio: 'ignore', env });
   const srv = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, stdio: 'ignore',

@@ -8,13 +8,14 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { passwortHash, base32, sitzungAnlegen } from '../server/login.js';
+import { freiePorts } from './fixtures/port.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('zwei Brücken: beide verbunden, Tokens summiert, alte Brücke zählt nicht doppelt', { timeout: 30000 }, async () => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-multi-'));
-  const port = 6500 + Math.floor(Math.random() * 300);
+  const [port] = await freiePorts();
   const z = { version: 1, passwort: passwortHash('egal-egal-egal'), totp: { geheimnis: base32(crypto.randomBytes(20)), letzterSchritt: -1 }, sitzungen: [] };
   const keys = [sitzungAnlegen(z, { name: 'PC', art: 'schluessel' }), sitzungAnlegen(z, { name: 'Laptop', art: 'schluessel' })];
   fs.writeFileSync(path.join(data, 'zugang.json'), JSON.stringify(z));
