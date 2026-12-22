@@ -14,7 +14,7 @@
 
 Chico Signalbox to tablica do pracy z AI do programowania, którą hostujesz samodzielnie. Zapisujesz, co mają zrobić Claude Code, Codex lub Antigravity, pilnujesz swoich projektów i widzisz, ile tokenów zużyły. Działa na twoim komputerze albo serwerze, bez konta w chmurze i bez śledzenia.
 
-https://github.com/user-attachments/assets/7b9f6019-e91c-46a7-abb3-1d77d6867d6f
+https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
 ## Motywy
 
