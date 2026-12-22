@@ -9,6 +9,7 @@ import path from 'node:path';
 import { route } from './router.js';
 import { DATA, ROOT, lesen } from './store.js';
 import { amPc, brueckeStatus } from './pc.js';
+import { PC_FUNKTIONEN } from './pc-funktionen.js';
 import { braucheEntsperrt } from './tresor.js';
 import { melden } from './meldungen.js';
 import { naechsterTermin } from '../web/fristen-modell.js';
@@ -182,14 +183,16 @@ route('GET', '/api/server-status', async ({ json }) => {
   });
 });
 
-// ---------- 3D-Drucker (Moonraker, nur über die PC-Brücke erreichbar) ----------
+// ---------- 3D-Drucker (Moonraker) ----------
+// Mit KZ_DRUCKER fragt der Server selbst (z. B. über Tailscale), sonst die PC-Brücke im Heimnetz
+const druckerFragen = (auftrag, ms) => (process.env.KZ_DRUCKER ? PC_FUNKTIONEN.drucker(auftrag) : amPc('drucker', auftrag, ms));
 
-route('GET', '/api/drucker', async ({ json }) => json(200, await amPc('drucker', {}, 8000)));
+route('GET', '/api/drucker', async ({ json }) => json(200, await druckerFragen({}, 8000)));
 route('POST', '/api/drucker', async ({ req, body, json }) => {
   if (braucheEntsperrt(req, json)) return;
   const { aktion } = await body();
   if (!['pause', 'weiter', 'abbrechen'].includes(aktion)) return json(400, { fehler: 'Unbekannte Aktion' });
-  json(200, await amPc('drucker', { aktion }, 20000));
+  json(200, await druckerFragen({ aktion }, 20000));
 });
 
 let druckVorher = null;
@@ -203,5 +206,5 @@ export function druckMelden(d) {
 if (process.env.KZ_HOST && !process.env.KZ_KEIN_SCAN) {
   setInterval(() => websitesPruefen().catch((e) => console.error('Websites-Wächter:', e.message)), 10 * 60e3).unref();
   // Drucker aus, PC aus oder alte Brücke: still nichts tun
-  setInterval(() => { if (brueckeStatus().verbunden) amPc('drucker', {}, 8000).then(druckMelden).catch(() => {}); }, 60e3).unref();
+  setInterval(() => { if (process.env.KZ_DRUCKER || brueckeStatus().verbunden) druckerFragen({}, 8000).then(druckMelden).catch(() => {}); }, 60e3).unref();
 }
