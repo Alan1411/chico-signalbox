@@ -31,7 +31,7 @@ try { einsetzen((JSON.parse(localStorage.getItem(KASTEN)) || []).map((x) => look
 export const NAVIGATION = [['oben', 'Oben'], ['links', 'Links'], ['rechts', 'Rechts'], ['unten', 'Unten']];
 // Ohne Wahl gilt „Werkstatt“
 export const STANDARD_LOOK = 'werkstatt';
-const lookVon = (id) => (vorschau && vorschau.id === id ? vorschau : LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK) || TAFEL);
+export const lookVon = (id) => (vorschau && vorschau.id === id ? vorschau : LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === STANDARD_LOOK) || TAFEL);
 let letzte = null;
 // Vorschau im Designer (index.html?vorschau=1 im iframe): ein Design nur in dieser Seite zeigen, nichts in localStorage merken
 const VORSCHAU = new URLSearchParams(location.search).has('vorschau');

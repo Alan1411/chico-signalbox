@@ -1,11 +1,11 @@
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
-import { useStore, aktion, api, toast, KIS, WER, werName, datum, datumZeit, zahl, cssVar } from '../util.js';
+import { useStore, aktion, api, toast, KIS, WER, werName, datum, datumZeit, zahl, cssVar, dezimal } from '../util.js';
 import { Fehler, Skeleton, Leer, WerPunkt } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 import { GaesteChat } from './gaestechat.js';
 import { SPRACHEN } from '../sprache.js';
-import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, STANDARD_LOOK, NAVIGATION, lookFarbenVon, looksLaden } from '../design.js';
+import { SCHEMEN, AKZENTE, HINTERGRUENDE, bildMerken, designAnwenden, SCHRIFTEN, LOOKS, STANDARD_LOOK, NAVIGATION, lookFarbenVon, looksLaden, lookVon } from '../design.js';
 import { Sicherheit } from './sicherheit.js';
 
 // Abmelden braucht kein Entsperren (und steht deshalb auch im Entsperr-Fenster zur Verfügung)
@@ -162,7 +162,8 @@ function Darstellung({ e }) {
     try { await bildMerken(datei); } catch { return toast('Das Bild konnte nicht gespeichert werden', { fehler: true }); }
     if (hintergrund === 'bild') designAnwenden(e); else speichern({ hintergrund: 'bild' });
   };
-  const look = LOOKS.some((l) => l.id === e.look) ? e.look : STANDARD_LOOK;
+  // Direkt nach dem Laden der Seite kennt LOOKS nur die Tafel (die anderen holt looksLaden): dann gilt, was gerade wirklich zu sehen ist
+  const aktiv = lookVon(e.look), look = aktiv.id;
   // Eigene Signal- und Schriftfarbe je Design (nicht bei der Abfahrtstafel): Original, Vorschläge oder frei gewählt
   const lf = lookFarbenVon(e, look);
   const lfPatch = (art, v) => ({ lookFarben: { [look]: { ...lf, [art]: v } } });
@@ -172,7 +173,7 @@ function Darstellung({ e }) {
       ${liste.map(([, text, farbe]) => html`<button style="white-space:nowrap" class=${lf[art] === farbe ? 'aktiv' : ''} aria-pressed=${lf[art] === farbe} onClick=${() => speichern(lfPatch(art, farbe), name)}>
         <span aria-hidden="true" style=${`display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:${farbe}`}></span>${text}</button>`)}
     </div>
-    <input type="color" value=${lf[art] || (art === 'akzent' ? LOOKS.find((l) => l.id === look).vorschau[3] : LOOKS.find((l) => l.id === look).vorschau[2])} aria-label=${`${name} frei wählen`}
+    <input type="color" value=${lf[art] || aktiv.vorschau[art === 'akzent' ? 3 : 2]} aria-label=${`${name} frei wählen`}
       style="width:40px;height:30px;padding:0;border:0;background:none;margin-left:6px"
       onInput=${(ev) => designAnwenden({ ...e, lookFarben: { ...e.lookFarben, ...lfPatch(art, ev.target.value).lookFarben } })}
       onChange=${(ev) => speichern(lfPatch(art, ev.target.value), name)} /></div>`;
@@ -187,7 +188,7 @@ function Darstellung({ e }) {
     </div>
     <div class="zeile" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
       <label class="knopf" style="cursor:pointer">Designs einfügen<input type="file" accept=".json,application/json" multiple hidden onChange=${designsEinfuegen} /></label>
-      ${LOOKS.find((l) => l.id === look)?.eingebaut === false && html`<button class="knopf" onClick=${() => designLoeschen(look)}>Dieses Design entfernen</button>`}
+      ${aktiv.eingebaut === false && html`<button class="knopf" onClick=${() => designLoeschen(look)}>Dieses Design entfernen</button>`}
       <a class="knopf" href="/designer.html" target="_blank" rel="noopener">Designer öffnen</a>
       <span class="muted klein">Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.</span>
     </div>
@@ -273,7 +274,7 @@ function Preise({ e }) {
       <input type="text" value=${kurs} onInput=${(ev) => setKurs(ev.target.value)} style="width:70px" class="num" aria-label="USD zu EUR" /> € pro $ (bitte gelegentlich prüfen).</div>
     <div class="tabelle-huelle"><table class="tabelle"><thead><tr><th>Modell</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cache schreiben</th><th class="num">Cache lesen</th><th>Währung</th><th></th></tr></thead><tbody>
       ${zeilen.map(([m, w]) => html`<tr key=${m}><td class="mono klein">${m}</td>
-        ${['input', 'output', 'cacheWrite', 'cacheRead'].map((k) => html`<td><input type="text" inputmode="decimal" class="num" style="min-width:70px" value=${String(w[k] ?? 0).replace('.', ',')}
+        ${['input', 'output', 'cacheWrite', 'cacheRead'].map((k) => html`<td><input type="text" inputmode="decimal" class="num" style="min-width:70px" value=${dezimal(w[k] ?? 0)}
           onChange=${(ev) => setze(m, k, ev.target.value)} aria-label=${`${k} ${m}`} /></td>`)}
         <td><select value=${w.waehrung || 'EUR'} onChange=${(ev) => setze(m, 'waehrung', ev.target.value)} style="width:auto"><option>EUR</option><option>USD</option></select></td>
         <td><button class="icon-knopf" aria-label=${`${m} entfernen`} onClick=${() => { const n = { ...p }; delete n[m]; setP(n); }}><${Icon} n="loeschen" /></button></td></tr>`)}

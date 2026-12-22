@@ -4,6 +4,7 @@ import {
   useStore, useTokens, aktion, api, toast, geh, relativ, datum, datumZeit, zahl, kurz, prozent, STATUS, PRIO, WER, KIS,
   werName, kiFarbe, farbe, Markdown, T, summe, tagKey, groesse,
 } from '../util.js';
+import { LOCALE } from '../sprache.js';
 import { StatusAbzeichen, PrioAbzeichen, WerAbzeichen, WerPunkt, Balken, Leer, Fehler, Skeleton, Dialog, Bearbeitbar, Diagramm } from '../komponenten.js';
 
 const STATUS_FARBE = Object.fromEntries(STATUS.map((s) => [s.id, s.farbe]));
@@ -292,7 +293,7 @@ function ProjektVerlauf({ p, verlauf }) {
 }
 
 // Token-Checks nach jeder Änderung (kz tokencheck): API-Kosten nach Listenpreis und Abo-Limits zum Zeitpunkt
-const dollar = (x) => `$${(x || 0).toFixed(2).replace('.', ',')}`;
+const dollar = (x) => `$${(x || 0).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const limitFarbe = (v) => (v >= 90 ? 'var(--danger)' : v >= 70 ? 'var(--warn)' : 'var(--ok)');
 function TokenChecks({ p }) {
   const l = (p.tokenchecks || []).slice().reverse();

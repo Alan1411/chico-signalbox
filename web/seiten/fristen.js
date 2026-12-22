@@ -1,16 +1,16 @@
-import { LOCALE } from '../sprache.js';
+import { LOCALE, t } from '../sprache.js';
 // Fristen & Abos: was bald abläuft, was überfällig ist und was die Abos im Monat kosten. Die Regeln (wer wann dran ist,
 // Fixkosten) stehen in fristen-modell.js. Dieselben Fristen kommen morgens als Briefing aufs Handy (server/briefing.js).
 import { html, useState, useMemo } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
-import { useStore, aktion, datum, tagKey } from '../util.js';
+import { useStore, aktion, datum, tagKey, dezimal } from '../util.js';
 import { Dialog, Fehler, Skeleton, Leer } from '../komponenten.js';
 import { FRIST_ARTEN, FRIST_RHYTHMEN, ERINNERUNG_STANDARD, fristenSortiert, fixkosten, wannText, rhythmusText } from '../fristen-modell.js';
 
 const eur = (n) => n.toLocaleString(LOCALE, { style: 'currency', currency: 'EUR' });
 const WOCHENTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 // „Do 26.11.“, mit Jahr erst, wenn es nicht das laufende ist
-const tagUndDatum = (iso) => `${WOCHENTAG[new Date(`${iso}T00:00:00`).getDay()]} ${iso.slice(0, 4) === tagKey().slice(0, 4) ? datum(iso).slice(0, 6) : datum(iso)}`;
+const tagUndDatum = (iso) => `${t(WOCHENTAG[new Date(`${iso}T00:00:00`).getDay()])} ${iso.slice(0, 4) === tagKey().slice(0, 4) ? datum(iso).slice(0, 6) : datum(iso)}`;
 const GRUPPEN = [
   ['ueberfaellig', 'Überfällig', 'var(--danger)'],
   ['bald', 'Bald fällig', 'var(--warn)'],
@@ -76,7 +76,7 @@ export function Fristen() {
 
 function FristEditor({ eintrag, onClose }) {
   const neu = !eintrag.id;
-  const [w, setW] = useState({ name: '', datum: '', art: '', monate: 0, betrag: '', erinnerung: '', notiz: '', ...eintrag, betrag: eintrag.betrag == null ? '' : String(eintrag.betrag).replace('.', ','), erinnerung: eintrag.erinnerung ?? '' });
+  const [w, setW] = useState({ name: '', datum: '', art: '', monate: 0, betrag: '', erinnerung: '', notiz: '', ...eintrag, betrag: eintrag.betrag == null ? '' : dezimal(eintrag.betrag), erinnerung: eintrag.erinnerung ?? '' });
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState('');
   const set = (k) => (e) => { const v = e.target.value; setW((x) => ({ ...x, [k]: v })); };

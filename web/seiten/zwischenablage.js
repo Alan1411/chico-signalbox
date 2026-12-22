@@ -1,5 +1,6 @@
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
+import { t as uebersetzt } from '../sprache.js';
 import { useStore, aktion, toast, relativ, datumZeit, zahl, kopieren, hervorheben, Markdown } from '../util.js';
 import { Leer, Fehler, Skeleton, Dialog } from '../komponenten.js';
 
@@ -61,7 +62,7 @@ function ZwListe({ inAblage }) {
             <div class="klein muted zeile" style="margin-top:4px;gap:10px">
               ${e.gepinnt && html`<span class="abzeichen" style="--f: var(--accent)">gepinnt</span>`}
               <span title=${datumZeit(e.zuletzt)}>${relativ(e.zuletzt)}</span>
-              ${e.app && html`<span>aus ${e.app.replace(/\.exe$/i, '')}</span>`}
+              ${e.app && html`<span>${uebersetzt('aus')} ${e.app.replace(/\.exe$/i, '')}</span>`}
               ${e.anzahl > 1 && html`<span>${e.anzahl}× kopiert</span>`}
             </div>
           </div>

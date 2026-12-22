@@ -36,7 +36,7 @@ function tageListe(von, bis) {
 
 // Claude-Abo: wann ist das Limit beim bisherigen Tempo voll?
 function Prognose({ projekte }) {
-  const wann = (ms) => new Date(ms).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const wann = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   const zeilen = [['5 Stunden', prognose(projekte, 'limit5h')], ['Woche', prognose(projekte, 'limitWoche')]].filter(([, p]) => p);
   return html`<section class="karte"><div class="karte-kopf"><h2>Claude-Limit Prognose</h2></div>
     ${!zeilen.length ? html`<p class="muted">Noch keine aktuellen Token-Checks (kz tokencheck).</p>`

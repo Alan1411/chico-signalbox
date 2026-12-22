@@ -1,11 +1,12 @@
 // Seite „Server“: Ampel, Websites-Wächter und das Kalender-Abo fürs iPhone
 import { html, useEffect, useState } from '/vendor/preact-htm.js';
-import { api, toast, kopieren } from '../util.js';
+import { api, toast, kopieren, datum, datumZeit } from '../util.js';
+import { LOCALE } from '../sprache.js';
 import { Fehler, Skeleton } from '../komponenten.js';
 import { Tresor } from '../tresor.js';
 
-const gb = (n) => `${(n / 1e9).toFixed(1).replace('.', ',')} GB`;
-const wann = (ms) => (ms ? new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'noch nie');
+const gb = (n) => `${(n / 1e9).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GB`;
+const wann = (ms) => (ms ? datumZeit(ms) : 'noch nie');
 const Zelle = ({ gut }) => html`<span class="abzeichen" style=${gut ? '' : 'color:var(--warn)'}>${gut ? 'OK' : 'Prüfen'}</span>`;
 
 export function ServerSeite() {
@@ -32,7 +33,7 @@ export function ServerSeite() {
     ['Laufzeit', `${Math.floor(s.laufzeit / 86400)} Tage ${Math.floor(s.laufzeit / 3600) % 24} Std`, true],
     ['PC-Brücke', s.bruecke ? 'verbunden' : 'nicht verbunden (PC aus?)', s.bruecke],
     ['Server-Sicherung', wann(s.sicherung), s.sicherung && Date.now() - s.sicherung < 7 * 864e5],
-    ['Drive-Sicherung vom PC', s.drive ? (drive ? new Date(drive).toLocaleDateString('de-DE') : 'noch nie') : 'PC nicht erreichbar', drive && Date.now() - drive < 3 * 864e5],
+    ['Drive-Sicherung vom PC', s.drive ? (drive ? datum(drive) : 'noch nie') : 'PC nicht erreichbar', drive && Date.now() - drive < 3 * 864e5],
   ];
   return html`<${Fehler} text=${fehler} />
     <section class="karte"><div class="karte-kopf"><h2>Ampel</h2></div>
@@ -41,7 +42,7 @@ export function ServerSeite() {
     <section class="karte"><div class="karte-kopf"><h2>Websites</h2><button class="knopf klein rechts" onClick=${() => sende({ pruefen: true })}>Jetzt prüfen</button></div>
       <table class="tabelle"><tbody>${w.urls.map((u) => { const z = w.stand[u]; return html`<tr>
         <td><a href=${u} target="_blank" rel="noopener noreferrer">${u.replace('https://', '')}</a></td>
-        <td>${!z ? 'noch nicht geprüft' : z.ok ? `erreichbar (${z.status})` : `Fehler: ${z.grund || z.status}`}${z?.ablauf ? ` · Zertifikat bis ${new Date(z.ablauf).toLocaleDateString('de-DE')}` : ''}</td>
+        <td>${!z ? 'noch nicht geprüft' : z.ok ? `erreichbar (${z.status})` : `Fehler: ${z.grund || z.status}`}${z?.ablauf ? ` · Zertifikat bis ${datum(z.ablauf)}` : ''}</td>
         <td class="num">${z && html`<${Zelle} gut=${z.ok} />`} <button class="knopf klein" onClick=${() => sende({ weg: u })}>Entfernen</button></td></tr>`; })}</tbody></table>
       <form class="zeile" onSubmit=${(e) => { e.preventDefault(); if (neu) sende({ neu }); }}>
         <input type="url" placeholder="https://…" value=${neu} onInput=${(e) => setNeu(e.target.value)} /><button class="knopf">Hinzufügen</button></form>
@@ -60,7 +61,7 @@ function Mcp() {
   useEffect(() => { api('/api/mcp').then(setM).catch(fehlerToast); }, []);
   if (!m) return html`<${Skeleton} zeilen=${2} />`;
   if (!m.an) return html`<p class="muted">Ausgeschaltet.</p>`;
-  return html`<p>${m.bis ? `Verbunden. Weitere Anmeldungen werden abgelehnt. Ohne Nutzung verfällt die Verbindung am ${new Date(m.bis).toLocaleDateString('de-DE')}.` : 'Noch nicht verbunden: die nächste Anmeldung wird angenommen.'}</p>
+  return html`<p>${m.bis ? `Verbunden. Weitere Anmeldungen werden abgelehnt. Ohne Nutzung verfällt die Verbindung am ${datum(m.bis)}.` : 'Noch nicht verbunden: die nächste Anmeldung wird angenommen.'}</p>
     <div class="zeile"><button class="knopf" onClick=${() => confirm('MCP-Verbindung trennen?') && api('/api/mcp/zuruecksetzen', { body: {} }).then(setM).catch(fehlerToast)}>MCP zurücksetzen</button></div>`;
 }
 

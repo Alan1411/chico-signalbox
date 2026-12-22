@@ -1,12 +1,14 @@
 // Dateimanager für deinen Cloud-Speicher (über rclone auf dem Server). Pfad steht in der Adresse: #/dateien/Ordner/Unterordner
 import { html, useState, useEffect } from '/vendor/preact-htm.js';
 import { Icon } from '../icons.js';
+import { SPRACHE } from '../sprache.js';
 import { api, toast, useRoute, geh, datumZeit, groesse, dateiHochladen } from '../util.js';
 import { Fehler, Skeleton, Leer, Dialog } from '../komponenten.js';
 import { TeilenDialog, LinksDialog } from './freigaben.js';
 import { SpeicherDialog } from './speicher.js';
 
 const ANSEHEN = /\.(pdf|png|jpe?g|gif|webp|heic|mp4|mov|mp3|m4a|wav|txt|md|json|csv|log)$/i;
+const LINKS = SPRACHE === 'pl' ? 'Linki' : 'Links'; // nicht über sprachen.json (data-roh am Knopf): dort ist „Links“ die Richtung (Left)
 const BILD = /\.(png|jpe?g|gif|webp)$/i;
 const ladenUrl = (p, inline) => `/api/dateien/laden?${inline ? 'inline=1&' : ''}pfad=${encodeURIComponent(p)}`;
 const verbinden = (a, b) => (a ? `${a}/${b}` : b);
@@ -78,7 +80,7 @@ export function Dateien() {
         ${cloud && html`<button class="knopf klein" onClick=${() => setSpeicherOffen(true)} title="Google Drive, iCloud, OneDrive, Dropbox und andere">Speicher verbinden</button>`}
         <button class="knopf klein" onClick=${neuerOrdner}><${Icon} n="ordnerPlus" /> Ordner</button>
         <button class="knopf klein" onClick=${() => setTeilen('senden')} title="Dateien oder Fotos im Original per Link verschicken"><${Icon} n="senden" /> Senden</button>
-        <button class="knopf klein" onClick=${() => setLinksOffen(true)} title="Freigabe-Links ansehen oder zurückziehen"><${Icon} n="link" /> Links${links ? ` (${links})` : ''}</button>
+        <button class="knopf klein" data-roh onClick=${() => setLinksOffen(true)} title="Freigabe-Links ansehen oder zurückziehen"><${Icon} n="link" /> ${LINKS}${links ? ` (${links})` : ''}</button>
         <label class="knopf klein primaer"><${Icon} n="upload" /> Hochladen<input type="file" multiple hidden onChange=${(e) => { hochladen([...e.target.files]); e.target.value = ''; }} /></label>
       </div>
     </div>
