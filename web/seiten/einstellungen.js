@@ -192,7 +192,7 @@ function Darstellung({ e }) {
       <span class="muted klein">Die Dateien werden auf dem Server gespeichert und gelten dann auf allen Geräten.</span>
     </div>
     ${bericht && html`<ul class="muted klein" style="margin:0 0 12px;padding-left:18px" aria-live="polite">${bericht.map((b) => html`<li><strong>${b.datei}</strong>: ${b.art === 'uebernommen' ? 'übernommen' : b.art === 'umbenannt' ? 'übernommen, umbenannt' : 'übersprungen'} – ${b.text}</li>`)}</ul>`}
-    ${wahl('Navigation', NAVIGATION, e.navigation || 'oben', (navigation) => ({ navigation }))}
+    ${wahl('Navigation', NAVIGATION, e.navigation || 'links', (navigation) => ({ navigation }))}
     ${look === 'winter' ? html`<div class="zeile" style="margin-bottom:12px"><span style="min-width:110px">Schneefall</span><span class="muted klein">Beim Design Winter schneit es immer.</span></div>`
       : wahl('Schneefall', [['aus', 'Aus'], ['an', 'An']], e.schnee === true ? 'an' : 'aus', (v) => ({ schnee: v === 'an' }))}
     ${look === 'tafel' ? html`

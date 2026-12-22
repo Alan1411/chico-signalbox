@@ -74,7 +74,7 @@ export function designAnwenden(e) {
     farben: eigen ? {} : lookFarbenVon(e, look.id),
   };
   h.dataset.look = d.look;
-  h.dataset.nav = NAVIGATION.some(([id]) => id === e?.navigation) ? e.navigation : 'oben';
+  h.dataset.nav = NAVIGATION.some(([id]) => id === e?.navigation) ? e.navigation : 'links';
   h.dataset.theme = d.theme;
   h.dataset.akzent = d.akzent;
   h.dataset.schrift = d.schrift;
