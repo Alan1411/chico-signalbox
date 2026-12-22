@@ -1,0 +1,9 @@
+{
+  "version": "0.3.37",
+  "datei": "chico-signalbox-0.3.37.exe",
+  "sha256": "e77055ae98cc5e832087dc0a011cead9ca9e5631ab88b9e42fd0a0e6d395e38b",
+  "signatur": "G2unlulIil+0RLNK1H9aT3EDA4dS3M13igC5qLadE/LUB3aICDn+0olXJ2pfXl+Un4StArPL7cBNSuH43V9lDw==",
+  "groesse": 27176448,
+  "datum": "2026-12-22T23:05:36.455Z",
+  "hinweis": "Server page (status, website monitor, calendar subscription, MCP), Converter (on your own server, no outside service), navigation on the left, English fixes. macOS: old version, not updated (the .dmg and macOS .tar.gz are the previous build)."
+}
