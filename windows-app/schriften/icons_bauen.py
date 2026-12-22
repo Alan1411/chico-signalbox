@@ -5,7 +5,7 @@ import math, re, pathlib
 
 WURZEL = pathlib.Path(__file__).resolve().parent.parent
 NAMEN = ['uebersicht', 'projekte', 'eingang', 'laeufe', 'tokens', 'statistik', 'bewerbung', 'kalender', 'dateien', 'zwischenablage',
-         'schloss', 'desktop', 'terminal', 'chat', 'waechter', 'besucher', 'server', 'drucker', 'einstellungen']
+         'schloss', 'desktop', 'terminal', 'chat', 'waechter', 'besucher', 'server', 'drucker', 'converter', 'einstellungen']
 
 quelle = (WURZEL.parent / 'web' / 'icons.js').read_text(encoding='utf-8')
 P = dict(re.findall(r"^\s+(\w+): '(.*)',?$", quelle, re.M))

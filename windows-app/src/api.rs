@@ -122,6 +122,26 @@ impl Api {
         self.auswerten(r, pfad)
     }
 
+    /// Converter: Datei hinschicken und warten, bis der Server fertig ist (kann Minuten dauern).
+    fn umwandeln_senden(&self, pfad: &str, datei: &std::path::Path) -> Result<ureq::Response, Fehler> {
+        let f = std::fs::File::open(datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht lesbar: {e}"))))?;
+        let laenge = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let r = self.mit_token(agent(Some(Duration::from_secs(660))).post(&self.url(pfad))).set("content-type", "application/octet-stream").set("content-length", &laenge.to_string()).send(f);
+        match r {
+            Ok(a) => Ok(a),
+            Err(ureq::Error::Status(code, a)) => Err(fehler_aus(code, a, false)),
+            Err(e) => Err(Fehler::Text(crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
+        }
+    }
+    pub fn umwandeln_json(&self, pfad: &str, datei: &std::path::Path) -> Result<Value, Fehler> {
+        self.umwandeln_senden(pfad, datei)?.into_json().map_err(|e| Fehler::Text(crate::sprache::t(&format!("Antwort nicht lesbar: {e}"))))
+    }
+    pub fn umwandeln_datei(&self, pfad: &str, datei: &std::path::Path, ziel: &std::path::Path) -> Result<(), Fehler> {
+        let antwort = self.umwandeln_senden(pfad, datei)?;
+        let mut aus = std::fs::File::create(ziel).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht anlegbar: {e}"))))?;
+        std::io::copy(&mut antwort.into_reader(), &mut aus).map(|_| ()).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Download abgebrochen: {e}"))))
+    }
+
     /// Große Datei (Login-Chat, bis 50 GB): meldet den Fortschritt (gesendet, gesamt) und wartet lange auf die Antwort,
     /// weil der Server erst antwortet, wenn alles im Speicher ist. `gast` ist leer, wenn der Besitzer hochlädt.
     pub fn hochladen_gross(&self, pfad: &str, datei: &std::path::Path, gast: &str, fortschritt: impl FnMut(u64, u64)) -> Result<Value, Fehler> {

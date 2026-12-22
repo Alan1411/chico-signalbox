@@ -1168,5 +1168,17 @@
   "voll etwa {}": ["full around {}", "pełny ok. {}"],
   "reicht bis zum Reset": ["lasts until reset", "wystarczy do resetu"],
   "Reset {}": ["Reset {}", "Reset {}"],
-  "Noch keine aktuellen Token-Checks (kz tokencheck).": ["No current token checks yet (kz tokencheck).", "Brak aktualnych kontroli tokenów (kz tokencheck)."]
+  "Noch keine aktuellen Token-Checks (kz tokencheck).": ["No current token checks yet (kz tokencheck).", "Brak aktualnych kontroli tokenów (kz tokencheck)."],
+  "Converter": ["Converter", "Konwerter"],
+  "Umwandeln": ["Convert", "Konwertuj"],
+  "Wandelt um …": ["Converting …", "Konwertowanie …"],
+  "Dateien wählen": ["Choose files", "Wybierz pliki"],
+  "Dateien hierher ziehen oder auswählen. Bilder bleiben auf diesem Gerät. Alles andere geht zum Umwandeln an deinen Server und wird dort nicht gespeichert.": ["Drag files here or choose them. Images stay on this device. Everything else is sent to your server for conversion and is not stored there.", "Przeciągnij pliki tutaj lub wybierz je. Obrazy zostają na tym urządzeniu. Reszta trafia do konwersji na twój serwer i nie jest tam zapisywana."],
+  "Bitte nur Dateien einer Sorte auf einmal wählen.": ["Please choose only one kind of file at a time.", "Wybierz naraz tylko pliki jednego rodzaju."],
+  "Fertig, liegt in den Downloads": ["Done, saved to Downloads", "Gotowe, zapisano w Pobranych"],
+  "PNG (jede Seite ein Bild)": ["PNG (one image per page)", "PNG (każda strona jako obraz)"],
+  "MP3 (nur Ton)": ["MP3 (audio only)", "MP3 (tylko dźwięk)"],
+  "WAV (nur Ton)": ["WAV (audio only)", "WAV (tylko dźwięk)"],
+  "GIF (höchstens 30 Sekunden)": ["GIF (30 seconds max)", "GIF (maks. 30 sekund)"],
+  "PDF (alle Bilder in einer Datei)": ["PDF (all images in one file)", "PDF (wszystkie obrazy w jednym pliku)"]
 }

@@ -4,6 +4,7 @@ pub mod anmeldedaten;
 pub mod bewerbungen;
 pub mod chats;
 pub mod dateien;
+pub mod converter;
 pub mod drucker;
 pub mod eingang;
 pub mod einstellungen;
@@ -46,6 +47,7 @@ pub struct Zustand {
     pub besucher: besucher::Zustand,
     pub server: server::Zustand,
     pub drucker: drucker::Zustand,
+    pub converter: converter::Zustand,
 }
 
 /// Seite 1 bis 16; `projekt` ist gesetzt, wenn ein Projekt geöffnet ist.
@@ -70,7 +72,8 @@ pub fn zeige(nr: usize, projekt: Option<&str>, ui: &mut Ui, k: &mut Kontext, z: 
         (16, _) => besucher::zeige(ui, k, &mut z.besucher),
         (17, _) => server::zeige(ui, k, &mut z.server),
         (18, _) => drucker::zeige(ui, k, &mut z.drucker),
-        (19, _) => einstellungen::zeige(ui, k, &mut z.einstellungen),
+        (19, _) => converter::zeige(ui, k, &mut z.converter),
+        (20, _) => einstellungen::zeige(ui, k, &mut z.einstellungen),
         (n, _) => noch_nicht(ui, n),
     }
 }
