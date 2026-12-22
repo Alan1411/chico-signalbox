@@ -99,7 +99,7 @@ pub struct Design {
 
 impl Default for Design {
     fn default() -> Self {
-        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new(), look: "werkstatt".into(), navigation: "oben".into(), schnee: false, look_akzent: String::new(), look_schrift: String::new() }
+        Self { theme: "dunkel".into(), akzent: "orange".into(), durchsicht: 0, sprache: "en".into(), schrift: "tafel".into(), schriftfarbe: String::new(), grundfarbe: String::new(), look: "werkstatt".into(), navigation: "links".into(), schnee: false, look_akzent: String::new(), look_schrift: String::new() }
     }
 }
 
@@ -113,7 +113,7 @@ impl Design {
         let id_ok = (2..=32).contains(&self.look.len()) && self.look.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
         // eigene Designs kommen erst nach der Anmeldung vom Server: eine gültig geformte Id bleibt stehen (unbekannt = Werkstatt)
         if !id_ok { self.look = "werkstatt".into(); }
-        if !matches!(self.navigation.as_str(), "oben" | "links" | "rechts" | "unten") { self.navigation = "oben".into(); }
+        if !matches!(self.navigation.as_str(), "oben" | "links" | "rechts" | "unten") { self.navigation = "links".into(); }
         if self.look == "tafel" { self.look_akzent.clear(); self.look_schrift.clear(); }
         for farbe in [&mut self.schriftfarbe, &mut self.grundfarbe, &mut self.look_akzent, &mut self.look_schrift] {
             if crate::theme::hex_farbe(farbe).is_none() { farbe.clear(); }

@@ -29,12 +29,8 @@ Dziesięć motywów, nawigacja z boku lub na dole, opcjonalnie śnieg i rosnące
 
 ## Na Macu
 
-Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału. Te dwa obrazy pokazują niemiecki interfejs.
+Aplikacja dla macOS ma menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału.
 
-<p>
-<img src="docs/screenshots/mac-window.png" alt="Aplikacja dla macOS" width="68%" />
-<img src="docs/screenshots/mac-menu.png" alt="Menu na pasku macOS" width="19%" />
-</p>
 
 ## Instalacja
 

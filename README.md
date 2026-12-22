@@ -29,12 +29,8 @@ Ten designs, with side or bottom navigation, optional snow and growing bars. You
 
 ## On the Mac
 
-The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour. These two pictures show the German interface.
+The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour.
 
-<p>
-<img src="docs/screenshots/mac-window.png" alt="The macOS app" width="68%" />
-<img src="docs/screenshots/mac-menu.png" alt="Menu bar panel on macOS" width="19%" />
-</p>
 
 ## Install
 
