@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: die Übersicht in der Desktop-App" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox als Leuchtschild mit Schnee, darunter die Übersicht der App" width="100%" />
 
-[English](README.md) · **Deutsch** · [Polski](README.pl.md)
+[Website](https://chico-signalbox.cc) · [English](README.md) · **Deutsch** · [Polski](README.pl.md)
 
 ![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
 ![Plattformen](https://img.shields.io/badge/l%C3%A4uft%20auf-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
@@ -16,35 +16,6 @@ Chico Signalbox ist eine selbst gehostete Tafel für die Arbeit mit Coding-KIs. 
 
 https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
-## Designs
-
-Zehn Designs, Navigation seitlich oder unten, auf Wunsch Schnee und wachsende Balken. Im Designer kannst du dir auch eine eigene Design-Datei bauen.
-
-<img src="docs/screenshots/designs.png" alt="Designs" width="100%" />
-
-<p>
-<img src="docs/screenshots/design-winter.png" alt="Winter" width="49%" />
-<img src="docs/screenshots/design-glut.png" alt="Glut" width="49%" />
-</p>
-
-## Auf dem Mac
-
-Die macOS-App hat ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe.
-
-
-## Installieren
-
-| System | Das lädst du | Dann |
-|---|---|---|
-| Windows | `chico-signalbox-….exe` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Starten. Die App fragt, wie du Signalbox nutzen willst. |
-| Linux | `chico-signalbox-linux-x86_64.deb` (oder `.tar.gz`) aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Adresse deines Signalbox-Servers eingeben. |
-| macOS | `chico-signalbox-macos.dmg` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Server-Adresse eingeben. Die App unter Systemeinstellungen → Datenschutz & Sicherheit erlauben. |
-| Server und Web-App, jedes System | `npx chico-signalbox` | Das Setup öffnet sich im Browser. |
-
-- Unter Windows wählst du „Lokal, auf diesem PC“, dann installiert die App den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server` und lädt Node.js nach, falls es fehlt). Ein Terminal brauchst du nicht.
-- Die Apps für Linux und macOS sind neu und wenig getestet. Sie verbinden sich mit einem vorhandenen Server. Für Token-Zahlen brauchen sie Node.js 22.5 oder neuer. Die macOS-App ist nicht von Apple beglaubigt.
-- Für `npx` brauchst du [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Signalbox landet in `~/chico-signalbox`, dann öffnet sich `http://localhost:4321/einrichtung.html`. Dort legst du Name, Passwort und Module fest. Für den Betrieb mit eigener Domain siehe [Auf dem eigenen Server installieren](#auf-dem-eigenen-server-installieren).
-
 ## Was sie kann
 
 Alle Daten in den Bildern sind erfunden. Die Bilder zeigen die englische Oberfläche.
@@ -53,27 +24,33 @@ Alle Daten in den Bildern sind erfunden. Die Bilder zeigen die englische Oberfl�
 
 Schreib eine Aufgabe, Idee, einen Fehler oder eine Frage auf. Deine KI holt sie ab, markiert sie als gelesen und notiert, was sie gemacht hat.
 
-<img src="docs/screenshots/inbox.png" alt="Eingang" width="820" />
+<img src="docs/screenshots/inbox.webp" alt="Eingang mit Feld für neue Aufgaben und einer Liste mit Ergebnissen" width="100%" />
 
 ### Projekte
 
 Status, Fortschritt und nächster Schritt für jedes Projekt, als Karten, Tabelle oder Kanban, mit Aufgaben, Notizen und Verlauf.
 
-<img src="docs/screenshots/projects.png" alt="Projekte" width="820" />
+<img src="docs/screenshots/projects.webp" alt="Projekte mit Status, nächstem Schritt und Fortschritt" width="100%" />
 
 ### Tokens
 
 Verbrauch pro Tag, Modell und Projekt, mit Cache-Anteil und geschätzten Kosten.
 
-<img src="docs/screenshots/tokens.png" alt="Tokens" width="820" />
+<img src="docs/screenshots/tokens.webp" alt="Token-Verbrauch pro Tag für Claude, Codex und Antigravity" width="100%" />
+
+### Statistiken
+
+Commits, erledigte Aufgaben und KI-Sitzungen pro Tag, Aufgaben pro Woche und Fortschritt im Verlauf.
+
+<img src="docs/screenshots/statistics.webp" alt="Statistiken mit der Aktivität im Jahr" width="100%" />
 
 ### Bewerbungen und Fristen
 
 Zwei Module zum Zuschalten: Bewerbungen verfolgen, außerdem Abos und Termine, die auslaufen.
 
 <p>
-<img src="docs/screenshots/applications.png" alt="Bewerbungen und Fristen" width="49%" />
-<img src="docs/screenshots/deadlines.png" alt="Bewerbungen und Fristen" width="49%" />
+<img src="docs/screenshots/applications.webp" alt="Bewerbungen mit Status und nächstem Schritt" width="49%" />
+<img src="docs/screenshots/deadlines.webp" alt="Fristen und Abos mit Preisen" width="49%" />
 </p>
 
 <details>
@@ -100,6 +77,46 @@ Immer an: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest d
 Chats, Terminal und Remote-Desktop bleiben gesperrt, bis du sie unter **Einstellungen → Sicherheit** einschaltest.
 
 </details>
+
+## Designs
+
+Zehn Designs, die Navigation auf jeder Seite, auf Wunsch mit Schnee. Im Designer kannst du dir auch eine eigene Design-Datei bauen. Die Bilder hier zeigen „Werkstatt“, das Standard-Design, mit eingeschaltetem Schnee.
+
+<img src="docs/screenshots/designs.webp" alt="Dieselbe Seite in allen zehn Designs, je ein Streifen" width="100%" />
+
+<details>
+<summary><b>Alle zehn Designs einzeln</b></summary>
+
+Werkstatt, Winter, Glut, Papier, Studio, Nachtzug, Fusion, Abfahrtstafel, Galerie, Sog
+
+<p>
+<img src="docs/screenshots/design-werkstatt.webp" alt="Werkstatt" width="49%" />
+<img src="docs/screenshots/design-winter.webp" alt="Winter" width="49%" />
+<img src="docs/screenshots/design-glut.webp" alt="Glut" width="49%" />
+<img src="docs/screenshots/design-papier.webp" alt="Papier" width="49%" />
+<img src="docs/screenshots/design-studio.webp" alt="Studio" width="49%" />
+<img src="docs/screenshots/design-nachtzug.webp" alt="Nachtzug" width="49%" />
+<img src="docs/screenshots/design-fusion.webp" alt="Fusion" width="49%" />
+<img src="docs/screenshots/design-tafel.webp" alt="Abfahrtstafel" width="49%" />
+<img src="docs/screenshots/design-galerie.webp" alt="Galerie" width="49%" />
+<img src="docs/screenshots/design-sog.webp" alt="Sog" width="49%" />
+</p>
+
+</details>
+
+## Installieren
+
+| System | Das lädst du | Dann |
+|---|---|---|
+| Windows | `chico-signalbox-….exe` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Starten. Die App fragt, wie du Signalbox nutzen willst. |
+| Linux | `chico-signalbox-linux-x86_64.deb` (oder `.tar.gz`) aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Adresse deines Signalbox-Servers eingeben. |
+| macOS | `chico-signalbox-macos.dmg` aus dem [neuesten Release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Server-Adresse eingeben. Die App unter Systemeinstellungen → Datenschutz & Sicherheit erlauben. |
+| Server und Web-App, jedes System | `npx chico-signalbox` | Das Setup öffnet sich im Browser. |
+
+- Unter Windows wählst du „Lokal, auf diesem PC“, dann installiert die App den Server selbst (nach `%LOCALAPPDATA%\ChicoSignalbox\server` und lädt Node.js nach, falls es fehlt). Ein Terminal brauchst du nicht.
+- Die Apps für Linux und macOS sind neu und wenig getestet. Sie verbinden sich mit einem vorhandenen Server. Für Token-Zahlen brauchen sie Node.js 22.5 oder neuer. Die macOS-App ist nicht von Apple beglaubigt.
+- Für `npx` brauchst du [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Signalbox landet in `~/chico-signalbox`, dann öffnet sich `http://localhost:4321/einrichtung.html`. Dort legst du Name, Passwort und Module fest. Für den Betrieb mit eigener Domain siehe [Auf dem eigenen Server installieren](#auf-dem-eigenen-server-installieren).
+- Die macOS-App hat außerdem ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe.
 
 ## Unterstützte KI-Tools
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox: the overview in the desktop app" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="Chico Signalbox as a lamp sign with snow on it, and the overview page of the app below" width="100%" />
 
-**English** · [Deutsch](README.de.md) · [Polski](README.pl.md)
+[Website](https://chico-signalbox.cc) · **English** · [Deutsch](README.de.md) · [Polski](README.pl.md)
 
 ![Node 22.5+](https://img.shields.io/badge/Node-22.5%2B-339933)
 ![Platforms](https://img.shields.io/badge/runs%20on-Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-555)
@@ -16,37 +16,6 @@ Chico Signalbox is a self-hosted board for working with coding AIs. You write do
 
 https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
-
-
-## Designs
-
-Ten designs, with side or bottom navigation, optional snow and growing bars. You can also build your own design file in the designer.
-
-<img src="docs/screenshots/designs.png" alt="Designs" width="100%" />
-
-<p>
-<img src="docs/screenshots/design-winter.png" alt="Winter" width="49%" />
-<img src="docs/screenshots/design-glut.png" alt="Glut" width="49%" />
-</p>
-
-## On the Mac
-
-The macOS app has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour.
-
-
-## Install
-
-| System | Get this | Then |
-|---|---|---|
-| Windows | `chico-signalbox-….exe` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Run it. It asks how you want to use Signalbox. |
-| Linux | `chico-signalbox-linux-x86_64.deb` (or `.tar.gz`) from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter the address of your Signalbox server. |
-| macOS | `chico-signalbox-macos.dmg` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter your server address. Allow the app under System Settings → Privacy & Security. |
-| Server and web app, any system | `npx chico-signalbox` | The setup opens in your browser. |
-
-- On Windows, choose "Local, on this PC" and the app installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, and downloads Node.js if it is missing). No terminal needed.
-- The Linux and macOS apps are new and little tested. They connect to an existing server. For token numbers they need Node.js 22.5 or newer. The macOS app is not notarised.
-- For `npx` you need [Node.js](https://nodejs.org) 22.5 or newer and Git. It puts Signalbox into `~/chico-signalbox` and opens `http://localhost:4321/einrichtung.html`, where you set your name, password and modules. To run it on your own domain, see [Install on your own server](#install-on-your-own-server).
-
 ## What it does
 
 All data in the screenshots is made up.
@@ -55,27 +24,33 @@ All data in the screenshots is made up.
 
 Write down a task, idea, bug or question. Your AI picks it up, marks it as read and notes what it did.
 
-<img src="docs/screenshots/inbox.png" alt="Inbox" width="820" />
+<img src="docs/screenshots/inbox.webp" alt="Inbox with a field for new tasks and a list of tasks with their results" width="100%" />
 
 ### Projects
 
 Status, progress and the next step for every project, as cards, table or kanban, with tasks, notes and history.
 
-<img src="docs/screenshots/projects.png" alt="Projects" width="820" />
+<img src="docs/screenshots/projects.webp" alt="Projects with status, next step and progress" width="100%" />
 
 ### Tokens
 
 Usage per day, model and project, with cache share and estimated cost.
 
-<img src="docs/screenshots/tokens.png" alt="Tokens" width="820" />
+<img src="docs/screenshots/tokens.webp" alt="Token usage per day for Claude, Codex and Antigravity" width="100%" />
+
+### Statistics
+
+Commits, finished tasks and AI sessions per day, tasks per week and progress over time.
+
+<img src="docs/screenshots/statistics.webp" alt="Statistics with activity over the year" width="100%" />
 
 ### Applications and deadlines
 
 Two optional modules: keep track of job applications, and of subscriptions and dates that run out.
 
 <p>
-<img src="docs/screenshots/applications.png" alt="Applications and deadlines" width="49%" />
-<img src="docs/screenshots/deadlines.png" alt="Applications and deadlines" width="49%" />
+<img src="docs/screenshots/applications.webp" alt="Job applications with status and next step" width="49%" />
+<img src="docs/screenshots/deadlines.webp" alt="Deadlines and subscriptions with prices" width="49%" />
 </p>
 
 <details>
@@ -102,6 +77,46 @@ Always on: overview, projects, inbox, settings. Turn everything else on or off i
 Chats, terminal and remote desktop stay locked until you turn them on under **Settings → Security**.
 
 </details>
+
+## Designs
+
+Ten designs, with the navigation on any side and snow if you like. You can also build your own design file in the designer. The pictures here use Workshop, the default, with snow turned on.
+
+<img src="docs/screenshots/designs.webp" alt="The same page in all ten designs, one strip each" width="100%" />
+
+<details>
+<summary><b>All ten designs, one by one</b></summary>
+
+Workshop, Winter, Ember, Paper, Studio, Night train, Fusion, Departure board, Gallery, Pull
+
+<p>
+<img src="docs/screenshots/design-werkstatt.webp" alt="Workshop" width="49%" />
+<img src="docs/screenshots/design-winter.webp" alt="Winter" width="49%" />
+<img src="docs/screenshots/design-glut.webp" alt="Ember" width="49%" />
+<img src="docs/screenshots/design-papier.webp" alt="Paper" width="49%" />
+<img src="docs/screenshots/design-studio.webp" alt="Studio" width="49%" />
+<img src="docs/screenshots/design-nachtzug.webp" alt="Night train" width="49%" />
+<img src="docs/screenshots/design-fusion.webp" alt="Fusion" width="49%" />
+<img src="docs/screenshots/design-tafel.webp" alt="Departure board" width="49%" />
+<img src="docs/screenshots/design-galerie.webp" alt="Gallery" width="49%" />
+<img src="docs/screenshots/design-sog.webp" alt="Pull" width="49%" />
+</p>
+
+</details>
+
+## Install
+
+| System | Get this | Then |
+|---|---|---|
+| Windows | `chico-signalbox-….exe` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Run it. It asks how you want to use Signalbox. |
+| Linux | `chico-signalbox-linux-x86_64.deb` (or `.tar.gz`) from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter the address of your Signalbox server. |
+| macOS | `chico-signalbox-macos.dmg` from the [latest release](https://github.com/Alan1411/chico-signalbox/releases/latest) | Enter your server address. Allow the app under System Settings → Privacy & Security. |
+| Server and web app, any system | `npx chico-signalbox` | The setup opens in your browser. |
+
+- On Windows, choose "Local, on this PC" and the app installs the server itself (into `%LOCALAPPDATA%\ChicoSignalbox\server`, and downloads Node.js if it is missing). No terminal needed.
+- The Linux and macOS apps are new and little tested. They connect to an existing server. For token numbers they need Node.js 22.5 or newer. The macOS app is not notarised.
+- For `npx` you need [Node.js](https://nodejs.org) 22.5 or newer and Git. It puts Signalbox into `~/chico-signalbox` and opens `http://localhost:4321/einrichtung.html`, where you set your name, password and modules. To run it on your own domain, see [Install on your own server](#install-on-your-own-server).
+- The macOS app also has a menu bar panel with open tasks, the inbox count, transparency, dark mode and the signal colour.
 
 ## Chat on the sign-in page
 
