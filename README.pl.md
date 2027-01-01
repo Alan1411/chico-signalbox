@@ -20,6 +20,12 @@ https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
 Wszystkie dane na zrzutach są zmyślone. Zrzuty pokazują angielski interfejs.
 
+### Przegląd
+
+Jedna strona na cały dzień, na komputerze bez przewijania. U góry wpisujesz nowe zadanie. Niżej każda lampka oznacza tę samą liczbę tokenów: kolor to narzędzie AI, grupa to projekt. Dalej widać następny krok każdego projektu, godziny pracy i ostatnie zmiany. Wszystko możesz ukryć albo przestawić.
+
+<img src="docs/screenshots/overview.webp" alt="Przegląd z polem na nowe zadanie, lampkami tokenów dla projektów, następnymi krokami, godzinami pracy i ostatnimi zmianami" width="100%" />
+
 ### Skrzynka
 
 Zapisz zadanie, pomysł, błąd albo pytanie. Twoje AI je odbiera, oznacza jako przeczytane i notuje, co zrobiło.
@@ -65,7 +71,7 @@ Zawsze włączone: przegląd, projekty, skrzynka, ustawienia. Resztę włączasz
 | `zwischenablage` | historia schowka i fragmenty | Windows do obserwowania |
 | `anmeldedaten` | zaszyfrowana lista haseł | |
 | `chats` | pytania do Claude na twoim PC. **Claude działa bez pytania o zgodę.** | Claude Code |
-| `dateien` | Google Drive, linki udostępniania | serwer, rclone |
+| `dateien` | pliki z Google Drive, iCloud, OneDrive, Dropbox, Nextcloud, SFTP, SMB, S3 i innych („Połącz dysk” na stronie Pliki), linki udostępniania | rclone |
 | `rdp`, `terminal` | pulpit zdalny, terminal serwera | serwer, guacd, python3 |
 | `waechter`, `besucher` | wykrywanie ataków, liczba odwiedzin | serwer |
 | `briefing` | poranna wiadomość na telefon | serwer |
@@ -80,7 +86,7 @@ Czaty, terminal i pulpit zdalny są zablokowane, dopóki nie włączysz ich w **
 
 ## Motywy
 
-Dziesięć motywów, nawigacja z dowolnej strony, opcjonalnie śnieg. W projektancie możesz też przygotować własny plik motywu. Zrzuty pokazują „Warsztat”, motyw domyślny, z włączonym śniegiem.
+Dziesięć motywów, wszystkie z zaokrąglonymi kartami i lampkami zamiast linii. Aplikacja webowa oraz aplikacje dla Windows, Linuksa i macOS wyglądają tak samo. Nawigację umieszczasz z dowolnej strony, a jeśli chcesz, pada śnieg. W projektancie możesz też przygotować własny plik motywu. Zrzuty pokazują „Warsztat”, motyw domyślny, z włączonym śniegiem.
 
 <img src="docs/screenshots/designs.webp" alt="Ta sama strona we wszystkich dziesięciu motywach, po jednym pasku" width="100%" />
 
@@ -115,8 +121,16 @@ Warsztat, Zima, Żar, Papier, Studio, Nocny pociąg, Fuzja, Tablica odjazdów, G
 
 - W Windows wybierz „Lokalnie, na tym komputerze”, a aplikacja sama zainstaluje serwer (w `%LOCALAPPDATA%\ChicoSignalbox\server`, i pobierze Node.js, jeśli go brakuje). Terminal nie jest potrzebny.
 - Aplikacje dla Linuksa i macOS są nowe i mało przetestowane. Łączą się z istniejącym serwerem. Do liczby tokenów potrzebują Node.js 22.5 lub nowszego. Aplikacja dla macOS nie jest notaryzowana przez Apple.
-- Do `npx` potrzebujesz [Node.js](https://nodejs.org) 22.5 lub nowszego oraz Gita. Signalbox trafi do `~/chico-signalbox` i otworzy się `http://localhost:4321/einrichtung.html`, gdzie ustawisz nazwę, hasło i moduły.
+- Do `npx` potrzebujesz [Node.js](https://nodejs.org) 22.5 lub nowszego oraz Gita. Signalbox trafi do `~/chico-signalbox` i otworzy się `http://localhost:4321/einrichtung.html`, gdzie ustawisz nazwę, hasło i moduły. Uruchomienie z własną domeną opisuje sekcja [Instalacja na własnym serwerze](#instalacja-na-własnym-serwerze).
 - Aplikacja dla macOS ma też menu na pasku z otwartymi zadaniami, liczbą wpisów w skrzynce, przezroczystością, ciemnym motywem i kolorem sygnału.
+
+## Czat na stronie logowania
+
+Ustawienia → „Czat na stronie logowania”: ustaw 4-cyfrowy PIN. Kto go zna, może tam czytać i pisać wiadomości bez konta. Bez PIN-u czat jest wyłączony. Liczba błędnych PIN-ów jest ograniczona (5 na adres w ciągu 15 minut, łącznie 30 dziennie), podobnie jak liczba wiadomości.
+
+## Pamięć w chmurze
+
+Otwórz stronę Pliki i kliknij „Połącz dysk”. Dla Google Drive, OneDrive i Dropbox na serwerze wklejasz tekst, który `rclone authorize "drive"` (albo `onedrive`, `dropbox`) wypisze na twoim komputerze. Jednocześnie aktywna jest jedna pamięć. iCloud działa eksperymentalnie: wymaga hasła Apple i kodu 2FA, zaawansowana ochrona danych musi być wyłączona, a połączenie trzeba odnawiać mniej więcej co 30 dni.
 
 ## Obsługiwane narzędzia AI
 
@@ -225,9 +239,9 @@ Przy własnym serwerze liczby pochodzą z mostka PC. Sprawdź, czy działa (apli
 </details>
 
 <details>
-<summary><b>Windows ostrzega przed plikiem instalacyjnym</b></summary>
+<summary><b>Windows ostrzega przed aplikacją</b></summary>
 
-Plik instalacyjny nie ma podpisu kodu, dlatego SmartScreen ostrzega.
+Aplikacja i plik instalacyjny nie mają podpisu kodu, dlatego SmartScreen ostrzega.
 
 </details>
 

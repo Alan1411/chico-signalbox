@@ -20,6 +20,12 @@ https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
 Alle Daten in den Bildern sind erfunden. Die Bilder zeigen die englische Oberfläche.
 
+### Übersicht
+
+Eine Seite für den Tag, am Computer ganz ohne Scrollen. Oben tippst du eine neue Aufgabe ein. Darunter steht jede Lampe für gleich viele Tokens: Die Farbe ist das KI-Tool, die Gruppe das Projekt. Dann kommen der nächste Schritt jedes Projekts, deine Arbeitszeiten und die letzten Änderungen. Du kannst alles ausblenden und umsortieren.
+
+<img src="docs/screenshots/overview.webp" alt="Übersicht mit Feld für eine neue Aufgabe, Token-Lampen je Projekt, nächsten Schritten, Arbeitszeiten und letzten Änderungen" width="100%" />
+
 ### Eingang
 
 Schreib eine Aufgabe, Idee, einen Fehler oder eine Frage auf. Deine KI holt sie ab, markiert sie als gelesen und notiert, was sie gemacht hat.
@@ -65,7 +71,7 @@ Immer an: Übersicht, Projekte, Eingang, Einstellungen. Alles andere schaltest d
 | `zwischenablage` | Verlauf der Zwischenablage und Snippets | Windows für den Wächter |
 | `anmeldedaten` | verschlüsselte Passwortliste | |
 | `chats` | Claude auf deinem PC fragen. **Claude arbeitet ohne Rückfragen.** | Claude Code |
-| `dateien` | Google Drive, Freigabe-Links | Server, rclone |
+| `dateien` | Dateien aus Google Drive, iCloud, OneDrive, Dropbox, Nextcloud, SFTP, SMB, S3 und mehr („Speicher verbinden“ auf der Seite Dateien), Freigabe-Links | rclone |
 | `rdp`, `terminal` | Remote-Desktop, Server-Terminal | Server, guacd, python3 |
 | `waechter`, `besucher` | Angriffserkennung, Besucherzahlen | Server |
 | `briefing` | Morgenmeldung aufs Handy | Server |
@@ -80,7 +86,7 @@ Chats, Terminal und Remote-Desktop bleiben gesperrt, bis du sie unter **Einstell
 
 ## Designs
 
-Zehn Designs, die Navigation auf jeder Seite, auf Wunsch mit Schnee. Im Designer kannst du dir auch eine eigene Design-Datei bauen. Die Bilder hier zeigen „Werkstatt“, das Standard-Design, mit eingeschaltetem Schnee.
+Zehn Designs, alle mit runden Feldern und Lampen statt Strichen. Die Web-App und die Apps für Windows, Linux und macOS sehen gleich aus. Die Navigation sitzt, wo du willst, und auf Wunsch schneit es. Im Designer kannst du dir auch eine eigene Design-Datei bauen. Die Bilder hier zeigen „Werkstatt“, das Standard-Design, mit eingeschaltetem Schnee.
 
 <img src="docs/screenshots/designs.webp" alt="Dieselbe Seite in allen zehn Designs, je ein Streifen" width="100%" />
 
@@ -117,6 +123,14 @@ Werkstatt, Winter, Glut, Papier, Studio, Nachtzug, Fusion, Abfahrtstafel, Galeri
 - Die Apps für Linux und macOS sind neu und wenig getestet. Sie verbinden sich mit einem vorhandenen Server. Für Token-Zahlen brauchen sie Node.js 22.5 oder neuer. Die macOS-App ist nicht von Apple beglaubigt.
 - Für `npx` brauchst du [Node.js](https://nodejs.org) 22.5 oder neuer und Git. Signalbox landet in `~/chico-signalbox`, dann öffnet sich `http://localhost:4321/einrichtung.html`. Dort legst du Name, Passwort und Module fest. Für den Betrieb mit eigener Domain siehe [Auf dem eigenen Server installieren](#auf-dem-eigenen-server-installieren).
 - Die macOS-App hat außerdem ein Menü in der Menüleiste mit offenen Aufgaben, Eingang, Durchsichtigkeit, dunklem Design und Signalfarbe.
+
+## Chat auf der Login-Seite
+
+Einstellungen → „Chat auf der Login-Seite“: Leg eine 4-stellige PIN fest. Wer sie kennt, kann dort ohne Konto Nachrichten lesen und schreiben. Ohne PIN ist der Chat aus. Falsche PINs sind begrenzt (5 pro Adresse in 15 Minuten, 30 am Tag insgesamt), Nachrichten auch.
+
+## Cloud-Speicher
+
+Öffne die Seite Dateien und klick auf „Speicher verbinden“. Für Google Drive, OneDrive und Dropbox auf einem Server fügst du den Text ein, den `rclone authorize "drive"` (oder `onedrive`, `dropbox`) auf deinem eigenen PC ausgibt. Es ist immer ein Speicher aktiv. iCloud ist experimentell: Es braucht dein Apple-Passwort und den 2FA-Code, der erweiterte Datenschutz muss aus sein, und etwa alle 30 Tage musst du neu verbinden.
 
 ## Unterstützte KI-Tools
 
@@ -225,9 +239,9 @@ Mit eigenem Server kommen die Zahlen von der PC-Brücke. Prüfen, ob sie läuft 
 </details>
 
 <details>
-<summary><b>Windows warnt vor der Setup-Datei</b></summary>
+<summary><b>Windows warnt vor der App</b></summary>
 
-Die Setup-Datei ist nicht code-signiert, deshalb warnt SmartScreen.
+App und Setup-Datei sind nicht code-signiert, deshalb warnt SmartScreen.
 
 </details>
 

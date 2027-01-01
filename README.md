@@ -20,6 +20,12 @@ https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
 
 All data in the screenshots is made up.
 
+### Overview
+
+One page for the day, and on a computer it fits without scrolling. At the top you type a new task. Below it, every lamp stands for the same number of tokens: the colour is the AI tool, the group is the project. Then come the next step of each project, the hours you worked and the latest changes. You can hide and rearrange all of it.
+
+<img src="docs/screenshots/overview.webp" alt="Overview with a field for a new task, token lamps per project, next steps, working hours and recent changes" width="100%" />
+
 ### Inbox
 
 Write down a task, idea, bug or question. Your AI picks it up, marks it as read and notes what it did.
@@ -80,7 +86,7 @@ Chats, terminal and remote desktop stay locked until you turn them on under **Se
 
 ## Designs
 
-Ten designs, with the navigation on any side and snow if you like. You can also build your own design file in the designer. The pictures here use Workshop, the default, with snow turned on.
+Ten designs, all with round cards and lamps instead of lines. The web app and the apps for Windows, Linux and macOS look the same. Put the navigation on any side and add snow if you like. You can also build your own design file in the designer. The pictures here use Workshop, the default, with snow turned on.
 
 <img src="docs/screenshots/designs.webp" alt="The same page in all ten designs, one strip each" width="100%" />
 
@@ -233,9 +239,9 @@ With your own server the numbers come from the PC bridge. Check that it is runni
 </details>
 
 <details>
-<summary><b>Windows warns about the setup file</b></summary>
+<summary><b>Windows warns about the app</b></summary>
 
-The setup file is not code-signed, so SmartScreen shows a warning.
+The app and the setup file are not code-signed, so SmartScreen shows a warning.
 
 </details>
 
