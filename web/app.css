@@ -670,20 +670,13 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
 .knopf { transition: background var(--t), border-color var(--t), color var(--t), transform 120ms ease; }
 .knopf:active { transform: scale(.96); }
 
-/* --- Übersicht ohne Scrollen (Wunsch des Nutzers): alles passt ins Fenster. Anzeigezellen in einer Zeile, darunter zwei Spalten;
-   „Was soll Claude machen?“ und „Letzte Änderungen“ füllen die Resthöhe, die Liste wird unten weich abgeschnitten.
-   Erst unter 620 px Höhe (oder am Handy) darf die Seite wieder scrollen. --- */
+/* --- Übersicht; Aufbau ohne Scrollen und Lampen stehen in lampen.css --- */
 .ue > * + * { margin-top: var(--s4); }
-.ue-projekt { padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-.ue-naechster { margin: 2px 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ue-aenderungen { list-style: none; margin: 0; padding: 0; }
 .ue-aenderungen > li { display: flex; align-items: center; gap: var(--s2); height: 30px; border-bottom: 1px solid var(--border); }
 .ue-aenderungen .zeit { flex: none; width: 74px; color: var(--warn); font: 500 12px/1 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ue-aenderungen .ue-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ue-aenderungen .ue-wer { flex: none; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ue-haupt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: var(--s4); }
-.ue-spalte { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; min-height: 0; }
-.ue-haupt.ue-eine { grid-template-columns: 1fr; }
 /* Startseite anpassen (Einstellung `startseite`, web/startseite-modell.js) */
 .ue-fuss { display: flex; justify-content: flex-end; flex: none; }
 .ue-fuss .knopf { opacity: .7; }
@@ -694,18 +687,4 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
 .ue-werkzeug { display: flex; gap: 4px; padding: 4px; background: var(--card-2); border-bottom: 1px solid var(--border); flex: none; }
 .ue-werkzeug .knopf { min-width: 28px; justify-content: center; }
 .ue-werkzeug .knopf:last-child { margin-left: auto; }
-@media (min-width: 901px) and (min-height: 620px) {
-  .inhalt[data-seite="/"] { display: flex; flex-direction: column; overflow: hidden; }
-  .inhalt[data-seite="/"] > .ue { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s4); }
-  .ue > * + * { margin-top: 0; }
-  .ue-haupt { flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; }
-  .ue-haupt.ue-eine { grid-template-columns: 1fr; }
-  /* beim Anpassen darf die Seite scrollen, damit die Leisten nichts zusammendrücken */
-  .inhalt[data-seite="/"]:has(.ue-anpassen) { overflow: auto; }
-  .ue-anpassen .ue-fuellt { min-height: 200px; }
-  .ue-fuellt { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-  /* nur ganze Zeilen: was unten nicht mehr passt, bricht in eine zweite Spalte um, und die ist abgeschnitten */
-  .ue-fuellt > .ue-liste { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; }
-  .ue-fuellt > .ue-liste > * { width: 100%; flex: none; }
-  .kacheln { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-}
+@media (min-width: 901px) and (min-height: 620px) { .kacheln { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }

@@ -1,0 +1,90 @@
+/* Signallampen (seit 01.01.2027): runde, randlose Felder in allen Designs, auf der Übersicht runde Lampen statt Balken und Linien.
+   Liegt als letzte Schicht über theme.css und app.css; Farben und Schriften kommen weiter aus dem gewählten Design. :root:root hebt nur das Gewicht der Regel. */
+
+:root:root .karte > .karte-kopf { background: none; border: 0; }
+:root:root .karte > h2, :root:root .karte-kopf h2 { font-size: 18px; letter-spacing: -.025em; }
+:root:root .karte::after { display: none; }
+:root:root .kachel .titel { font-size: 13px; }
+:root:root .kachel .titel svg { display: none; }
+:root:root .ue-aenderungen > li { height: 36px; }
+:root:root .ue-aenderungen .zeit { color: var(--text-2); font: 400 13px/1 var(--font); }
+:root:root .balken > div { -webkit-mask: none; mask: none; }
+:root:root .karte textarea { resize: none; }
+:root:root .karte textarea ~ .zeile select { border-color: transparent; background-color: transparent; color: var(--text-2); padding-left: 4px; }
+:root:root select option { background: var(--card); color: var(--text); }
+:root:root .karte textarea ~ .zeile select:hover { color: var(--text); }
+:root:root .tabelle th { background: none; }
+:root:root .gleisnr { border: 0; background: none; }
+:root:root { --ki-claude: #e9865f; --feld: color-mix(in srgb, var(--text) 6%, var(--bg)); --schiene: color-mix(in srgb, var(--text) 22%, var(--bg)); }
+:root:root:is([data-theme="hell"], [data-theme="weiss"]) { --ki-claude: #c4552b; }
+:root:root :is(.karte, .projekt-karten) { border: 0; border-radius: 4px; background: var(--feld); padding: 22px 24px; box-shadow: none; }
+:root:root[data-glas] :is(.karte, .projekt-karten) { background: color-mix(in srgb, var(--feld) 84%, transparent); }
+:root:root .projekt-karten { padding: 0; }
+:root:root .karte > .karte-kopf { margin: 0 0 16px; padding: 0; min-height: 26px; }
+:root:root .kacheln { background: none; border: 0; gap: 4px; } :root:root .kachel { background: var(--feld); }
+:root:root .balken { height: 4px; border: 0; padding: 0; background: var(--schiene); } :root:root .balken > div { background: var(--text) !important; }
+:root:root .inhalt[data-seite="/"] { display: block; overflow: auto; }
+.gp-unten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .gp-unten > * { min-width: 0; }
+.gp-eingabe > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; }
+:root:root .gp-eingabe textarea { background: none; border: 0; box-shadow: none; padding: 0; min-height: 34px; height: 34px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; line-height: 34px; }
+.gp-eingabe textarea ~ .zeile { margin: 0 !important; } .gp-eingabe textarea ~ .zeile select { field-sizing: content; }
+.gp-kopf { display: flex; align-items: center; gap: 24px; margin-bottom: 14px; } .gp-zahl { font: 800 62px/1 var(--dot); letter-spacing: -.02em; white-space: nowrap; } .gp-kopf p span { display: block; } .gp-kopf p { margin: 0; color: var(--text-2); font-size: 14px; }
+.gp-zeit { margin-left: auto; align-self: flex-start; display: flex; gap: 18px; } .gp-zeit button { border: 0; background: none; padding: 6px 0; color: var(--text-2); cursor: pointer; border-bottom: 3px solid transparent; } .gp-zeit button:hover { color: var(--text); } .gp-zeit [aria-pressed="true"] { color: var(--text); font-weight: 600; border-color: var(--text); }
+.gp-lampen { display: grid; grid-template-columns: 52px repeat(24, 1fr); gap: 3px 2px; align-items: center; font-size: 12px; color: var(--text-2); } .gp-lampen .heute { color: var(--text); font-weight: 600; } .gp-lampen i { justify-self: center; width: calc(15px * var(--g)); height: calc(15px * var(--g)); border-radius: 50%; background: var(--schiene); } .gp-lampen .an { background: #ffb224; } :root:is([data-theme="hell"], [data-theme="weiss"]) .gp-lampen .an { background: #b06a00; } .gp-lampen > * { min-height: 2px; line-height: 17px; white-space: nowrap; } .gp-lampen small { font-size: 11px; text-align: center; }
+@media (max-width: 1000px) { .gp-eingabe > div { grid-template-columns: 1fr; gap: 12px; } .gp-kopf { flex-wrap: wrap; gap: 10px 20px; } .gp-zeit { margin: 0; width: 100%; } :root:root .karte { padding: 18px 16px; } }
+
+/* Gleisplan rund: große Radien, Pillen, runde Punkte, normale Ziffern */
+:root:root { --r-sm: 12px !important; --r: 24px !important; --r-lg: 28px !important; }
+:root:root :is(.karte, .projekt-karten) { border-radius: 30px; padding: 26px 30px; }
+:root:root .projekt-karten { padding: 0; } :root:root .kachel { border-radius: 24px; } :root:root .kacheln { gap: 10px; }
+:root:root .gp-eingabe { border-radius: 999px; padding: 16px 18px 16px 34px; }
+:root:root :is(.knopf, .suche-knopf, .gleis, .gruppe, .uhr, .abzeichen, .tag, .gleis .nr, .gleis .zahl) { border-radius: 999px; }
+:root:root .gleis { margin-inline: 4px; } :root:is([data-nav="oben"], [data-nav="unten"]) .gleise .gleis { border-color: transparent; margin-inline: 1px; }
+:root:root .gleis .nr { display: none !important; } :root:root .gleisnr { display: none; }
+:root:root :is(.ki-punkt, .led, .verbindung) { border-radius: 50%; } :root:root .abzeichen.punkt::before { border-radius: 50%; width: 8px; height: 8px; }
+:root:root .abzeichen { font: 500 13px/1.5 var(--font); letter-spacing: 0; }
+:root:root .balken, :root:root .balken > div { border-radius: 99px; } :root:root .balken { height: 8px; }
+:root:root :is(.fuss, .uhr, .kachel .wert) { font-family: var(--font); }
+:root:root .ue-aenderungen > li { border: 0; }
+.gp-zahl { color: inherit; text-decoration: none; font: 700 64px/1 var(--font); letter-spacing: -.05em; }
+.gp-zeit { gap: 2px; padding: 4px; border-radius: 99px; background: color-mix(in srgb, var(--text) 7%, transparent); } .gp-zeit button { border: 0; border-radius: 99px; padding: 7px 15px; } .gp-zeit [aria-pressed="true"] { background: var(--text); color: var(--bg); }
+@media (max-width: 1000px) {
+  :root:root .karte { border-radius: 26px; padding: 20px 18px; } :root:root .gp-eingabe { border-radius: 28px; padding: 20px; } }
+
+/* Signallampen: runde Punkte statt Linien */
+.lp-feld { --l: 19px; display: flex; flex-wrap: wrap; gap: 26px 48px; margin-top: 26px; } .lp-feld a { color: inherit; text-decoration: none; }
+.lp-gruppe { display: grid; grid-template-rows: repeat(7, var(--l)); grid-auto-flow: column; grid-auto-columns: var(--l); gap: 6px; margin-bottom: 14px; } .lp-gruppe i { border-radius: 50%; transition: transform .25s cubic-bezier(.2, .8, .2, 1); } .lp-feld a:hover i { transform: scale(.78); }
+.lp-feld strong { display: block; font-size: 17px; letter-spacing: -.025em; } .lp-feld span { font-size: 13.5px; color: var(--text-2); }
+.lp-legende { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 24px; font-size: 13.5px; color: var(--text-2); } .lp-legende i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; } .lp-legende b { color: var(--text); font-weight: 600; } .lp-eins { margin-left: auto; }
+.lp-projekt { display: grid; grid-template-columns: minmax(0, 1fr) auto 50px; gap: 4px 16px; align-items: center; padding: 0 0 20px; color: inherit; text-decoration: none; } .lp-projekt:last-child { padding-bottom: 0; }
+.lp-projekt strong { display: block; font-size: 17px; letter-spacing: -.025em; } .lp-projekt > div > span { display: block; font-size: 13.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-projekt > b { font-size: 18px; letter-spacing: -.03em; text-align: right; white-space: nowrap; }
+.lp-projekt .abzeichen { border: 0; background: none; padding: 0; justify-self: start; } .lp-projekt small { font-size: 13px; color: var(--text-2); }
+.lp-zehn { display: flex; gap: 5px; } .lp-zehn i { width: 17px; height: 17px; border-radius: 50%; background: color-mix(in srgb, var(--f) var(--an), var(--schiene)); }
+:root:root .fuss :is(.fuss-zelle) { border: 0; } :root:root .karte a.rechts, :root:root .ue-wer a { text-decoration: none; border: 0; }
+@media (max-width: 1000px) { .lp-feld { --l: 14px; gap: 24px 28px; } .lp-gruppe { gap: 5px; } .lp-eins { margin: 0; } } @media (max-width: 600px) { .lp-zehn i { width: 11px; height: 11px; } .lp-zehn { gap: 4px; } .lp-projekt { gap: 4px 10px; } }
+
+:root:root .projekt-karten > .projekt-karte { border-radius: 0; }
+
+/* Übersicht ohne Scrollen: alles rechnet mit der Fensterhöhe, Listen zeigen nur ganze Zeilen */
+@media (min-width: 1001px) and (min-height: 600px) {
+  :root:root .inhalt[data-seite="/"] { display: flex; flex-direction: column; overflow: hidden; padding-block: clamp(10px, 1.8dvh, 24px); }
+  .inhalt[data-seite="/"]:has(.ue-anpassen) { overflow: auto; } /* beim Anpassen darf die Seite scrollen */
+  .inhalt[data-seite="/"] > .ue { flex: 1; min-height: 0; margin-top: clamp(0px, 1.2dvh, 14px); display: flex; flex-direction: column; gap: clamp(8px, 1.2dvh, 12px); } .ue > * { flex: none; margin: 0 !important; }
+  .ue > .gp-unten { flex: 1; min-height: 0; display: flex; gap: clamp(8px, 1.2dvh, 12px); } .gp-unten > * { flex: 1 1 0; } .gp-unten > :has(.gp-liste) { flex-grow: 1.25; } .ue-anpassen > .gp-unten { flex: none; height: 320px; }
+  :root:root .ue .karte:not(.gp-eingabe, .ue-leiste) { padding: clamp(12px, 2.2dvh, 26px) 26px; }
+  :root:root .ue .gp-eingabe { padding-block: clamp(6px, 1.3dvh, 16px); }
+  :root:root .ue .karte-kopf { margin-bottom: clamp(6px, 1.4dvh, 16px); flex: none; }
+  .ue-block > .karte { flex: 1; } .gp-unten .karte { min-width: 0; min-height: 0; margin: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .gp-breit { container-type: inline-size; } .gp-kopf { margin-bottom: 0; } .gp-zahl { font-size: clamp(38px, 6.6dvh, 64px); }
+  .lp-feld { --l: min(2dvh, 1.4cqw, 20px); flex-wrap: nowrap; gap: 3cqw; margin-top: clamp(8px, 2dvh, 26px); } .lp-feld a { min-width: 0; } .lp-gruppe { gap: calc(var(--l) * .3); margin-bottom: clamp(4px, 1dvh, 14px); } .lp-feld strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lp-reihe { display: flex; justify-content: space-between; gap: 3cqw; } .lp-reihe .lp-feld { min-width: 0; } .lp-legende { flex: none; flex-direction: column; flex-wrap: nowrap; gap: clamp(5px, 1.1dvh, 12px); margin-top: clamp(8px, 2dvh, 26px); } .lp-eins { margin: 0; }
+  .gp-liste, .ue .ue-aenderungen { flex: 1; min-height: 0; display: flex; flex-flow: column wrap; align-content: flex-start; overflow: hidden; } .gp-liste > *, .ue .ue-aenderungen > li { width: 100%; flex: none; box-sizing: border-box; }
+  .lp-projekt, .lp-projekt:last-child { padding: 0 0 clamp(6px, 1.1dvh, 14px); gap: 2px 12px; } .lp-projekt strong { font-size: 16px; } .lp-projekt > b { font-size: 16px; } .lp-projekt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-projekt :is(.abzeichen, small), .lp-projekt > .abzeichen { display: none; } .lp-projekt { grid-template-columns: minmax(0, 1fr) auto 44px; } .lp-zehn { gap: 3px; } .lp-zehn i { width: clamp(6px, .72vw, 13px); height: clamp(6px, .72vw, 13px); }
+  .ue .ue-aenderungen > li { height: 34px; } .ue .ue-aenderungen .ue-wer { display: none; }
+  .gp-lampen { --d: min(13px, 1.5dvh, .62vw); flex: 1; min-height: 0; max-height: 330px; grid-template-columns: 46px repeat(24, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)) 14px; gap: 0 1px; } .gp-lampen > * { min-height: 0; line-height: 1; } .gp-lampen i { width: calc(var(--d) * var(--g)); height: calc(var(--d) * var(--g)); }
+}
+/* „Startseite anpassen“ steht in der Titelzeile und kostet keine Höhe */
+@media (min-width: 1001px) and (min-height: 761px) { .inhalt[data-seite="/"] { position: relative; } .ue > .ue-fuss { position: absolute; top: clamp(10px, 1.8dvh, 24px); right: var(--s5); } }
+@media (min-width: 1001px) and (min-height: 600px) and (max-height: 760px) { :root:root .inhalt[data-seite="/"] > .tafelkopf { display: none; } .gp-kopf p span { display: inline; } .gp-lampen { font-size: 11px; } .gp-lampen > span:nth-of-type(odd) { visibility: hidden; } }
+@media (min-width: 1001px) and (min-height: 600px) and (max-height: 690px) { .gp-lampen > span:not(.heute) { visibility: hidden; } }
+@media (min-width: 1001px) and (max-width: 1250px) and (min-height: 600px) { :root:root .gp-eingabe textarea { font-size: 15px; } .lp-projekt { grid-template-columns: minmax(0, 1fr) 44px; } .lp-projekt > div > span { display: none; } .lp-projekt .lp-zehn { grid-row: 2; grid-column: 1 / -1; } .lp-zehn i { width: 11px; height: 11px; } }

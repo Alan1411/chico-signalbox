@@ -1,4 +1,5 @@
-// Startseite (Übersicht) selbst zusammenstellen: welche Bausteine, in welcher Reihenfolge, in welcher Spalte.
+// Startseite (Übersicht) selbst zusammenstellen: welche Bausteine, in welcher Reihenfolge. Im Web stehen breite Karten (BREIT) oben, die übrigen nebeneinander darunter;
+// die Spalten links/rechts nutzt nur noch die Windows-App.
 // Einstellung `startseite = { kacheln: [...], links: [...], rechts: [...] }`; was in keiner Liste steht, ist ausgeblendet.
 // Gemeinsam für die Web-Seite (seiten/uebersicht.js) und die Tests; die Windows-App liest dieselbe Einstellung (seiten/uebersicht.rs).
 
@@ -6,8 +7,9 @@ export const KACHELN = [
   ['tokens-heute', 'Tokens heute'], ['tokens-woche', 'Tokens diese Woche'], ['aufgaben', 'Offene Aufgaben'],
   ['projekte', 'Aktive Projekte'], ['eingang', 'Neu im Eingang'], ['rtk', 'Von rtk gespart'],
 ];
-export const KARTEN = [['gerade', 'Gerade dran'], ['eingabe', 'Was soll Claude machen?'], ['tokens7', 'Tokens, letzte 7 Tage'], ['aenderungen', 'Letzte Änderungen']];
-export const STANDARD = { kacheln: KACHELN.map((k) => k[0]), links: ['gerade', 'eingabe'], rechts: ['tokens7', 'aenderungen'] };
+export const KARTEN = [['eingabe', 'Was soll Claude machen?'], ['tokens7', 'Tokens nach Projekt'], ['gerade', 'Gerade dran'], ['stunden', 'Wann gearbeitet wurde'], ['aenderungen', 'Letzte Änderungen']];
+export const BREIT = ['eingabe', 'tokens7'];
+export const STANDARD = { kacheln: [], links: ['eingabe', 'tokens7', 'gerade'], rechts: ['stunden', 'aenderungen'] };
 export const NAMEN = Object.fromEntries([...KACHELN, ...KARTEN]);
 
 // Gespeicherten Wert prüfen: nur bekannte Ids, jede höchstens einmal; fehlt er oder ist er kaputt, gilt STANDARD
@@ -25,21 +27,17 @@ export function ausgeblendet(s) {
   return [...KACHELN, ...KARTEN].map((k) => k[0]).filter((id) => !da.has(id));
 }
 
-// Änderungen, immer mit einer Kopie: verschieben (schritt −1/+1 in der eigenen Liste), Spalte wechseln, aus- und einblenden
-const listeVon = (s, id) => ['kacheln', 'links', 'rechts'].find((k) => s[k].includes(id));
-export function verschieben(s, id, schritt) {
-  const n = structuredClone(s), k = listeVon(n, id);
-  if (!k) return n;
-  const i = n[k].indexOf(id), j = i + schritt;
-  if (j >= 0 && j < n[k].length) [n[k][i], n[k][j]] = [n[k][j], n[k][i]];
-  return n;
+// Änderungen, immer mit einer Kopie: verschieben (schritt −1/+1), aus- und einblenden
+// Nachbarn sind Bausteine derselben Reihe: Kacheln, breite Karten oder die Karten darunter (über die Spaltengrenze hinweg)
+export function reihe(s, id) {
+  if (s.kacheln.includes(id)) return s.kacheln;
+  return [...s.links, ...s.rechts].filter((x) => BREIT.includes(x) === BREIT.includes(id));
 }
-export function spalteWechseln(s, id) {
-  const n = structuredClone(s), k = listeVon(n, id);
-  if (k !== 'links' && k !== 'rechts') return n;
-  n[k] = n[k].filter((x) => x !== id);
-  n[k === 'links' ? 'rechts' : 'links'].push(id);
-  return n;
+export function verschieben(s, id, schritt) {
+  const r = reihe(s, id), i = r.indexOf(id), andere = r[i + schritt];
+  if (i < 0 || !andere) return structuredClone(s);
+  const tausch = (x) => (x === id ? andere : x === andere ? id : x);
+  return { kacheln: s.kacheln.map(tausch), links: s.links.map(tausch), rechts: s.rechts.map(tausch) };
 }
 export function ausblenden(s, id) {
   const n = structuredClone(s);

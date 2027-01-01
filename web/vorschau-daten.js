@@ -73,7 +73,7 @@ export function vorschauDaten() {
     ablage: v1({ ordner: ['Befehle'], eintraege: [{ id: 's-1', titel: 'Git-Log hübsch', art: 'befehl', inhalt: 'git log --oneline --graph --decorate', sprache: 'bash', ordner: 'Befehle', tags: ['git'], erstellt: vor(500), aktualisiert: vor(500) }] }),
     zwischenablage: v1({ eintraege: ['git status --short', 'https://example.com', 'Ein kopierter Text.'].map((t, i) => ({ id: `z-${i}`, art: t.startsWith('http') ? 'link' : 'text', inhalt: t, bild: null, app: 'Code.exe', erstellt: vor(10 + i), zuletzt: vor(10 + i), anzahl: 1 + i, gepinnt: i === 0 })) }),
     verlauf: v1({ eintraege: verlauf }),
-    einstellungen: v1({ limits: { codex: { tag: null, woche: 12000000 } } }),
+    einstellungen: v1({ pfade: { projektordner: [] }, zwischenablage: { aktiv: true, max: 1000, ausgeschlosseneApps: [] }, briefing: { aktiv: true, uhrzeit: '07:30' }, limits: { codex: { tag: null, woche: 12000000 } } }),
     meldungen: v1({ eintraege: [] }),
     bewerbungen: v1({ reiter: [{ id: 'r-praktikum', name: 'Praktikum' }], eintraege: [
       bew(1, 'Beispiel GmbH', 'Offen', { gesendet: tag(-30), ereignisse: [{ id: 'x-1', datum: tag(-29), art: 'Bestätigung', text: 'Eingangsbestätigung per Mail' }] }),
