@@ -70,7 +70,7 @@ pub fn gate(ui: &mut Ui, k: &mut Kontext, titel: &str, hinweis: &str, inhalt: im
     let pal = theme::p();
     ui.add_space(12.0);
     ui.vertical_centered(|ui| {
-        egui::Frame::new().fill(pal.card).stroke(egui::Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(egui::Margin::same(20)).show(ui, |ui| {
+        egui::Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(egui::Margin::same(20)).show(ui, |ui| {
             ui.set_width(420.0_f32.min(ui.available_width()));
             ui.label(RichText::new(t(&format!("{titel}: entsperren"))).family(theme::fett()).size(17.0));
             ui.add_space(4.0);

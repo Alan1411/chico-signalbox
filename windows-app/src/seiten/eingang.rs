@@ -98,10 +98,15 @@ pub struct Zustand {
 
 /// Eingabefeld (auch die Übersicht benutzt es): Enter speichert, Umschalt+Enter ist eine neue Zeile.
 pub fn eingabe_ui(ui: &mut Ui, k: &mut Kontext, e: &mut Eingabe, zeilen: usize, hinweis: &str) {
+    // eine Zeile (Übersicht): Feld ohne Rahmen links, Auswahl und Knöpfe rechts; zu schmal: wie im Eingang untereinander
+    let einzeilig = zeilen == 1 && ui.available_width() >= 760.0;
+    let zeilen = if zeilen == 1 && !einzeilig { 2 } else { zeilen };
     let id = Id::unique(("eingang_feld", zeilen));
     let enter = ui.memory(|m| m.has_focus(id)) && ui.input_mut(|i| !i.modifiers.shift && i.consume_key(egui::Modifiers::NONE, Key::Enter));
-    ui.add(egui::TextEdit::multiline(&mut e.text).id(id).desired_rows(zeilen).desired_width(f32::INFINITY).hint_text(t(hinweis)));
-    ui.add_space(4.0);
+    if !einzeilig {
+        ui.add(egui::TextEdit::multiline(&mut e.text).id(id).desired_rows(zeilen).desired_width(f32::INFINITY).hint_text(t(hinweis)));
+        ui.add_space(4.0);
+    }
     let mut senden = enter;
     let angehaengt = sperre(&e.anhaenge).clone();
     let hochlade = sperre(&e.hochlade_status).clone();
@@ -115,24 +120,44 @@ pub fn eingabe_ui(ui: &mut Ui, k: &mut Kontext, e: &mut Eingabe, zeilen: usize, 
         });
         ui.add_space(4.0);
     }
-    ui.horizontal_wrapped(|ui| {
-        auswahl(ui, &format!("art{zeilen}"), &mut e.art, &ARTEN);
-        let mut w = e.wichtig.clone();
-        let namen: Vec<(String, String)> = PRIO.iter().map(|(v, a)| (v.to_string(), t(&format!("Wichtigkeit: {a}")))).collect();
-        let namen_ref: Vec<(&str, &str)> = namen.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
-        if auswahl_roh(ui, &format!("wichtig{zeilen}"), &mut w, &namen_ref) { e.wichtig = w; }
-        let kein = t("Kein Projekt");
-        let mut projekte: Vec<(&str, &str)> = vec![("", &kein)];
-        let mut aktive: Vec<_> = k.d.aktive_projekte().collect();
-        aktive.sort_by_key(|p| p.name.to_lowercase());
-        projekte.extend(aktive.iter().map(|p| (p.id.as_str(), p.name.as_str())));
-        auswahl_roh(ui, &format!("projekt{zeilen}"), &mut e.projekt, &projekte);
-        if theme::knopf_klein(ui, "Datei anhängen").on_hover_text(t("Fotos oder Dateien im Original anhängen (nichts wird verkleinert)")).clicked() { anhaengen(k, e.anhaenge.clone(), e.hochlade_status.clone()); }
-        if ui.max_rect().right() - ui.cursor().left() < 150.0 { ui.end_row(); } // zu schmal: „In den Eingang“ in die nächste Zeile statt über „Datei anhängen“
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+    if einzeilig {
+        ui.allocate_ui_with_layout(egui::Vec2::new(ui.available_width(), 30.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if theme::primaer(ui, "In den Eingang").clicked() { senden = true; }
+            if theme::knopf_klein(ui, "Datei anhängen").on_hover_text(t("Fotos oder Dateien im Original anhängen (nichts wird verkleinert)")).clicked() { anhaengen(k, e.anhaenge.clone(), e.hochlade_status.clone()); }
+            let kein = t("Kein Projekt");
+            let mut projekte: Vec<(&str, &str)> = vec![("", &kein)];
+            let mut aktive: Vec<_> = k.d.aktive_projekte().collect();
+            aktive.sort_by_key(|p| p.name.to_lowercase());
+            projekte.extend(aktive.iter().map(|p| (p.id.as_str(), p.name.as_str())));
+            auswahl_roh(ui, &format!("projekt{zeilen}"), &mut e.projekt, &projekte);
+            let mut w = e.wichtig.clone();
+            let namen: Vec<(String, String)> = PRIO.iter().map(|(v, a)| (v.to_string(), t(&format!("Wichtigkeit: {a}")))).collect();
+            let namen_ref: Vec<(&str, &str)> = namen.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+            if auswahl_roh(ui, &format!("wichtig{zeilen}"), &mut w, &namen_ref) { e.wichtig = w; }
+            auswahl(ui, &format!("art{zeilen}"), &mut e.art, &ARTEN);
+            let breite = ui.available_width();
+            ui.add(egui::TextEdit::multiline(&mut e.text).id(id).desired_rows(1).desired_width(breite).frame(egui::Frame::NONE).min_size(egui::Vec2::new(0.0, 28.0)).vertical_align(egui::Align::Center).font(egui::FontId::new(17.0, theme::fett())).hint_text(egui::RichText::new(t(hinweis)).font(egui::FontId::new(17.0, theme::fett()))));
         });
-    });
+    } else {
+        ui.horizontal_wrapped(|ui| {
+            auswahl(ui, &format!("art{zeilen}"), &mut e.art, &ARTEN);
+            let mut w = e.wichtig.clone();
+            let namen: Vec<(String, String)> = PRIO.iter().map(|(v, a)| (v.to_string(), t(&format!("Wichtigkeit: {a}")))).collect();
+            let namen_ref: Vec<(&str, &str)> = namen.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+            if auswahl_roh(ui, &format!("wichtig{zeilen}"), &mut w, &namen_ref) { e.wichtig = w; }
+            let kein = t("Kein Projekt");
+            let mut projekte: Vec<(&str, &str)> = vec![("", &kein)];
+            let mut aktive: Vec<_> = k.d.aktive_projekte().collect();
+            aktive.sort_by_key(|p| p.name.to_lowercase());
+            projekte.extend(aktive.iter().map(|p| (p.id.as_str(), p.name.as_str())));
+            auswahl_roh(ui, &format!("projekt{zeilen}"), &mut e.projekt, &projekte);
+            if theme::knopf_klein(ui, "Datei anhängen").on_hover_text(t("Fotos oder Dateien im Original anhängen (nichts wird verkleinert)")).clicked() { anhaengen(k, e.anhaenge.clone(), e.hochlade_status.clone()); }
+            if ui.max_rect().right() - ui.cursor().left() < 150.0 { ui.end_row(); } // zu schmal: „In den Eingang“ in die nächste Zeile statt über „Datei anhängen“
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if theme::primaer(ui, "In den Eingang").clicked() { senden = true; }
+            });
+        });
+    }
     let angehaengt = sperre(&e.anhaenge).clone(); // kann sich seit oben geändert haben (Entfernen)
     if senden && (!e.text.trim().is_empty() || !angehaengt.is_empty()) && sperre(&e.hochlade_status).is_none() {
         let daten = json!({ "text": e.text.trim(), "art": e.art, "wichtigkeit": e.wichtig, "projekt": if e.projekt.is_empty() { None } else { Some(e.projekt.clone()) }, "anhaenge": angehaengt });
@@ -226,7 +251,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                         });
                     }
                     if let Some(erg) = e.ergebnis.as_ref().filter(|s| !s.is_empty()) {
-                        egui::Frame::new().fill(theme::p().ok.gamma_multiply(0.12)).corner_radius(4).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
+                        egui::Frame::new().fill(theme::p().ok.gamma_multiply(0.12)).corner_radius(theme::r_karte()).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(RichText::new(format!("{} {erg}", t("Ergebnis:"))).size(13.0));
                             if let Some(p) = e.ergebnis_projekt.as_ref().and_then(|id| k.d.projekt(id)) {

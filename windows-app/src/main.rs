@@ -368,7 +368,7 @@ impl App {
                 ui.label(RichText::new("CHICO SIGNALBOX").family(theme::anzeige()).size(24.0));
                 ui.label(theme::tafel_ziffern(crate::format::uhrzeit(), 28.0));
                 ui.add_space(14.0);
-                let karte = Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border2)).corner_radius(theme::r_karte()).inner_margin(Margin::same(28)).show(ui, |ui| {
+                let karte = Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(Margin::same(28)).show(ui, |ui| {
                     ui.set_width(360.0);
                     ui.spacing_mut().interact_size.y = 30.0;
                     if self.assistent.schritt != einrichten::Schritt::Zu {
@@ -466,7 +466,7 @@ impl App {
         if t.is_empty() { return; }
         egui::Area::new(egui::Id::unique("toasts")).anchor(Align2::RIGHT_BOTTOM, Vec2::new(-16.0, -44.0)).order(egui::Order::Foreground).show(ctx, |ui| {
             for x in t.iter() {
-                Frame::new().fill(pal.card2).stroke(Stroke::new(1.0, if x.fehler { pal.danger } else { pal.border2 })).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
+                Frame::new().fill(pal.card2).corner_radius(theme::r_klein()).inner_margin(Margin::symmetric(16, 10)).show(ui, |ui| {
                     ui.set_max_width(420.0);
                     ui.label(RichText::new(&x.text).color(if x.fehler { pal.danger } else { pal.text }));
                 });
@@ -484,7 +484,7 @@ impl App {
         const HOEHE: f32 = 40.0;
         let pal = theme::p();
         let maximiert = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-        egui::Panel::top("titel").frame(Frame::new().fill(pal.bg2).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+        egui::Panel::top("titel").frame(Frame::new().fill(pal.bg2)).show(ui, |ui| {
             // Die ganze Leiste ist eine ziehbare Fläche; die Knöpfe darauf kommen später dazu und bekommen so den Vorrang
             let (rect, flaeche) = ui.allocate_exact_size(Vec2::new(ui.available_width(), HOEHE), egui::Sense::click_and_drag());
             if flaeche.drag_started_by(egui::PointerButton::Primary) { ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag); }
@@ -690,7 +690,7 @@ impl eframe::App for App {
 
         // Gleisleiste: jede Seite ein Gleisschild, die aktive leuchtet orange
         let nav = self.design.navigation.clone();
-        let gleisleiste = |app: &mut Self, ui: &mut egui::Ui| { let leiste = if nav == "unten" { egui::Panel::bottom("gleise") } else { egui::Panel::top("gleise") }; leiste.frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(12, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+        let gleisleiste = |app: &mut Self, ui: &mut egui::Ui| { let leiste = if nav == "unten" { egui::Panel::bottom("gleise") } else { egui::Panel::top("gleise") }; leiste.frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(12, 4))).show(ui, |ui| {
             // Das Zahnrad der Einstellungen sitzt fest ganz rechts, die übrigen Gleise scrollen links davon
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let r = theme::zahnrad(ui, app.seite == S_EINSTELLUNGEN);
@@ -702,7 +702,7 @@ impl eframe::App for App {
                             let (name, kurz, _) = SEITEN[seite - 1];
                             let aktiv = app.seite == seite;
                             let zahl = if seite == S_EINGANG { neu } else { 0 };
-                            let r = theme::gleisschild(ui, i + 1, if breit || aktiv { kurz } else { "" }, aktiv, zahl);
+                            let r = theme::gleisschild(ui, seite, if breit || aktiv { kurz } else { "" }, aktiv, zahl);
                             if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
                             r.on_hover_text(format!("{}{}", t(name), t(&kuerzel_text(i + 1))));
                         }
@@ -714,10 +714,10 @@ impl eframe::App for App {
         let seitenleiste = |app: &mut Self, ui: &mut egui::Ui| {
             let rechts = nav == "rechts";
             let panel = if rechts { egui::Panel::right("seitenleiste") } else { egui::Panel::left("seitenleiste") };
-            panel.resizable(false).exact_size(236.0).frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 4)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+            panel.resizable(false).exact_size(236.0).frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 4))).show(ui, |ui| {
                 ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
                     ui.add_space(6.0);
-                    let r = theme::leisten_eintrag(ui, S_EINSTELLUNGEN, None, SEITEN[S_EINSTELLUNGEN - 1].0, app.seite == S_EINSTELLUNGEN, 0, rechts);
+                    let r = theme::leisten_eintrag(ui, S_EINSTELLUNGEN, SEITEN[S_EINSTELLUNGEN - 1].0, app.seite == S_EINSTELLUNGEN, 0, rechts);
                     if r.clicked() { app.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
                     r.on_hover_text(t(&kuerzel_text(S_EINSTELLUNGEN)));
                     ui.with_layout(Layout::top_down(Align::Min), |ui| {
@@ -729,7 +729,7 @@ impl eframe::App for App {
                                 if g != gruppe { theme::leisten_gruppe(ui, g); gruppe = g; }
                                 let (name, _, _) = SEITEN[seite - 1];
                                 let zahl = if seite == S_EINGANG { neu } else { 0 };
-                                let r = theme::leisten_eintrag(ui, seite, Some(i + 1), name, app.seite == seite, zahl, rechts);
+                                let r = theme::leisten_eintrag(ui, seite, name, app.seite == seite, zahl, rechts);
                                 if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
                                 r.on_hover_text(t(&kuerzel_text(i + 1)));
                             }
@@ -741,7 +741,7 @@ impl eframe::App for App {
         if nav == "oben" { gleisleiste(self, ui); }
 
         // Zugzielzeile unten
-        egui::Panel::bottom("fuss").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 0)).stroke(Stroke::new(1.0, pal.border))).show(ui, |ui| {
+        egui::Panel::bottom("fuss").frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 0))).show(ui, |ui| {
             ui.horizontal(|ui| {
                 theme::fuss_zelle(ui, Some(if offline { pal.danger } else { pal.ok }), if offline { "Server getrennt" } else { "Server verbunden" }, false);
                 theme::fuss_zelle(ui, None, &format!("{offene} offene Aufgaben"), false);
@@ -781,14 +781,11 @@ impl eframe::App for App {
             }
         }
 
-        // Die Tafel: Seitentitel und Gleisnummer, darunter die Seite
+        // Die Tafel: Seitentitel, darunter die Seite
         egui::CentralPanel::default().frame(Frame::new().fill(pal.bg).inner_margin(Margin::symmetric(24, 14))).show(ui, |ui| {
             ui.horizontal(|ui| {
                 let titel = if self.projekt.is_some() { "Projekt" } else { SEITEN[self.seite - 1].0 };
                 ui.label(theme::seitentitel(t(titel)));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    Frame::new().stroke(Stroke::new(1.0, pal.border2)).inner_margin(Margin::symmetric(10, 2)).show(ui, |ui| ui.label(theme::tafel_ziffern(da.iter().position(|s| *s == self.seite).map(|i| i + 1).unwrap_or(self.seite).to_string(), 22.0)));
-                });
             });
             ui.add_space(8.0);
             // Seitenwechsel wie bei transitions.dev: neue Seite blendet weich ein und gleitet hoch (nicht in der Abfahrtstafel)
@@ -814,7 +811,7 @@ impl eframe::App for App {
                 tresor: self.tresor.clone(), abgemeldet: self.abgemeldet.clone(), tokens_laedt: self.tokens_laedt.clone(),
                 gate: &mut self.gate, ziel: &mut self.ziel, navi: self.navi.clone(),
             };
-            if self.seite == 1 && self.projekt.is_none() && ui.available_height() >= 560.0 {
+            if self.seite == 1 && self.projekt.is_none() && ui.available_height() >= 560.0 && ui.available_width() >= seiten::uebersicht::SCHMAL {
                 // Die Übersicht passt sich ins Fenster ein und scrollt nicht (erst bei sehr kleinem Fenster)
                 seiten::zeige(self.seite, None, ui, &mut k, &mut self.seiten);
             } else {
@@ -964,6 +961,8 @@ fn main() -> eframe::Result {
         wgpu_options: glas_faehig(),
         ..Default::default()
     };
+    #[cfg(debug_assertions)]
+    let optionen = eframe::NativeOptions { viewport: dev::fenster(optionen.viewport), ..optionen };
     eframe::run_native("Chico Signalbox", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
 }
 

@@ -5,7 +5,7 @@ use crate::app::{hintergrund, sperre, Kontext, Toasts};
 use crate::format::datum_zeit;
 use crate::sprache::t;
 use crate::theme;
-use eframe::egui::{self, Frame, Margin, RichText, Stroke, Ui};
+use eframe::egui::{self, Frame, Margin, RichText, Ui};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -195,7 +195,7 @@ impl Gast {
 
         let pal = theme::p();
         egui::Panel::right("gastchat").resizable(false).exact_size(340.0)
-            .frame(Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border2)).inner_margin(Margin::same(16)))
+            .frame(Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(Margin::same(16)))
             .show(ui, |ui| self.inhalt(ui, api, toasts));
     }
 

@@ -186,8 +186,6 @@ impl Look {
 }
 
 static LOOK_NR: AtomicU8 = AtomicU8::new(0);
-static R_KLEIN: AtomicU8 = AtomicU8::new(3);
-static R_KARTE: AtomicU8 = AtomicU8::new(4);
 
 pub fn look_nach_id(id: &str) -> (usize, &'static Look) {
     let alle = looks();
@@ -200,13 +198,16 @@ pub fn look() -> &'static Look {
     alle[usize::from(LOOK_NR.load(Ordering::Relaxed)).min(alle.len() - 1)]
 }
 /// Ecken des gewählten Designs: kleine Bausteine (Gleisschilder, Auswahl) und Karten
-pub fn r_klein() -> CornerRadius { CornerRadius::same(R_KLEIN.load(Ordering::Relaxed).min(6)) }
-pub fn r_karte() -> CornerRadius { CornerRadius::same(R_KARTE.load(Ordering::Relaxed)) }
+/// Seit den Signallampen (01.01.2027) in allen Designs gleich rund wie im Web (web/lampen.css): Pillen und weiche Karten.
+pub fn r_klein() -> CornerRadius { CornerRadius::same(R_PILLE) }
+pub fn r_karte() -> CornerRadius { CornerRadius::same(R_FELD) }
+const R_PILLE: u8 = 17; // egui begrenzt auf die halbe Höhe
+const R_FELD: u8 = 24;
 
 /// Seitentitel oben auf der Tafel in der Schrift des Designs
 pub fn seitentitel(text: String) -> RichText {
     let l = look();
-    RichText::new(if l.grossbuchstaben { text.to_uppercase() } else { text }).family(anzeige()).size(l.titel_groesse)
+    RichText::new(if l.grossbuchstaben { text.to_uppercase() } else { text }).family(anzeige()).size(l.titel_groesse).color(p().text)
 }
 
 static IST_HELL: AtomicBool = AtomicBool::new(false);
@@ -217,6 +218,16 @@ static DURCHSICHT: AtomicU8 = AtomicU8::new(0);
 pub fn durchsicht_merken(wert: u8) {
     DURCHSICHT.store(wert.min(70), Ordering::Relaxed);
 }
+
+/// `b` zu `anteil` über `a`
+pub fn misch(a: Color32, b: Color32, anteil: f32) -> Color32 {
+    let m = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * anteil).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+/// Lampe, die aus ist
+pub fn lampe_aus() -> Color32 { p().text.gamma_multiply(0.2) }
+/// Bernstein der Stundenlampen
+pub fn bernstein() -> Color32 { if IST_HELL.load(Ordering::Relaxed) { rgb(0xb06a00) } else { rgb(0xffb224) } }
 
 /// Glas: Hintergründe werden durchsichtig (Flächen weniger als der Grund), Schrift und Fenster-Popups bleiben deckend.
 fn glas(mut pal: Palette, durchsicht: u8) -> Palette {
@@ -341,7 +352,7 @@ pub fn durchsicht_vorschau() -> Option<u8> {
 pub fn ki_farbe(wer: &str) -> Color32 {
     let hell = IST_HELL.load(Ordering::Relaxed);
     match (wer, hell) {
-        ("claude", false) => rgb(0xd2926b), ("claude", true) => rgb(0xa65a33),
+        ("claude", false) => rgb(0xe9865f), ("claude", true) => rgb(0xc4552b),
         ("codex", false) => rgb(0x4fd1b0), ("codex", true) => rgb(0x0b7f64),
         ("antigravity", false) => rgb(0x5ea8ff), ("antigravity", true) => rgb(0x2766c4),
         ("ich", false) => rgb(0xc79bf0), ("ich", true) => rgb(0x8040b8),
@@ -516,15 +527,15 @@ pub fn schriften_einrichten(ctx: &egui::Context, wahl: &str, look_id: &str) {
     ctx.set_fonts(schriften(if l.id == "tafel" { wahl } else { "tafel" }, l.titel, l.schrift));
 }
 
-fn visuals(pal: Palette, dunkel: bool, l: &Look) -> egui::Visuals {
+fn visuals(pal: Palette, dunkel: bool) -> egui::Visuals {
     let mut v = if dunkel { egui::Visuals::dark() } else { egui::Visuals::light() };
-    let r = CornerRadius::same(l.rund);
+    let r = r_klein();
     v.panel_fill = pal.bg;
     v.window_fill = pal.card;
     v.window_stroke = Stroke::new(1.0, pal.border2);
-    v.window_corner_radius = CornerRadius::same(l.rund_karte);
-    v.menu_corner_radius = CornerRadius::same(l.rund.min(8));
-    v.extreme_bg_color = pal.bg2; // Eingabefelder
+    v.window_corner_radius = r_karte();
+    v.menu_corner_radius = CornerRadius::same(12);
+    v.extreme_bg_color = pal.card2; // Eingabefelder
     v.faint_bg_color = pal.card;
     v.code_bg_color = pal.bg2;
     v.override_text_color = None;
@@ -538,15 +549,15 @@ fn visuals(pal: Palette, dunkel: bool, l: &Look) -> egui::Visuals {
     let w = &mut v.widgets;
     w.noninteractive.bg_fill = pal.card;
     w.noninteractive.weak_bg_fill = pal.card;
-    w.noninteractive.bg_stroke = Stroke::new(1.0, pal.border);
+    w.noninteractive.bg_stroke = Stroke::NONE; // keine Striche: Flächen und Abstand trennen
     w.noninteractive.fg_stroke = Stroke::new(1.0, pal.text2);
     w.inactive.bg_fill = pal.card2;
     w.inactive.weak_bg_fill = pal.card2;
-    w.inactive.bg_stroke = Stroke::new(1.0, pal.border2);
+    w.inactive.bg_stroke = Stroke::NONE;
     w.inactive.fg_stroke = Stroke::new(1.0, pal.text);
     w.hovered.bg_fill = pal.hover;
     w.hovered.weak_bg_fill = pal.hover;
-    w.hovered.bg_stroke = Stroke::new(1.0, pal.text3);
+    w.hovered.bg_stroke = Stroke::NONE;
     w.hovered.fg_stroke = Stroke::new(1.0, pal.text);
     w.active.bg_fill = pal.hover;
     w.active.weak_bg_fill = pal.hover;
@@ -574,6 +585,8 @@ pub fn einrichten(ctx: &egui::Context, look_id: &str, theme: &str, akzent: &str)
         let pal = eigene(l.pal, l_schrift, None);
         match l_akzent { Some(a) => mit_akzent(pal, a, hell), None => pal }
     };
+    // Felder ohne Rand heben sich nur über die Fläche ab: 6 % Schriftfarbe über dem Grund (wie --feld im Web)
+    let fest = Palette { card: misch(fest.bg, fest.text, 0.06), card2: misch(fest.bg, fest.text, 0.11), ..fest };
     let drehung = if tafel { 0.0 } else { l_akzent.map_or(0.0, |_| (farbton(fest.accent) - farbton(l.pal.accent)).to_radians()) };
     *FARBDREHUNG.write().unwrap_or_else(|e| e.into_inner()) = drehung;
     let bewegt = l.effekt != Effekt::Keiner && l.effekt != Effekt::Koernung;
@@ -584,11 +597,9 @@ pub fn einrichten(ctx: &egui::Context, look_id: &str, theme: &str, akzent: &str)
         pal.bg = Color32::TRANSPARENT;
     }
     LOOK_NR.store(nr as u8, Ordering::Relaxed);
-    R_KLEIN.store(l.rund, Ordering::Relaxed);
-    R_KARTE.store(l.rund_karte, Ordering::Relaxed);
     IST_HELL.store(hell, Ordering::Relaxed);
     *AKTUELL.write().unwrap_or_else(|e| e.into_inner()) = pal;
-    let mut v = visuals(pal, !hell, l);
+    let mut v = visuals(pal, !hell);
     v.window_fill = fest.card; // Popups und Menüs deckend, sonst liest man sie nicht
     ctx.set_visuals_of(if hell { Theme::Light } else { Theme::Dark }, v);
     ctx.set_theme(if hell { ThemePreference::Light } else { ThemePreference::Dark });
@@ -608,32 +619,30 @@ pub fn einrichten(ctx: &egui::Context, look_id: &str, theme: &str, akzent: &str)
 // ---------- Textbausteine ----------
 pub fn klein(t: impl Into<String>) -> RichText { RichText::new(t).size(12.0).color(p().text3) }
 pub fn gedaempft(t: impl Into<String>) -> RichText { RichText::new(t).color(p().text2) }
-pub fn fetter(t: impl Into<String>) -> RichText { RichText::new(t).family(fett()) }
+pub fn fetter(t: impl Into<String>) -> RichText { RichText::new(t).family(fett()).color(p().text) }
 pub fn zahl_text(t: impl Into<String>, groesse: f32) -> RichText { RichText::new(t).family(mono()).size(groesse).color(p().text) }
-pub fn tafel_ziffern(t: impl Into<String>, groesse: f32) -> RichText { RichText::new(t).family(punkt()).size(groesse).color(p().warn) }
+pub fn tafel_ziffern(t: impl Into<String>, groesse: f32) -> RichText { RichText::new(t).family(fett()).size(groesse * 0.86).color(p().accent) }
 
 // ---------- Bausteine ----------
 /// Karte mit Kopfzeile (Titel links, optional etwas rechts) und Haarlinien-Rahmen. Titel wird übersetzt.
 pub fn karte<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: impl FnOnce(&mut Ui) -> R) -> R {
     karte_roh(ui, &t(titel), rechts, inhalt)
 }
+/// Innenabstand der Karten
+pub const KARTE_RAND: Margin = Margin { left: 20, right: 20, top: 16, bottom: 16 };
 /// Karte mit unübersetztem Titel (für Nutzereingaben wie Projektnamen).
 pub fn karte_roh<R>(ui: &mut Ui, titel: &str, rechts: impl FnOnce(&mut Ui), inhalt: impl FnOnce(&mut Ui) -> R) -> R {
     let pal = p();
-    let antwort = egui::Frame::new().fill(pal.card).stroke(Stroke::new(1.0, pal.border)).corner_radius(r_karte()).inner_margin(Margin::same(14)).show(ui, |ui| {
+    egui::Frame::new().fill(pal.card).corner_radius(r_karte()).inner_margin(KARTE_RAND).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             let t = if look().grossbuchstaben { titel.to_uppercase() } else { titel.to_string() };
-            ui.label(RichText::new(t).family(fett()).size(15.0));
+            ui.label(RichText::new(t).family(fett()).size(16.5).color(pal.text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), rechts);
         });
         ui.add_space(6.0);
         inhalt(ui)
-    });
-    if matches!(look().effekt, Effekt::Raster | Effekt::Fusion) {
-        eckmarken(ui.painter(), antwort.response.rect, if look().effekt == Effekt::Fusion { pal.accent.gamma_multiply(0.7) } else { pal.text3 });
-    }
-    antwort.inner
+    }).inner
 }
 
 /// Vorschau-Kachel eines Designs (Einstellungen → Darstellung → Designs): Grund, Titel in seiner Schrift, Fläche, Signal, angedeuteter Effekt.
@@ -714,8 +723,7 @@ pub fn eckmarken(pt: &egui::Painter, r: Rect, farbe: Color32) {
 }
 
 pub fn linie(ui: &mut Ui) {
-    let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
-    ui.painter().rect_filled(r, 0.0, p().border);
+    ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
 }
 
 pub fn leer(ui: &mut Ui, text: &str) {
@@ -731,7 +739,7 @@ pub fn hinweisbox(ui: &mut Ui, text: &str) {
     meldungsbox(ui, &t(text), p().warn);
 }
 fn meldungsbox(ui: &mut Ui, text: &str, f: Color32) {
-    egui::Frame::new().fill(f.gamma_multiply(0.12)).stroke(Stroke::new(1.0, f.gamma_multiply(0.6))).corner_radius(r_karte()).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
+    egui::Frame::new().fill(f.gamma_multiply(0.12)).corner_radius(r_klein()).inner_margin(Margin::symmetric(16, 8)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.label(RichText::new(text).color(p().text));
     });
@@ -739,7 +747,7 @@ fn meldungsbox(ui: &mut Ui, text: &str, f: Color32) {
 
 /// Hauptaktion: das einzige gefüllte Signal.
 pub fn primaer(ui: &mut Ui, text: &str) -> Response {
-    ui.add(egui::Button::new(RichText::new(t(text)).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::new(1.0, p().accent)))
+    ui.add(egui::Button::new(RichText::new(t(text)).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::NONE))
 }
 pub fn knopf(ui: &mut Ui, text: &str) -> Response {
     ui.add(egui::Button::new(t(text)))
@@ -756,7 +764,7 @@ pub fn wahl(ui: &mut Ui, aktiv: bool, text: &str) -> Response {
 }
 pub fn wahl_roh(ui: &mut Ui, aktiv: bool, text: &str) -> Response {
     if aktiv {
-        ui.add(egui::Button::new(RichText::new(text).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::new(1.0, p().accent)))
+        ui.add(egui::Button::new(RichText::new(text).family(fett()).color(p().on_accent)).fill(p().accent).stroke(Stroke::NONE))
     } else {
         ui.add(egui::Button::new(text))
     }
@@ -773,15 +781,7 @@ pub fn wahl_punkt(ui: &mut Ui, aktiv: bool, farbe: Color32, text: &str) -> Respo
     let hoehe = ui.spacing().interact_size.y.max(galley.size().y + pad.y * 2.0);
     let (rect, antwort) = ui.allocate_exact_size(Vec2::new(breite, hoehe), Sense::click());
     let pt = ui.painter();
-    let (bg, rand) = if aktiv {
-        (pal.accent, pal.accent)
-    } else if antwort.hovered() {
-        (pal.hover, pal.text3)
-    } else {
-        (pal.card2, pal.border2)
-    };
-    pt.rect_filled(rect, r_klein(), bg);
-    pt.rect_stroke(rect, r_klein(), Stroke::new(1.0, rand), StrokeKind::Inside);
+    pt.rect_filled(rect, r_klein(), if aktiv { pal.accent } else if antwort.hovered() { pal.hover } else { pal.card2 });
     let punkt_mitte = egui::pos2(rect.left() + pad.x + 5.0, rect.center().y);
     pt.circle_filled(punkt_mitte, 5.0, farbe);
     if aktiv {
@@ -797,7 +797,7 @@ pub fn abzeichen(ui: &mut Ui, text: &str, farbe: Color32) {
     let galley = ui.painter().layout_no_wrap(text, FontId::new(12.0, FontFamily::Proportional), farbe);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(galley.size().x + 22.0, 20.0), Sense::hover());
     let pt = ui.painter();
-    pt.rect_stroke(rect, CornerRadius::same(2), Stroke::new(1.0, farbe.gamma_multiply(0.5)), StrokeKind::Inside);
+    pt.rect_filled(rect, r_klein(), farbe.gamma_multiply(0.14));
     pt.circle_filled(egui::pos2(rect.left() + 9.0, rect.center().y), 3.0, farbe);
     pt.galley(egui::pos2(rect.left() + 16.0, rect.center().y - galley.size().y / 2.0), galley, farbe);
 }
@@ -824,41 +824,46 @@ pub fn wachstum(ui: &Ui, verz: f32, ueber: bool) -> f32 {
     }
 }
 
-/// Fortschritt als Raster aus Zellen wie die LED-Zeile einer Anzeigetafel.
+/// Fortschritt als runder Balken, wächst beim Seitenwechsel herein
 pub fn led_balken(ui: &mut Ui, anteil: f64, breite: f32, farbe: Color32) {
-    let zelle = 5.0;
-    let luecke = 2.0;
-    let n = ((breite + luecke) / (zelle + luecke)).floor().max(1.0) as usize;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(breite, 10.0), Sense::hover());
-    let an = ((anteil.clamp(0.0, 100.0) / 100.0) * n as f64 * f64::from(wachstum(ui, 0.1, false))).round() as usize; // Zellen leuchten nacheinander auf
+    let bahn = rect.shrink2(Vec2::new(0.0, 1.0));
+    let an = (anteil.clamp(0.0, 100.0) / 100.0) as f32 * wachstum(ui, 0.1, false);
     let pt = ui.painter();
-    for i in 0..n {
-        let x = rect.left() + i as f32 * (zelle + luecke);
-        let r = Rect::from_min_size(egui::pos2(x, rect.top()), Vec2::new(zelle, 10.0));
-        pt.rect_filled(r, 0.0, if i < an { farbe } else { p().border });
+    pt.rect_filled(bahn, r_klein(), lampe_aus());
+    if an > 0.0 { pt.rect_filled(Rect::from_min_size(bahn.min, Vec2::new((bahn.width() * an).max(bahn.height()), bahn.height())), r_klein(), farbe); }
+}
+
+/// Fortschritt als zehn runde Lampen, jede steht für 10 Prozent; die angefangene leuchtet halb
+pub fn zehn_lampen(ui: &mut Ui, anteil: f64, d: f32, farbe: Color32) {
+    let abstand = d * 0.28;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(d * 10.0 + abstand * 9.0, d), Sense::hover());
+    let an = anteil.clamp(0.0, 100.0) as f32 / 10.0 * wachstum(ui, 0.1, false);
+    for i in 0..10 {
+        let mitte = egui::pos2(rect.left() + d / 2.0 + i as f32 * (d + abstand), rect.center().y);
+        ui.painter().circle_filled(mitte, d / 2.0, lampe_aus());
+        let teil = (an - i as f32).clamp(0.0, 1.0);
+        if teil > 0.0 { ui.painter().circle_filled(mitte, d / 2.0, farbe.gamma_multiply(teil)); }
     }
 }
 
-/// Gleisschild der Navigationsleiste: Nummer in Punktmatrix, Name daneben. Aktiv = Orange.
-pub fn gleisschild(ui: &mut Ui, nr: usize, name: &str, aktiv: bool, zahl: usize) -> Response {
+/// Gleisschild der Navigationsleiste: Symbol der Seite, Name daneben. Aktiv = Signalfarbe.
+pub fn gleisschild(ui: &mut Ui, seite: usize, name: &str, aktiv: bool, zahl: usize) -> Response {
     let pal = p();
-    let (fg, nr_farbe) = if aktiv { (pal.on_accent, pal.on_accent) } else { (pal.text2, pal.warn) };
+    let fg = if aktiv { pal.on_accent } else { pal.text2 };
     let name_font = FontId::new(13.0, if aktiv { fett() } else { FontFamily::Proportional });
     let name = if name.is_empty() { String::new() } else { t(name) };
     let g_name = ui.painter().layout_no_wrap(name, name_font, fg);
-    let g_nr = ui.painter().layout_no_wrap(nr.to_string(), FontId::new(15.0, punkt()), nr_farbe);
-    let breite = 10.0 + g_nr.size().x + 8.0 + g_name.size().x + if zahl > 0 { 26.0 } else { 0.0 } + 12.0;
+    let breite = 12.0 + 16.0 + if g_name.size().x > 0.0 { 8.0 + g_name.size().x } else { 0.0 } + if zahl > 0 { 26.0 } else { 0.0 } + 12.0;
     let (rect, antwort) = ui.allocate_exact_size(Vec2::new(breite, 34.0), Sense::click());
     let pt = ui.painter();
     if antwort.hovered() && !aktiv {
         pt.rect_filled(rect, r_klein(), pal.hover);
     }
     aktiv_fuellen(ui, antwort.id, rect, aktiv);
-    let mut x = rect.left() + 10.0;
     let y = rect.center().y;
-    pt.galley(egui::pos2(x, y - g_nr.size().y / 2.0), g_nr.clone(), nr_farbe);
-    x += g_nr.size().x + 8.0;
-    pt.galley(egui::pos2(x, y - g_name.size().y / 2.0), g_name.clone(), fg);
+    symbol(pt, Rect::from_center_size(egui::pos2(rect.left() + 20.0, y), Vec2::splat(16.0)), seite, fg);
+    pt.galley(egui::pos2(rect.left() + 36.0, y - g_name.size().y / 2.0), g_name.clone(), fg);
     if zahl > 0 {
         let z = egui::pos2(rect.right() - 16.0, y);
         pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
@@ -887,7 +892,7 @@ pub fn leisten_gruppe(ui: &mut Ui, text: &str) {
     ui.add_space(4.0);
 }
 
-/// Eintrag der Seitenleiste (Navigation links oder rechts): voller Name, Gleisnummer rechts, Zähler; rückt unter der Maus ein Stück zur Seite
+/// Eintrag der Seitenleiste (Navigation links oder rechts): voller Name, Zähler; rückt unter der Maus ein Stück zur Seite
 /// Lucide-Symbol (aus web/icons.js, siehe `icons.rs`) in ein Quadrat zeichnen; `seite` ist die Nummer aus `SEITEN`
 pub fn symbol(pt: &egui::Painter, quadrat: Rect, seite: usize, farbe: Color32) {
     let Some((_, zuege)) = crate::icons::ICONS.get(seite.wrapping_sub(1)) else { return };
@@ -899,7 +904,7 @@ pub fn symbol(pt: &egui::Painter, quadrat: Rect, seite: usize, farbe: Color32) {
     }
 }
 
-pub fn leisten_eintrag(ui: &mut Ui, seite: usize, nr: Option<usize>, name: &str, aktiv: bool, zahl: usize, nach_rechts: bool) -> Response {
+pub fn leisten_eintrag(ui: &mut Ui, seite: usize, name: &str, aktiv: bool, zahl: usize, nach_rechts: bool) -> Response {
     let pal = p();
     let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
     let schub = ui.ctx().animate_bool_with_time(antwort.id.with("schub"), antwort.hovered() && !aktiv, 0.2) * 3.0 * if nach_rechts { -1.0 } else { 1.0 };
@@ -910,18 +915,12 @@ pub fn leisten_eintrag(ui: &mut Ui, seite: usize, nr: Option<usize>, name: &str,
     let y = rect.center().y;
     symbol(pt, Rect::from_center_size(egui::pos2(rect.left() + 20.0 + schub, y), Vec2::splat(16.0)), seite, fg);
     // Name bis vor Nummer und Zähler, zu lange mit „…“ gekürzt
-    let frei = rect.width() - 36.0 - 10.0 - if nr.is_some() { 30.0 } else { 0.0 } - if zahl > 0 { 24.0 } else { 0.0 } - 4.0;
+    let frei = rect.width() - 36.0 - 10.0 - if zahl > 0 { 24.0 } else { 0.0 } - 4.0;
     let job = egui::text::LayoutJob { wrap: egui::text::TextWrapping::truncate_at_width(frei.max(20.0)), ..egui::text::LayoutJob::simple_singleline(t(name), FontId::new(13.5, if aktiv { fett() } else { FontFamily::Proportional }), fg) };
     let g = ui.fonts_mut(|f| f.layout_job(job));
     let pt = ui.painter();
     pt.galley(egui::pos2(rect.left() + 36.0 + schub, y - g.size().y / 2.0), g, fg);
-    let mut rechts = rect.right() - 10.0;
-    if let Some(nr) = nr {
-        let kasten = Rect::from_min_max(egui::pos2(rechts - 22.0, y - 9.0), egui::pos2(rechts, y + 9.0));
-        pt.rect_stroke(kasten, r_klein(), Stroke::new(1.0, if aktiv { pal.on_accent.gamma_multiply(0.5) } else { pal.border }), StrokeKind::Inside);
-        pt.text(kasten.center(), Align2::CENTER_CENTER, nr.to_string(), FontId::new(10.0, mono()), if aktiv { pal.on_accent } else { pal.text3 });
-        rechts -= 30.0;
-    }
+    let rechts = rect.right() - 10.0;
     if zahl > 0 {
         let z = egui::pos2(rechts - 9.0, y);
         pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });

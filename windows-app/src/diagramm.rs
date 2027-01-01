@@ -19,7 +19,7 @@ fn legende(ui: &mut Ui, serien: &[Serie]) {
     ui.horizontal_wrapped(|ui| {
         for s in serien {
             let (r, _) = ui.allocate_exact_size(Vec2::new(10.0, 14.0), Sense::hover());
-            ui.painter().rect_filled(Rect::from_center_size(r.center(), Vec2::splat(9.0)), 2.0, s.farbe);
+            ui.painter().rect_filled(Rect::from_center_size(r.center(), Vec2::splat(9.0)), 99.0, s.farbe);
             ui.label(theme::klein(&s.name));
             ui.add_space(6.0);
         }
@@ -50,7 +50,7 @@ pub fn saeulen(ui: &mut Ui, hoehe: f32, labels: &[String], serien: &[Serie], fmt
         for s in serien {
             let h = (s.werte.get(i).copied().unwrap_or(0.0) / hoechst) as f32 * (plot.height() - 4.0) * wuchs;
             if h > 0.4 {
-                pt.rect_filled(Rect::from_min_size(Pos2::new(x, y - h), Vec2::new(balken, h)), 0.0, s.farbe);
+                pt.rect_filled(Rect::from_min_size(Pos2::new(x, y - h), Vec2::new(balken, h)), 3.0, s.farbe);
                 y -= h;
             }
         }
@@ -81,8 +81,8 @@ pub fn balken_liste(ui: &mut Ui, zeilen: &[(String, f64, Color32)], fmt: fn(f64)
         let clip = Rect::from_min_size(rect.min, Vec2::new(label_b - 8.0, rect.height()));
         pt.with_clip_rect(clip).galley(Pos2::new(rect.left(), rect.center().y - g.size().y / 2.0), g, pal.text2);
         let bar = Rect::from_min_max(Pos2::new(rect.left() + label_b, rect.top() + 4.0), Pos2::new(rect.right() - wert_b, rect.bottom() - 4.0));
-        pt.rect_filled(bar, 0.0, pal.border);
-        pt.rect_filled(Rect::from_min_size(bar.min, Vec2::new(bar.width() * (*wert / hoechst) as f32 * wuchs, bar.height())), 0.0, *farbe);
+        pt.rect_filled(bar, 99.0, theme::lampe_aus());
+        pt.rect_filled(Rect::from_min_size(bar.min, Vec2::new(bar.width() * (*wert / hoechst) as f32 * wuchs, bar.height())), 99.0, *farbe);
         pt.text(Pos2::new(rect.right(), rect.center().y), Align2::RIGHT_CENTER, fmt(*wert), mono(12.0), pal.text);
         antwort.on_hover_text(name);
     }
@@ -107,7 +107,7 @@ pub fn heatmap(ui: &mut Ui, zeilen: &[Vec<f64>], zeilen_namen: &[String], spalte
         for (c, w) in z.iter().enumerate() {
             let x = rect.left() + namen_b + c as f32 * (zelle + gap);
             let f = if *w > 0.0 { pal.card2.lerp_to_gamma(farbe, (0.18 + 0.82 * (*w / hoechst).sqrt()) as f32) } else { pal.card2 };
-            pt.rect_filled(Rect::from_min_size(Pos2::new(x, y), Vec2::splat(zelle)), 2.0, f);
+            pt.rect_filled(Rect::from_min_size(Pos2::new(x, y), Vec2::splat(zelle)), zelle * 0.3, f);
         }
     }
     if let Some(p) = antwort.hover_pos() {

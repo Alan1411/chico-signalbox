@@ -104,12 +104,13 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
 
     // Datenquellen
     theme::karte(ui, "Datenquellen", |_| {}, |ui| {
+        let breite = (ui.available_width() / 4.0 - 14.0).clamp(150.0, 260.0);
         ui.horizontal_wrapped(|ui| {
             for (id, name) in [("claude", "Claude Code"), ("codex", "Codex"), ("antigravity", "Antigravity"), ("rtk", "rtk (gespart)")] {
                 let q = tok.get("quellen").and_then(|q| q.get(id)).cloned().unwrap_or(Value::Null);
                 let ok = q.get("ok").and_then(Value::as_bool) == Some(true);
                 ui.vertical(|ui| {
-                    ui.set_width(260.0);
+                    ui.set_width(breite);
                     ui.horizontal(|ui| {
                         theme::wer_punkt(ui, id);
                         ui.label(theme::fetter(t(name)));

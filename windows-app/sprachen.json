@@ -1176,5 +1176,12 @@
   "MP3 (nur Ton)": ["MP3 (audio only)", "MP3 (tylko dźwięk)"],
   "WAV (nur Ton)": ["WAV (audio only)", "WAV (tylko dźwięk)"],
   "GIF (höchstens 30 Sekunden)": ["GIF (30 seconds max)", "GIF (maks. 30 sekund)"],
-  "PDF (alle Bilder in einer Datei)": ["PDF (all images in one file)", "PDF (wszystkie obrazy w jednym pliku)"]
+  "PDF (alle Bilder in einer Datei)": ["PDF (all images in one file)", "PDF (wszystkie obrazy w jednym pliku)"],
+  "Monat": ["Month", "Miesiąc"],
+  "Wann gearbeitet wurde": ["When work happened", "Kiedy pracowano"],
+  "Tokens sind in deine Projekte geflossen.": ["tokens went into your projects.", "tokenów trafiło do twoich projektów."],
+  "Das wären {} nach Listenpreis.": ["That would be {} at list price.", "To byłoby {} według cennika."],
+  "1 Lampe = {} Tokens": ["1 lamp = {} tokens", "1 lampka = {} tokenów"],
+  "In diesem Zeitraum leuchtet noch nichts.": ["Nothing lit up in this period yet.", "W tym okresie nic się jeszcze nie świeci."],
+  "{}, {} Uhr: {} Tokens": ["{}, {}:00: {} tokens", "{}, godz. {}: {} tokenów"]
 }

@@ -238,7 +238,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
         // ---- Jetzt dran ----
         if !jetzt.is_empty() {
             let pal = theme::p();
-            egui::Frame::new().fill(pal.bg2).stroke(egui::Stroke::new(1.0, pal.border)).corner_radius(4).show(ui, |ui| {
+            egui::Frame::new().fill(pal.card).corner_radius(theme::r_karte()).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.add_space(8.0);
@@ -417,7 +417,7 @@ fn pipeline(ui: &mut Ui, z: &mut Zustand, vorfilter: &[&Value], heute: &str) {
                     if karten.is_empty() { ui.label(theme::klein(t("Leer"))); }
                     for e in karten {
                         let id = txt(e, "id");
-                        let r = egui::Frame::new().fill(if z.sel.as_deref() == Some(id.as_str()) { pal.card2 } else { pal.card }).stroke(egui::Stroke::new(1.0, if z.sel.as_deref() == Some(id.as_str()) { pal.accent } else { pal.border })).corner_radius(4).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
+                        let r = egui::Frame::new().fill(if z.sel.as_deref() == Some(id.as_str()) { pal.card2 } else { pal.card }).stroke(egui::Stroke::new(1.0, if z.sel.as_deref() == Some(id.as_str()) { pal.accent } else { pal.border })).corner_radius(theme::r_karte()).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.add(egui::Label::new(theme::fetter(format!("{}{}", if e.get("favorit").and_then(Value::as_bool) == Some(true) { "★ " } else { "" }, txt(e, "firma"))).size(13.5)).truncate());
                             let sub: Vec<String> = [txt(e, "ansprechpartner"), txt(e, "ort")].into_iter().filter(|s| !s.is_empty()).collect();
@@ -465,7 +465,7 @@ fn detail(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand, e: &Value, heute: &str)
     let status = txt(e, "status");
     let pal = theme::p();
     let fav = e.get("favorit").and_then(Value::as_bool) == Some(true);
-    egui::Frame::new().fill(pal.card).stroke(egui::Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+    egui::Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         // Kopf: Name und Angaben, darunter die Knöpfe (keine rechtsbündigen Layouts, die breiter werden als die Spalte)
         ui.add(egui::Label::new(RichText::new(txt(e, "firma")).family(theme::fett()).size(16.0)).wrap());

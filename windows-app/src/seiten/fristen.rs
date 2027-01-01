@@ -104,7 +104,7 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
             });
             ui.add_space(4.0);
             egui::ScrollArea::horizontal().id_salt(format!("fr_scroll_{status}")).show(ui, |ui| {
-                egui::Grid::new(format!("fr_{status}")).striped(true).spacing([16.0, 8.0]).show(ui, |ui| {
+                egui::Grid::new(format!("fr_{status}")).striped(true).spacing([10.0, 8.0]).show(ui, |ui| {
                     for (e, s) in zeilen {
                         let id = txt(e, "id");
                         let m = e.get("monate").and_then(Value::as_i64).unwrap_or(0);

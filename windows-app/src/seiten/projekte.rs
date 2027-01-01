@@ -164,7 +164,7 @@ pub fn liste(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
                 sp[i].horizontal(|ui| { ui.label(RichText::new(format!("{}  {}", t(name), karten.len())).family(theme::fett()).color(theme::status_farbe(id))); });
                 for p in karten {
                     let pal = theme::p();
-                    egui::Frame::new().fill(pal.card).stroke(egui::Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(egui::Margin::same(8)).show(&mut sp[i], |ui| {
+                    egui::Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(egui::Margin::same(14)).show(&mut sp[i], |ui| {
                         ui.set_width(ui.available_width());
                         if ui.link(RichText::new(&p.name).family(theme::fett())).clicked() { k.gehe(Ziel::Projekt(p.id.clone())); }
                         ui.add(egui::Label::new(theme::klein(if p.naechster.is_empty() { "–" } else { &p.naechster })).truncate());
@@ -191,7 +191,7 @@ pub fn liste(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
 
 fn projektkarte(ui: &mut Ui, k: &mut Kontext, p: &crate::modell::Projekt, aktivitaet: &str, tokens: Option<f64>) {
     let pal = theme::p();
-    let r = egui::Frame::new().fill(pal.card).stroke(egui::Stroke::new(1.0, pal.border)).corner_radius(4).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
+    let r = egui::Frame::new().fill(pal.card).corner_radius(theme::r_karte()).inner_margin(egui::Margin::same(18)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.set_min_height(116.0);
         ui.horizontal(|ui| {

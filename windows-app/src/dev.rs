@@ -8,6 +8,16 @@ use eframe::egui::{self, ViewportCommand};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+/// KZ_APP_ORT=x,y[,breite,höhe]: Testfenster dort öffnen (z. B. zweiter Monitor), ohne den Fokus zu nehmen
+pub fn fenster(v: egui::ViewportBuilder) -> egui::ViewportBuilder {
+    let ort: Vec<f32> = std::env::var("KZ_APP_ORT").unwrap_or_default().split(',').filter_map(|s| s.trim().parse().ok()).collect();
+    match ort[..] {
+        [x, y] => v.with_position([x, y]).with_active(false),
+        [x, y, b, h] => v.with_position([x, y]).with_inner_size([b, h]).with_active(false),
+        _ => v,
+    }
+}
+
 pub struct Foto {
     vorsilbe: String,
     seiten: Vec<String>,

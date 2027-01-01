@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "chico-signalbox"
-version = "0.3.37"
+version = "0.3.41"
 dependencies = [
  "base64 0.23.1",
  "chrono",
