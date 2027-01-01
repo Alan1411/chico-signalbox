@@ -135,7 +135,7 @@ a.fuss-zelle:hover, button.fuss-zelle:hover { background: var(--card-2); color: 
   .menue-knopf .zahl { position: absolute; top: -6px; right: -6px; min-width: 16px; padding: 0 4px; background: var(--accent); color: var(--on-accent); border-radius: var(--r-sm); font: 600 10px/1.5 var(--mono); text-align: center; }
   .layout:not(.gleise-zu) .menue-knopf { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .layout:not(.gleise-zu) .menue-knopf .zahl { display: none; }
-  /* Seitenleiste wie am PC (Gruppen, volle Namen, Einstellungen unten links), hier als Leiste von links über der Seite;
+  /* Seitenmenü am Handy als Leiste von links über der Seite;
      der Menü-Knopf klappt sie auf und zu, ein Tipp daneben oder auf eine Seite schließt sie */
   .layout .gleise-schleier { display: block; position: fixed; z-index: 29; inset: calc(56px + env(safe-area-inset-top)) 0 0 0; background: rgba(0, 0, 0, .55); }
   .layout .gleise { position: fixed; z-index: 30; top: calc(56px + env(safe-area-inset-top)); left: 0; bottom: 0; width: min(280px, 84vw); flex-direction: column; gap: 2px; padding: var(--s2) var(--s2) calc(var(--s3) + env(safe-area-inset-bottom)); overflow: hidden auto; border-right: 1px solid var(--border-2); border-bottom: 0; box-shadow: 10px 0 30px rgba(0, 0, 0, .5); }
@@ -645,22 +645,40 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border: 1px s
   :root:is([data-nav="links"], [data-nav="rechts"]) .kopf { grid-area: kopf; }
   :root:is([data-nav="links"], [data-nav="rechts"]) .haupt { grid-area: haupt; }
   :root:is([data-nav="links"], [data-nav="rechts"]) .fuss { grid-area: fuss; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise { grid-area: gleise; flex-direction: column; gap: 2px; padding: var(--s2) var(--s2) var(--s3); overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--border-2); }
-  :root[data-nav="rechts"] .gleise { border-right: 0; border-left: 1px solid var(--border-2); }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleis-gruppe { display: block; padding: var(--s4) 10px 6px; font: 600 10.5px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-sm); animation: gleis-rein .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 22ms); }
-  :root[data-nav="rechts"] .gleise .gleis { animation-name: gleis-rein-rechts; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis .name { display: block; font-size: 13px; text-align: left; flex: 1; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis .nr { display: grid; order: 3; min-width: 22px; height: 18px; font-size: 10px; border-color: var(--border); }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis .zahl { position: static; order: 2; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis.zahnrad { margin: auto 0 0; flex: none; border-left: 0; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis.zahnrad .name { display: block; }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis:hover:not(.aktiv) { transform: translateX(3px); }
-  :root[data-nav="rechts"] .gleise .gleis:hover:not(.aktiv) { transform: translateX(-3px); }
-  :root:is([data-nav="links"], [data-nav="rechts"]) .gleise .gleis { transition: background var(--t), color var(--t), transform var(--t); }
+  .gleise.seitlich { grid-area: gleise; padding: var(--s2); }
 }
-@keyframes gleis-rein { from { opacity: 0; transform: translateX(-14px); } }
-@keyframes gleis-rein-rechts { from { opacity: 0; transform: translateX(14px); } }
+.layout .gleise.seitlich { flex-direction: column; gap: var(--s2); overflow: hidden; border: 0; }
+/* Die Scrollleiste erscheint nur, wenn nicht alles passt: eine schmale Pille am Außenrand (links bei Navigation links). Ihr Platz ist immer frei, damit nichts springt. */
+.gleis-kategorien { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: auto; scrollbar-color: auto; scrollbar-gutter: stable; padding-block: 4px; margin-inline-start: -6px; direction: rtl; }
+.gleis-kategorien > div { direction: ltr; }
+.gleis-kategorien::-webkit-scrollbar { width: 6px; }
+.gleis-kategorien::-webkit-scrollbar-track { background: transparent; margin-block: 8px; }
+.gleis-kategorien::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 22%, transparent); border-radius: 99px; min-height: 36px; }
+.gleis-kategorien::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text) 45%, transparent); }
+.gleis-kategorien::-webkit-scrollbar-thumb:active { background: var(--accent); }
+@supports not selector(::-webkit-scrollbar) { .gleis-kategorien { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent; } }
+:root[data-nav="rechts"] .gleis-kategorien { direction: ltr; margin-inline: 0 -6px; }
+.gleis-kategorien > div + div { margin-top: 2px; }
+.layout .gleise.seitlich .gleis {
+  flex: none; flex-direction: row; justify-content: flex-start; gap: 10px;
+  height: var(--gleis-hoehe, 34px); padding: 0 10px; border: 0;
+}
+.gleise.seitlich .gleis .name { display: block; flex: 1; text-align: left; font-size: 13px; }
+.gleise.seitlich .gleis .zahl { position: static; }
+.gleise.seitlich .gleis:focus-visible { outline-offset: -2px; }
+.gleise.seitlich .gleis.zahnrad { align-self: flex-start; margin-inline: 4px; }
+.gleise.seitlich .gleis.zahnrad .name { display: none; }
+.gleis-kategorie { width: calc(100% - 8px); background: transparent; font: inherit; cursor: pointer; }
+.gleis-kategorie[aria-expanded="true"], .gleis-kategorie.aktuell { background: var(--card-2); color: var(--text); font-weight: 600; }
+.gleis-kategorie > svg { flex: none; transition: transform 160ms ease-out; }
+.gleis-kategorie[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.gleis-aktuell { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.gleis-klappe { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 160ms ease-out; }
+.gleis-klappe.offen { grid-template-rows: 1fr; }
+.gleis-klappe > div { min-height: 0; overflow: hidden; padding-inline-start: 14px; }
+@media (max-width: 900px) and (min-height: 660px) {
+  .gleise.seitlich { --gleis-hoehe: 44px; }
+}
 
 /* --- Bewegung für alle Designs: das aktive Gleis füllt sich von links, LED-Balken flutschen hoch, Knöpfe geben beim Drücken nach --- */
 .gleis.aktiv { background: linear-gradient(var(--accent), var(--accent)) no-repeat left / 100% 100%; animation: gleis-an .45s cubic-bezier(.22, 1, .36, 1); }

@@ -1,4 +1,4 @@
-import { html, render, useEffect, useState, useErrorBoundary } from '/vendor/preact-htm.js';
+import { html, render, useEffect, useLayoutEffect, useState, useErrorBoundary } from '/vendor/preact-htm.js';
 import { Icon } from './icons.js';
 import { SPRACHE, LOCALE } from './sprache.js';
 import { designAnwenden, looksLaden, vorschauZeigen } from './design.js';
@@ -126,22 +126,36 @@ function App() {
     return () => removeEventListener('keydown', f);
   }, []);
 
-  // die aktive Gleisschild-Zelle bleibt sichtbar, auch wenn die Leiste schmal ist und seitlich scrollt
-  useEffect(() => { document.querySelector('.gleis.aktiv')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [route]);
-
   const teile = route.split('/').filter(Boolean);
   const seiten = sichtbar();
-  let seite = seiten.find((x) => x.pfad === '/' + (teile[0] || '')) || seiten[0];
+  const seite = seiten.find((x) => x.pfad === '/' + (teile[0] || '')) || seiten[0];
+  const seitlich = !['oben', 'unten'].includes(s.einstellungen?.navigation);
+  const [gruppenOffen, setGruppenOffen] = useState([]);
+  // Ein Seitenwechsel klappt die passende Kategorie auf, offene bleiben offen
+  useLayoutEffect(() => { if (seite.gruppe) setGruppenOffen((l) => (l.includes(seite.gruppe) ? l : [...l, seite.gruppe])); }, [route, seite]);
+  // Die aktive Zelle bleibt auch in der schmalen waagerechten Leiste sichtbar.
+  useEffect(() => { document.querySelector('.gleise:not(.seitlich) .gleis.aktiv')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [route, seitlich]);
   let inhalt = html`<${seite.C} />`;
   let titel = seite.name;
   if (teile[0] === 'projekte' && teile[1]) { inhalt = html`<${ProjektDetail} id=${decodeURIComponent(teile[1])} />`; titel = 'Projekt'; }
 
   const neu = s.eingang?.eintraege.filter((e) => e.status === 'neu').length || 0;
   const offen = s.projekte?.projekte.filter((p) => !p.archiviert).reduce((n, p) => n + (p.aufgaben || []).filter((a) => !a.fertig).length, 0) || 0;
-  const zahlen = { '/eingang': neu, '/projekte': null };
+  const zahlen = { '/eingang': neu };
 
   const nr = seiten.indexOf(seite) + 1; // die Gleisnummer der Seite
   const gleisTitel = (x, i) => (i < 10 ? `${x.name} (Strg+${(i + 1) % 10})` : x.pfad === EINSTELLUNGEN ? `${x.name} (Strg+,)` : x.name);
+  const gleis = (x, i) => html`<a key=${x.pfad} class=${`gleis ${x === seite ? 'aktiv' : ''} ${x.pfad === EINSTELLUNGEN ? 'zahnrad' : ''}`}
+    href=${'#' + x.pfad} title=${gleisTitel(x, i)} aria-label=${x.name} aria-current=${x === seite ? 'page' : undefined}>
+    <span class="nr">${i + 1}</span><span class="icon"><${Icon} n=${x.icon} /></span><span class="name">${seitlich ? x.name : x.kurz || x.name}</span>
+    ${zahlen[x.pfad] ? html`<span class="zahl">${zahlen[x.pfad]}</span>` : null}</a>`;
+  const gruppen = new Map();
+  if (seitlich) seiten.forEach((x, i) => {
+    if (!x.gruppe) return;
+    if (!gruppen.has(x.gruppe)) gruppen.set(x.gruppe, []);
+    gruppen.get(x.gruppe).push([x, i]);
+  });
+  const einstellungen = seiten.find((x) => x.pfad === EINSTELLUNGEN);
 
   // Aufbau wie ein Bahnhof: oben das Kopfband mit Marke, Suche und Uhr, darunter die Gleisleiste (alle Seiten als Gleisschilder),
   // in der Mitte die Tafel, unten die Zugzielzeile mit dem Stand. Auf dem Handy ersetzt ein Menü-Knopf oben links die Gleisleiste und öffnet alle Seiten.
@@ -157,11 +171,29 @@ function App() {
       <button class="knopf primaer" onClick=${() => setDialog('neuesProjekt')} aria-label="Neues Projekt"><${Icon} n="plus" /> <span>Neues Projekt</span></button>
     </header>
     <div class="gleise-schleier" onClick=${umschalten} aria-hidden="true"></div>
-    <nav class="gleise" aria-label="Hauptnavigation">
-      ${seiten.map((x, i) => html`${x.gruppe && x.gruppe !== seiten[i - 1]?.gruppe ? html`<span class="gleis-gruppe" aria-hidden="true">${x.gruppe}</span>` : null}
-      <a class=${`gleis ${x === seite ? 'aktiv' : ''} ${x.pfad === EINSTELLUNGEN ? 'zahnrad' : ''}`} style=${{ '--i': i }} href=${'#' + x.pfad} title=${gleisTitel(x, i)} aria-label=${x.name} aria-current=${x === seite ? 'page' : undefined}>
-        <span class="nr">${i + 1}</span><span class="icon"><${Icon} n=${x.icon} /></span><span class="name">${x.kurz || x.name}</span>
-        ${zahlen[x.pfad] ? html`<span class="zahl">${zahlen[x.pfad]}</span>` : null}</a>`)}
+    <nav class=${seitlich ? 'gleise seitlich' : 'gleise'} aria-label="Hauptnavigation">
+      ${seitlich ? html`
+        <div class="gleis-kategorien">
+          ${[...gruppen].map(([gruppe, eintraege], i) => {
+            const aufgeklappt = gruppenOffen.includes(gruppe);
+            const aktuell = gruppe === seite.gruppe;
+            const zahl = aufgeklappt ? 0 : eintraege.reduce((n, [x]) => n + (zahlen[x.pfad] || 0), 0);
+            const id = `gleis-kategorie-${i}`;
+            return html`<div key=${gruppe}>
+              <button type="button" class=${`gleis gleis-kategorie ${aktuell ? 'aktuell' : ''}`} aria-expanded=${aufgeklappt} aria-controls=${id}
+                onClick=${() => setGruppenOffen((l) => (aufgeklappt ? l.filter((x) => x !== gruppe) : [...l, gruppe]))}>
+                <${Icon} n="winkelRechts" g=${14} /><span class="name">${gruppe}</span>
+                ${aktuell && html`<span class="gleis-aktuell" aria-label="Aktuelle Kategorie" role="img"></span>`}
+                ${zahl > 0 && html`<span class="zahl">${zahl}</span>`}
+              </button>
+              <div id=${id} class=${`gleis-klappe ${aufgeklappt ? 'offen' : ''}`} inert=${!aufgeklappt}>
+                <div>${eintraege.map(([x, j]) => gleis(x, j))}</div>
+              </div>
+            </div>`;
+          })}
+        </div>
+        ${gleis(einstellungen, seiten.indexOf(einstellungen))}
+      ` : seiten.map((x, i) => html`${x.gruppe && x.gruppe !== seiten[i - 1]?.gruppe ? html`<span class="gleis-gruppe" aria-hidden="true">${x.gruppe}</span>` : null}${gleis(x, i)}`)}
     </nav>
     <main class="haupt">
       <div class="inhalt" data-seite=${titel === 'Projekt' ? 'projekt' : seite.pfad} key=${teile[0] === 'projekte' ? route : seite.pfad}>

@@ -882,17 +882,57 @@ fn aktiv_fuellen(ui: &Ui, id: egui::Id, rect: Rect, aktiv: bool) {
     ui.painter().rect_filled(Rect::from_min_size(rect.min, Vec2::new(rect.width() * weich, rect.height())), r_klein(), farbe);
 }
 
-/// Kategorie-Überschrift in der Seitenleiste (Arbeit, KI-Zahlen, Alltag, Server & Zugang)
-pub fn leisten_gruppe(ui: &mut Ui, text: &str) {
-    ui.add_space(12.0);
-    ui.horizontal(|ui| {
-        ui.add_space(10.0);
-        ui.label(RichText::new(t(text).to_uppercase()).family(mono()).size(10.5).color(p().text3));
-    });
-    ui.add_space(4.0);
+#[cfg(windows)]
+pub fn bewegung_reduziert() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW};
+    let mut animation = 1_i32;
+    // SPI_GETCLIENTAREAANIMATION schreibt einen Win32-BOOL an den übergebenen Zeiger.
+    unsafe {
+        SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&mut animation as *mut i32).cast(), 0) != 0 && animation == 0
+    }
 }
 
-/// Eintrag der Seitenleiste (Navigation links oder rechts): voller Name, Zähler; rückt unter der Maus ein Stück zur Seite
+#[cfg(not(windows))]
+pub fn bewegung_reduziert() -> bool { false }
+
+const SEITENLEISTEN_ZEILE: f32 = 32.0;
+
+/// Aufklappbare Kategorie in der Seitenleiste.
+pub fn leisten_gruppe(ui: &mut Ui, text: &str, aktiv: bool, offen: bool, zahl: usize) -> Response {
+    let pal = p();
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), SEITENLEISTEN_ZEILE), Sense::click());
+    let pt = ui.painter();
+    if antwort.hovered() {
+        pt.rect_filled(rect, r_klein(), pal.hover);
+    } else if aktiv || offen {
+        pt.rect_filled(rect, r_klein(), pal.card2);
+    }
+    if antwort.has_focus() {
+        pt.rect_stroke(rect, r_klein(), Stroke::new(1.0, pal.accent), StrokeKind::Inside);
+    }
+    let fg = if aktiv || offen { pal.text } else { pal.text2 };
+    let mitte = egui::pos2(rect.left() + 17.0, rect.center().y);
+    let winkel = if offen {
+        [Vec2::new(-4.0, -2.0), Vec2::new(0.0, 2.0), Vec2::new(4.0, -2.0)]
+    } else {
+        [Vec2::new(-2.0, -4.0), Vec2::new(2.0, 0.0), Vec2::new(-2.0, 4.0)]
+    };
+    pt.add(egui::Shape::line(winkel.map(|punkt| mitte + punkt).to_vec(), Stroke::new(1.3, fg)));
+    let name = t(text);
+    let schrift = if aktiv || offen { fett() } else { FontFamily::Proportional };
+    pt.text(egui::pos2(rect.left() + 33.0, mitte.y), Align2::LEFT_CENTER, &name, FontId::new(13.5, schrift), fg);
+    if aktiv {
+        let abstand = if zahl > 0 { 35.0 } else { 15.0 };
+        pt.circle_filled(egui::pos2(rect.right() - abstand, mitte.y), 3.5, pal.accent);
+    }
+    if zahl > 0 { leisten_zahl(pt, rect, zahl, false); }
+    antwort.widget_info(|| {
+        let label = if aktiv { format!("{name} · {}", t("Aktuelle Kategorie")) } else { name.clone() };
+        egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label)
+    });
+    antwort
+}
+
 /// Lucide-Symbol (aus web/icons.js, siehe `icons.rs`) in ein Quadrat zeichnen; `seite` ist die Nummer aus `SEITEN`
 pub fn symbol(pt: &egui::Painter, quadrat: Rect, seite: usize, farbe: Color32) {
     let Some((_, zuege)) = crate::icons::ICONS.get(seite.wrapping_sub(1)) else { return };
@@ -904,9 +944,10 @@ pub fn symbol(pt: &egui::Painter, quadrat: Rect, seite: usize, farbe: Color32) {
     }
 }
 
+/// Eintrag der Seitenleiste mit Name und Zähler.
 pub fn leisten_eintrag(ui: &mut Ui, seite: usize, name: &str, aktiv: bool, zahl: usize, nach_rechts: bool) -> Response {
     let pal = p();
-    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::click());
+    let (rect, antwort) = ui.allocate_exact_size(Vec2::new(ui.available_width(), SEITENLEISTEN_ZEILE), Sense::click());
     let schub = ui.ctx().animate_bool_with_time(antwort.id.with("schub"), antwort.hovered() && !aktiv, 0.2) * 3.0 * if nach_rechts { -1.0 } else { 1.0 };
     if antwort.hovered() && !aktiv { ui.painter().rect_filled(rect, r_klein(), pal.hover); }
     aktiv_fuellen(ui, antwort.id, rect, aktiv);
@@ -914,19 +955,41 @@ pub fn leisten_eintrag(ui: &mut Ui, seite: usize, name: &str, aktiv: bool, zahl:
     let fg = if aktiv { pal.on_accent } else { pal.text2 };
     let y = rect.center().y;
     symbol(pt, Rect::from_center_size(egui::pos2(rect.left() + 20.0 + schub, y), Vec2::splat(16.0)), seite, fg);
-    // Name bis vor Nummer und Zähler, zu lange mit „…“ gekürzt
+    // Name bis zum Zähler, zu lange mit „…“ gekürzt
     let frei = rect.width() - 36.0 - 10.0 - if zahl > 0 { 24.0 } else { 0.0 } - 4.0;
     let job = egui::text::LayoutJob { wrap: egui::text::TextWrapping::truncate_at_width(frei.max(20.0)), ..egui::text::LayoutJob::simple_singleline(t(name), FontId::new(13.5, if aktiv { fett() } else { FontFamily::Proportional }), fg) };
     let g = ui.fonts_mut(|f| f.layout_job(job));
     let pt = ui.painter();
     pt.galley(egui::pos2(rect.left() + 36.0 + schub, y - g.size().y / 2.0), g, fg);
-    let rechts = rect.right() - 10.0;
-    if zahl > 0 {
-        let z = egui::pos2(rechts - 9.0, y);
-        pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
-        pt.text(z, Align2::CENTER_CENTER, zahl.min(99).to_string(), FontId::new(11.0, mono()), if aktiv { pal.accent } else { pal.on_accent });
-    }
+    if zahl > 0 { leisten_zahl(pt, rect, zahl, aktiv); }
     antwort
+}
+
+/// Scrollleiste der Seitenleiste: schmale Pille im Außenrand, nur wenn nicht alles passt.
+/// Beim Ziehen kommt die neue Scrollposition für das nächste Bild zurück.
+pub fn rollpille<R>(ui: &mut Ui, bereich: egui::scroll_area::ScrollAreaOutput<R>, rechts: bool) -> Option<f32> {
+    let sicht = bereich.inner_rect;
+    let (inhalt, hoehe) = (bereich.content_size.y, sicht.height());
+    if inhalt <= hoehe + 1.0 { return None; }
+    let stand = bereich.state.clamped_offset().y;
+    let bahn = hoehe - 8.0;
+    let pille = (bahn * hoehe / inhalt).max(36.0);
+    let weg = (inhalt - hoehe) / (bahn - pille).max(1.0); // Inhalt je Punkt Pille
+    let x = if rechts { sicht.right() + 4.0 } else { sicht.left() - 4.0 };
+    let rect = Rect::from_center_size(egui::pos2(x, sicht.top() + 4.0 + stand / weg + pille / 2.0), Vec2::new(4.0, pille));
+    let antwort = ui.interact(rect.expand2(Vec2::new(3.0, 0.0)), bereich.id.with("pille"), Sense::drag());
+    let pal = p();
+    let farbe = if antwort.dragged() { pal.accent } else { pal.text.gamma_multiply(if antwort.hovered() { 0.45 } else { 0.22 }) };
+    // Die Pille liegt im Innenrand der Leiste, also außerhalb des Zeichenbereichs des Inhalts
+    ui.painter().with_clip_rect(rect.expand(2.0)).rect_filled(rect, 2.0, farbe);
+    antwort.dragged().then(|| (stand + antwort.drag_delta().y * weg).clamp(0.0, inhalt - hoehe))
+}
+
+fn leisten_zahl(pt: &egui::Painter, rect: Rect, zahl: usize, aktiv: bool) {
+    let pal = p();
+    let z = egui::pos2(rect.right() - 19.0, rect.center().y);
+    pt.circle_filled(z, 9.0, if aktiv { pal.on_accent } else { pal.accent });
+    pt.text(z, Align2::CENTER_CENTER, zahl.min(99).to_string(), FontId::new(11.0, mono()), if aktiv { pal.accent } else { pal.on_accent });
 }
 
 /// Welcher Fensterknopf in der Titelleiste (Minimieren, Maximieren oder Wiederherstellen, Schließen)

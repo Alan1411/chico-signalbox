@@ -73,14 +73,22 @@ pub const S_RDP: usize = 12;
 pub const S_TERMINAL: usize = 13;
 pub const S_EINSTELLUNGEN: usize = 19;
 
+const GRUPPEN: [&str; 4] = ["Arbeit", "KI-Zahlen", "Alltag", "Server & Zugang"];
+
 /// Kategorie einer Seite in der Seitenleiste (Navigation links oder rechts), wie `gruppe` in web/app.js
-fn gruppe_von(seite: usize) -> &'static str {
+fn gruppe_von(seite: usize) -> Option<&'static str> {
     match seite {
-        1..=4 => "Arbeit",
-        5..=6 => "KI-Zahlen",
-        7..=10 => "Alltag",
-        _ => "Server & Zugang",
+        1..=4 => Some(GRUPPEN[0]),
+        5..=6 => Some(GRUPPEN[1]),
+        7..=10 => Some(GRUPPEN[2]),
+        11..S_EINSTELLUNGEN => Some(GRUPPEN[3]),
+        _ => None,
     }
+}
+
+/// Jede Kategorie klappt für sich auf und zu, alle dürfen gleichzeitig offen sein.
+fn gruppe_umschalten(offen: &mut Vec<&'static str>, gruppe: &'static str) {
+    if offen.contains(&gruppe) { offen.retain(|g| *g != gruppe); } else { offen.push(gruppe); }
 }
 
 /// Die Seiten ohne die ausgeschalteten Module, als Seitennummern. Die Gleisnummer ist die Stelle in dieser Liste (wie in web/app.js).
@@ -129,6 +137,9 @@ struct App {
     navi: Arc<Mutex<Option<Ziel>>>,
     seite: usize,
     projekt: Option<String>,
+    gruppen_offen: Vec<&'static str>,
+    /// Scrollposition der Seitenleiste, solange jemand die Pille zieht
+    leiste_roll: Option<f32>,
     /// Seitenwechsel für die Einblende-Bewegung der Designs: welche Seite, seit wann
     wechsel: (usize, Option<String>, f64),
     seiten: seiten::Zustand,
@@ -220,6 +231,8 @@ impl App {
             navi: Arc::new(Mutex::new(None)),
             seite: 1,
             projekt: None,
+            gruppen_offen: gruppe_von(1).into_iter().collect(),
+            leiste_roll: None,
             wechsel: (1, None, 0.0),
             seiten: Default::default(),
             angemeldet: token.is_some(),
@@ -710,30 +723,68 @@ impl eframe::App for App {
                 });
             });
         }); };
-        // Seitenleiste links oder rechts: Kategorien, volle Namen, Gleisnummern; die Einstellungen ganz unten
+        // Seitenleiste links oder rechts: aufklappbare Kategorien und ein festes Zahnrad.
         let seitenleiste = |app: &mut Self, ui: &mut egui::Ui| {
             let rechts = nav == "rechts";
             let panel = if rechts { egui::Panel::right("seitenleiste") } else { egui::Panel::left("seitenleiste") };
+            let ruhig = theme::bewegung_reduziert();
+            let offen = app.gruppen_offen.clone();
+            let aktiv = gruppe_von(app.seite);
+            let zaehler = |seite| match seite {
+                S_EINGANG => neu,
+                _ => 0,
+            };
             panel.resizable(false).exact_size(236.0).frame(Frame::new().fill(pal.bg2).inner_margin(Margin::symmetric(8, 4))).show(ui, |ui| {
                 ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
                     ui.add_space(6.0);
-                    let r = theme::leisten_eintrag(ui, S_EINSTELLUNGEN, SEITEN[S_EINSTELLUNGEN - 1].0, app.seite == S_EINSTELLUNGEN, 0, rechts);
+                    let r = theme::zahnrad(ui, app.seite == S_EINSTELLUNGEN);
                     if r.clicked() { app.ziel = Some(Ziel::Seite(S_EINSTELLUNGEN)); }
-                    r.on_hover_text(t(&kuerzel_text(S_EINSTELLUNGEN)));
+                    r.on_hover_text(format!("{}{}", t(SEITEN[S_EINSTELLUNGEN - 1].0), t(&kuerzel_text(S_EINSTELLUNGEN))));
                     ui.with_layout(Layout::top_down(Align::Min), |ui| {
-                        egui::ScrollArea::vertical().id_salt("seitenleiste").auto_shrink([false, false]).show(ui, |ui| {
-                            ui.spacing_mut().item_spacing.y = 2.0;
-                            let mut gruppe = "";
-                            for (i, &seite) in da.iter().filter(|s| **s != S_EINSTELLUNGEN).enumerate() {
-                                let g = gruppe_von(seite);
-                                if g != gruppe { theme::leisten_gruppe(ui, g); gruppe = g; }
-                                let (name, _, _) = SEITEN[seite - 1];
-                                let zahl = if seite == S_EINGANG { neu } else { 0 };
-                                let r = theme::leisten_eintrag(ui, seite, name, app.seite == seite, zahl, rechts);
-                                if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
-                                r.on_hover_text(t(&kuerzel_text(i + 1)));
-                            }
-                        });
+                        let mut leiste = egui::ScrollArea::vertical().id_salt("seitenleiste");
+                        if let Some(y) = app.leiste_roll.take() { leiste = leiste.vertical_scroll_offset(y); }
+                        let bereich = leiste
+                            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                            .auto_shrink([false, false]).show(ui, |ui| {
+                                ui.spacing_mut().item_spacing.y = 2.0;
+                                for gruppe in GRUPPEN {
+                                    let mut eintraege = da.iter().copied().enumerate()
+                                        .filter(|&(_, seite)| gruppe_von(seite) == Some(gruppe)).peekable();
+                                    if eintraege.peek().is_none() { continue; }
+                                    let aufgeklappt = offen.contains(&gruppe);
+                                    let zahl = if aufgeklappt { 0 } else { eintraege.clone().map(|(_, seite)| zaehler(seite)).sum() };
+                                    ui.push_id(gruppe, |ui| {
+                                        if theme::leisten_gruppe(ui, gruppe, aktiv == Some(gruppe), aufgeklappt, zahl).clicked() {
+                                            gruppe_umschalten(&mut app.gruppen_offen, gruppe);
+                                            ui.ctx().request_repaint();
+                                        }
+                                        let inhalt = |ui: &mut egui::Ui| {
+                                            if !aufgeklappt { ui.disable(); }
+                                            ui.horizontal_top(|ui| {
+                                                ui.add_space(10.0);
+                                                ui.vertical(|ui| {
+                                                    for (i, seite) in eintraege {
+                                                        let (name, _, _) = SEITEN[seite - 1];
+                                                        let r = theme::leisten_eintrag(ui, seite, name, app.seite == seite, zaehler(seite), rechts);
+                                                        if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
+                                                        r.on_hover_text(format!("{}{}", t(name), t(&kuerzel_text(i + 1))));
+                                                    }
+                                                });
+                                            });
+                                        };
+                                        if ruhig {
+                                            if aufgeklappt { inhalt(ui); }
+                                        } else {
+                                            let id = ui.make_persistent_id("klappe");
+                                            let mut klappe = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, aufgeklappt);
+                                            klappe.set_open(aufgeklappt);
+                                            klappe.show_body_unindented(ui, inhalt);
+                                        }
+                                    });
+                                }
+                            });
+                        app.leiste_roll = theme::rollpille(ui, bereich, rechts);
+                        if app.leiste_roll.is_some() { ui.ctx().request_repaint(); }
                     });
                 });
             });
@@ -779,6 +830,8 @@ impl eframe::App for App {
                 Ziel::Seite(n) => { self.seite = n.clamp(1, SEITEN.len()); self.projekt = None; }
                 Ziel::Projekt(id) => { self.seite = 2; self.projekt = Some(id); }
             }
+            if let Some(g) = gruppe_von(self.seite).filter(|g| !self.gruppen_offen.contains(g)) { self.gruppen_offen.push(g); }
+            if nav == "links" || nav == "rechts" { ctx.request_repaint(); }
         }
 
         // Die Tafel: Seitentitel, darunter die Seite
@@ -969,6 +1022,17 @@ fn main() -> eframe::Result {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn kategorien_klappen_unabhaengig_auf() {
+        let mut offen: Vec<_> = gruppe_von(S_EINGANG).into_iter().collect();
+        for g in &GRUPPEN[1..] { gruppe_umschalten(&mut offen, g); }
+        assert_eq!(offen, GRUPPEN); // alle gleichzeitig offen
+        gruppe_umschalten(&mut offen, GRUPPEN[0]);
+        assert_eq!(offen, GRUPPEN[1..]);
+        assert_eq!(gruppe_von(S_RDP), Some(GRUPPEN[3]));
+        assert_eq!(gruppe_von(S_EINSTELLUNGEN), None);
+    }
 
     #[test]
     fn jede_seite_hat_ihr_symbol() {
