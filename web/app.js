@@ -135,6 +135,8 @@ function App() {
   useLayoutEffect(() => { if (seite.gruppe) setGruppenOffen((l) => (l.includes(seite.gruppe) ? l : [...l, seite.gruppe])); }, [route, seite]);
   // Die aktive Zelle bleibt auch in der schmalen waagerechten Leiste sichtbar.
   useEffect(() => { document.querySelector('.gleise:not(.seitlich) .gleis.aktiv')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [route, seitlich]);
+  // Nach dem Aufklappen (160 ms) rollt die Seitenleiste zur aktiven Seite, falls sie außerhalb liegt.
+  useEffect(() => { const u = setTimeout(() => document.querySelector('.gleis-kategorien .gleis.aktiv')?.scrollIntoView({ block: 'nearest' }), 180); return () => clearTimeout(u); }, [route, seitlich]);
   let inhalt = html`<${seite.C} />`;
   let titel = seite.name;
   if (teile[0] === 'projekte' && teile[1]) { inhalt = html`<${ProjektDetail} id=${decodeURIComponent(teile[1])} />`; titel = 'Projekt'; }

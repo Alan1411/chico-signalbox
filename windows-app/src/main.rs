@@ -140,6 +140,8 @@ struct App {
     gruppen_offen: Vec<&'static str>,
     /// Scrollposition der Seitenleiste, solange jemand die Pille zieht
     leiste_roll: Option<f32>,
+    /// Bis zu diesem Zeitpunkt rollt die Seitenleiste zur aktiven Seite (nach einem Seitenwechsel)
+    leiste_folgt: f64,
     /// Seitenwechsel für die Einblende-Bewegung der Designs: welche Seite, seit wann
     wechsel: (usize, Option<String>, f64),
     seiten: seiten::Zustand,
@@ -233,6 +235,7 @@ impl App {
             projekt: None,
             gruppen_offen: gruppe_von(1).into_iter().collect(),
             leiste_roll: None,
+            leiste_folgt: 0.0,
             wechsel: (1, None, 0.0),
             seiten: Default::default(),
             angemeldet: token.is_some(),
@@ -730,6 +733,8 @@ impl eframe::App for App {
             let ruhig = theme::bewegung_reduziert();
             let offen = app.gruppen_offen.clone();
             let aktiv = gruppe_von(app.seite);
+            let folgt = ui.input(|i| i.time) < app.leiste_folgt;
+            if folgt { ui.ctx().request_repaint(); }
             let zaehler = |seite| match seite {
                 S_EINGANG => neu,
                 _ => 0,
@@ -767,6 +772,7 @@ impl eframe::App for App {
                                                         let (name, _, _) = SEITEN[seite - 1];
                                                         let r = theme::leisten_eintrag(ui, seite, name, app.seite == seite, zaehler(seite), rechts);
                                                         if r.clicked() { app.ziel = Some(Ziel::Seite(seite)); }
+                                                        if folgt && app.seite == seite { r.scroll_to_me(None); }
                                                         r.on_hover_text(format!("{}{}", t(name), t(&kuerzel_text(i + 1))));
                                                     }
                                                 });
@@ -831,6 +837,7 @@ impl eframe::App for App {
                 Ziel::Projekt(id) => { self.seite = 2; self.projekt = Some(id); }
             }
             if let Some(g) = gruppe_von(self.seite).filter(|g| !self.gruppen_offen.contains(g)) { self.gruppen_offen.push(g); }
+            self.leiste_folgt = ctx.input(|i| i.time) + 0.4;
             if nav == "links" || nav == "rechts" { ctx.request_repaint(); }
         }
 
