@@ -14,7 +14,9 @@
 
 Chico Signalbox ist eine selbst gehostete Tafel für die Arbeit mit Coding-KIs. Du schreibst auf, was Claude Code, Codex oder Antigravity tun sollen, behältst deine Projekte im Blick und siehst, wie viele Tokens sie verbraucht haben. Sie läuft auf deinem eigenen Rechner oder Server, ohne Cloud-Konto und ohne Tracking.
 
-https://github.com/user-attachments/assets/bbb73d5e-61cd-443a-a4a9-3988bc517424
+https://github.com/user-attachments/assets/ac50123f-d5af-441d-82f4-0ba80915f00a
+
+[Video in voller Qualität (19 MB)](https://github.com/Alan1411/chico-signalbox/releases/download/v0.3.41/chico-signalbox-video.mp4)
 
 ## Was sie kann
 
