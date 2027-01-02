@@ -31,13 +31,13 @@ import './entsperren.js';
 import { einrichtungsHinweis } from './einrichtung.js';
 import './app-update.js';
 import './fehlerlog-routen.js';
-import { logStarten, notieren, fehlerText, selten } from './fehlerlog.js';
+import { logStarten, notieren, fehlerText } from './fehlerlog.js';
 import { terminalWs } from './terminal.js';
 import { monitorStarten } from './laeufe.js';
 import { briefingStarten } from './briefing.js';
 
 logStarten('server'); // cache/logs/server.log
-notieren('info', `Betrieb: ${HOST ? 'Internet' : LOGIN ? 'lokal mit Login' : 'lokal'}, Module: ${Object.keys(MODULE).filter((m) => modulAn(m)).join(', ')}`);
+notieren('info', `Betrieb: ${HOST ? 'Internet' : LOGIN ? 'lokal mit Login' : 'lokal'}, Module: ${Object.keys(MODULE).filter((m) => modulAn(m)).join(', ')}`, 'system');
 // Beenden mitschreiben, dann normal weiter beenden
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { notieren('info', `Ende: server (${signal})`); process.kill(process.pid, signal); });
 if (!process.env.KZ_KEIN_SCAN) monitorStarten();
@@ -137,6 +137,7 @@ function beobachten() {
           const v = lesen('verlauf').daten.eintraege.at(-1);
           if (v && Date.now() - Date.parse(v.zeit) < 10000) wer = v.wer;
         }
+        notieren('debug', `${name}.json geändert${extern ? ` (von außen${wer ? `: ${wer}` : ''})` : ''}, gemeldet an ${clients.size}`, 'daten');
         senden('aenderung', { datei: name, extern, wer });
       }, 120);
     });
@@ -145,7 +146,7 @@ function beobachten() {
 setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000);
 bus.addEventListener('tokens', () => senden('tokens', {}));
 bus.addEventListener('update', () => senden('update', {}));
-bus.addEventListener('bruecke', () => { const b = brueckeStatus(); notieren('info', `PC-Brücke ${b.verbunden ? 'verbunden' : 'getrennt'} (Rechner: ${b.rechner})`); senden('bruecke', b); });
+bus.addEventListener('bruecke', () => { const b = brueckeStatus(); notieren('info', `PC-Brücke ${b.verbunden ? 'verbunden' : 'getrennt'} (Rechner: ${b.rechner})`, 'bruecke'); senden('bruecke', b); });
 
 // DNS-Rebinding abwehren: nur localhost/127.0.0.1 und (im Internet-Betrieb) KZ_HOST
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -165,23 +166,26 @@ const SICHERHEIT = {
 // Ohne Anmeldung erreichbar (dazu /api/app/ und /api/gaeste/)
 const OHNE_LOGIN = ['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'];
 
-// Log: jede angemeldete Anfrage mit Weg, Ergebnis und Dauer, nie mit Parametern oder Inhalt. Fremde ohne Anmeldung nur bei Serverfehlern
-// und an den Anmelde-Wegen, sonst könnte jeder Scanner das Log vollschreiben.
+// Log: jede Anfrage eine Zeile (Nummer, Weg, Status, Dauer, Größe, wer), nie mit Parametern, Inhalt oder IP-Adresse. Fremde ohne
+// Anmeldung höchstens 60 je Minute, sonst könnte jeder Scanner das Log vollschreiben.
+let nummer = 0;
+let fremde = { minute: 0, anzahl: 0 };
 const KZ_BEREICHE = ['monitor', 'briefing', 'frist', 'bewerbung', 'projekt', 'tokencheck', 'aufgabe', 'eingang', 'verlauf', 'melden', 'anhang', 'ablage'];
-function protokollieren(req, res, p, fehler, seit) {
+function protokollieren(req, res, p, fehler, seit, bytes) {
+  if (p === '/api/bruecke/lebt' && res.statusCode === 200) return; // Herzschlag der PC-Brücke, alle 5 Sekunden
   const status = res.statusCode;
-  const ms = Date.now() - seit;
   const art = req.sitzung?.art;
-  const weg = p.startsWith('/anhaenge/') ? '/anhaenge/…' : p; // dort steht der Dateiname im Weg
-  const zeile = `${req.method} ${weg}${res.kzWas ? ` (${res.kzWas})` : ''} → ${status}`;
-  const hinten = ` (${ms} ms${art ? `, ${{ app: 'App', browser: 'Browser', schluessel: 'API-Schlüssel' }[art] || art}` : ''})`;
-  if (fehler || status >= 500) return notieren(status >= 500 || fehler?.constructor !== Error ? 'FEHLER' : 'warn', `${zeile}${fehler ? `: ${fehlerText(fehler)}` : ''}${hinten}`);
-  if (!p.startsWith('/api/') || p === '/api/events' || p === '/api/fehlerlog' && req.method === 'POST') return;
-  if (LOGIN && !art && !(OHNE_LOGIN.includes(p) && selten(zeile, 60000))) return;
-  if (status >= 400) { if (selten(zeile, 60000)) notieren('warn', `${zeile}${res.kzGrund && p !== '/api/kz' ? `: ${res.kzGrund}` : ''}${hinten}`); return; }
-  if (art === 'schluessel' && !res.kzWas) return; // PC-Brücke im Takt
-  if (req.method === 'GET' && ms < 2000 && !selten(zeile + art, 600000)) return;
-  notieren('info', zeile + hinten);
+  if (LOGIN && !art && status < 500 && p.startsWith('/')) {
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== fremde.minute) fremde = { minute, anzahl: 0 };
+    if (++fremde.anzahl > 60) return;
+  }
+  const nr = /^[\w-]{1,20}$/.test(req.headers['x-request-id'] || '') ? req.headers['x-request-id'] : (++nummer).toString(36); // die App schickt ihre Nummer mit
+  const weg = p.startsWith('/anhaenge/') ? '/anhaenge/…' : p.slice(0, 120); // dort steht der Dateiname im Weg
+  const wer = { app: 'App', browser: 'Browser', schluessel: 'API-Schlüssel' }[art] || art || (LOGIN ? 'ohne Anmeldung' : 'lokal');
+  const grund = fehler ? ` | ${fehlerText(fehler)}` : status >= 400 && res.kzGrund && p !== '/api/kz' ? ` | ${res.kzGrund}` : '';
+  const stufe = status >= 500 || (fehler && fehler.constructor !== Error) ? 'FEHLER' : status >= 400 || fehler ? 'warn' : p.startsWith('/api/') ? 'info' : 'debug';
+  notieren(stufe, `#${nr} ${req.method} ${weg}${res.kzWas ? ` (${res.kzWas})` : ''} ${res.writableFinished ? status : 'abgebrochen'} ${Date.now() - seit}ms ${(bytes / 1024).toFixed(1)}KB ${wer}${grund}`, 'http');
 }
 
 const server = http.createServer(async (req, res) => {
@@ -194,7 +198,9 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, `http://${req.headers.host}`); p = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
   let fehler = null;
   const seit = Date.now();
-  res.on('finish', () => protokollieren(req, res, p, fehler, seit));
+  const leitung = req.socket;
+  const vorher = leitung.bytesWritten;
+  res.on('close', () => protokollieren(req, res, p, fehler, seit, leitung.bytesWritten - vorher));
   try {
     if (modulGesperrt(p)) return json(res, 404, { fehler: 'Dieses Modul ist ausgeschaltet (config.json, setup.js)' });
     // Der Zwischenablage-Wächter am eigenen PC hat keine Anmeldung: lokal darf er ohne (ein Browser schickt immer einen Origin mit)
@@ -214,8 +220,8 @@ const server = http.createServer(async (req, res) => {
         res.write('retry: 2000\n\n');
         clients.add(res);
         const wer = req.sitzung?.art === 'app' ? 'App' : 'Browser';
-        notieren('info', `${wer} verbunden (offen: ${clients.size})`);
-        req.on('close', () => { clients.delete(res); notieren('info', `${wer} getrennt (offen: ${clients.size})`); });
+        notieren('info', `${wer} verbunden (offen: ${clients.size})`, 'live');
+        req.on('close', () => { clients.delete(res); notieren('info', `${wer} getrennt (offen: ${clients.size})`, 'live'); });
         return;
       }
       if (p === '/api/alles' && req.method === 'GET') {
@@ -264,7 +270,7 @@ const server = http.createServer(async (req, res) => {
     statisch(res, path.join(ROOT, 'web'), 'index.html');
   } catch (e) {
     fehler = e;
-    if (res.writableFinished || res.destroyed) notieren('FEHLER', `${req.method} ${p} (abgebrochen): ${fehlerText(e)}`);
+    if (res.writableFinished || res.destroyed) notieren('FEHLER', `${req.method} ${p} (nach dem Ende): ${fehlerText(e)}`, 'http');
     if (!res.headersSent) json(res, e.status || 400, { fehler: e.message });
   }
 });

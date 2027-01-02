@@ -43,6 +43,7 @@ fn agent(lesen: Option<Duration>) -> ureq::Agent {
 
 /// Den Fehlertext des Servers ({ "fehler": "…" }) oder einen Ersatz aus dem Statuscode.
 fn fehler_aus(code: u16, antwort: ureq::Response, login_route: bool) -> Fehler {
+    crate::fehlerlog::status(code);
     let j: Value = antwort.into_json().unwrap_or(Value::Null);
     if j.get("gesperrt").and_then(Value::as_bool) == Some(true) {
         return Fehler::Gesperrt;
@@ -90,6 +91,7 @@ impl Api {
         format!("{}{}", self.basis, pfad)
     }
     fn mit_token(&self, r: ureq::Request) -> ureq::Request {
+        let r = r.set("x-request-id", &crate::fehlerlog::neue_nummer());
         match self.token() {
             Some(t) => r.set("Authorization", &format!("Bearer {t}")),
             None => r,

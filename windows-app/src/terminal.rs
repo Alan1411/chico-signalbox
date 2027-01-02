@@ -59,6 +59,7 @@ fn lese_zeitlimit(ws: &mut WebSocket<tungstenite::stream::MaybeTlsStream<TcpStre
 }
 
 fn verbinden(api: &Api, spalten: u16, zeilen: u16) -> Result<WebSocket<tungstenite::stream::MaybeTlsStream<TcpStream>>, String> {
+    crate::fehlerlog::zeile("info", "http", "WebSocket /api/terminal/ws");
     let mut anfrage = ws_adresse(&api.basis, spalten, zeilen).into_client_request().map_err(|e| e.to_string())?;
     let kopf = anfrage.headers_mut();
     if let Some(t) = api.token() { kopf.insert("Authorization", format!("Bearer {t}").parse().map_err(|_| "Token ungültig".to_string())?); }

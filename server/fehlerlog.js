@@ -27,9 +27,19 @@ let letzte = '';
 let letzteZeit = 0;
 let gleiche = 0;
 
-export function notieren(stufe, text) {
+const STUFEN = { debug: 'DEBUG', info: 'INFO', warn: 'WARN', FEHLER: 'ERROR', ABSTURZ: 'FATAL' };
+let name = '';
+/** Ortszeit mit Abstand zu UTC, gleich wie in der App: so lassen sich die Logs mehrerer Rechner nebeneinanderlegen */
+function zeitstempel(d) {
+  const z = (n, l = 2) => String(n).padStart(l, '0');
+  const o = -d.getTimezoneOffset();
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}.${z(d.getMilliseconds(), 3)} ${o < 0 ? '-' : '+'}${z(Math.trunc(Math.abs(o) / 60))}:${z(Math.abs(o) % 60)}`;
+}
+
+/** Eine Zeile: Zeit, Stufe, Programm[Prozess], Teil, Text */
+export function notieren(stufe, text, teil = 'main') {
   if (!datei) return;
-  const sauber = saeubern(text).slice(0, 8000).replace(/\r?\n/g, '\n    '); // eine Meldung kann keine fremde Zeile vortäuschen
+  const sauber = saeubern(text).slice(0, 8000).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, (c) => (c === '\r' ? c : '')).replace(/\r?\n/g, '\n    '); // eine Meldung kann keine fremde Zeile vortäuschen
   const jetzt = Date.now();
   // dieselbe Meldung (z. B. „Keine Verbindung“) höchstens einmal pro Minute
   if (sauber === letzte && jetzt - letzteZeit < 60000) { gleiche++; return; }
@@ -37,33 +47,28 @@ export function notieren(stufe, text) {
   [letzte, letzteZeit, gleiche] = [sauber, jetzt, 0];
   try {
     if (fs.statSync(datei, { throwIfNoEntry: false })?.size > MAX) fs.renameSync(datei, datei.replace(/\.log$/, '.alt.log'));
-    fs.appendFileSync(datei, `${vorher}${new Date(jetzt).toISOString()} ${stufe.padEnd(6)} ${sauber}\n`, { mode: 0o600 });
+    fs.appendFileSync(datei, `${vorher}${zeitstempel(new Date(jetzt))} ${(STUFEN[stufe] || stufe).padEnd(5)} ${name}[${process.pid}] ${teil.padEnd(8)} ${sauber}\n`, { mode: 0o600 });
   } catch { /* Platte voll oder gesperrt: das Loggen darf nie etwas kaputt machen */ }
-}
-
-// Was im Takt kommt, steht nur ab und zu im Log
-const gesehen = new Map();
-export function selten(schluessel, ms) {
-  const jetzt = Date.now();
-  if (jetzt - (gesehen.get(schluessel) ?? -Infinity) < ms) return false;
-  if (gesehen.size > 1000) gesehen.clear();
-  gesehen.set(schluessel, jetzt);
-  return true;
 }
 
 /** Fehler mit Aufrufstapel, wenn es ein Programmfehler ist; eine erwartete Meldung (new Error('…')) bleibt eine Zeile. */
 export const fehlerText = (e) => (e?.constructor === Error || !e?.stack ? String(e?.message ?? e) : e.stack);
 
-export function logStarten(name) {
+export function logStarten(programm) {
+  name = programm;
   try { fs.mkdirSync(ORDNER, { recursive: true, mode: 0o700 }); } catch { return; }
   datei = path.join(ORDNER, `${name}.log`);
   for (const [art, stufe] of [['log', 'info'], ['info', 'info'], ['warn', 'warn'], ['error', 'FEHLER']]) {
     const original = console[art].bind(console);
-    console[art] = (...a) => { original(...a); notieren(stufe, format(...a)); };
+    console[art] = (...a) => { original(...a); notieren(stufe, format(...a).replace(/^\d+\.\d+\.\d{4}, [\d:]+\s+/, '')); }; // die PC-Brücke setzt selbst eine Zeit davor
   }
   process.on('uncaughtExceptionMonitor', (e) => notieren('ABSTURZ', e?.stack || e)); // der Absturz selbst läuft normal weiter
   process.on('exit', (code) => notieren('info', `Ende: ${name}${code ? ` (Code ${code})` : ''}`)); // fehlt die Zeile: hart beendet
+  const gb = (n) => (n / 2 ** 30).toFixed(1);
   notieren('info', `Start: ${name}, Version ${version()}, Node ${process.versions.node}, ${process.platform} ${os.release()} ${process.arch}`);
+  notieren('info', `${os.cpus().length} Kerne (${os.cpus()[0]?.model.trim() || '?'}), Speicher ${gb(os.freemem())} von ${gb(os.totalmem())} GB frei, Rechner an seit ${Math.round(os.uptime() / 3600)} h, Zeitzone ${Intl.DateTimeFormat().resolvedOptions().timeZone}`, 'system');
+  // Lebenszeichen: zeigt Speicherlecks und wann ein Programm verschwunden ist
+  setInterval(() => notieren('debug', `läuft seit ${Math.round(process.uptime() / 60)} min, Speicher ${Math.round(process.memoryUsage().rss / 2 ** 20)} MB`, 'system'), 300000).unref();
 }
 
 export function version() {

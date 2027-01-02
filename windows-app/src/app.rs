@@ -28,6 +28,7 @@ impl Toasts {
     pub fn zeige(&self, text: impl Into<String>) {
         sperre(&self.0).push(Toast { text: text.into(), fehler: false, seit: Instant::now() });
     }
+    #[track_caller]
     pub fn fehler(&self, text: impl Into<String>) {
         let text = text.into();
         crate::fehlerlog::notieren("FEHLER", &text);

@@ -17,6 +17,6 @@ route('POST', '/api/fehlerlog', async ({ req, body, json }) => {
   const { text, seite } = await body(20000);
   const jetzt = Math.floor(Date.now() / 60000);
   if (jetzt !== fenster) [fenster, anzahl] = [jetzt, 0];
-  if (text && ++anzahl <= 30) notieren('BROWSER', `${String(seite || '').slice(0, 60)}: ${String(text).slice(0, 4000)}\n${String(req.headers['user-agent'] || '').slice(0, 200)}`);
+  if (text && ++anzahl <= 30) notieren('FEHLER', `${String(seite || '').slice(0, 60)}: ${String(text).slice(0, 4000)}\n${String(req.headers['user-agent'] || '').slice(0, 200)}`, 'browser');
   return json(200, { ok: true });
 });

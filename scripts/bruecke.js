@@ -40,10 +40,12 @@ process.once('exit', rdpStoppen);
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { rdpStoppen(); process.exit(0); });
 
 async function api(pfad, body) {
+  const seit = Date.now();
   const r = await fetch(SERVER + pfad, body === undefined
     ? { headers: kopf }
     : { method: 'POST', headers: { ...kopf, 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
+  if (pfad !== '/api/bruecke/lebt') notieren(r.ok ? 'debug' : 'warn', `${body === undefined ? 'GET' : 'POST'} ${pfad.split('?')[0]} ${r.status} ${Date.now() - seit}ms`, 'http');
   if (!r.ok) throw Object.assign(new Error(j.fehler || `HTTP ${r.status}`), { status: r.status });
   return j;
 }
@@ -56,9 +58,9 @@ async function auftrag({ id, typ, daten }) {
     const f = PC_FUNKTIONEN[typ];
     if (!f) throw new Error(`Unbekannter Auftrag: ${typ}`);
     await api('/api/bruecke/antwort', { id, ergebnis: await f(daten || {}) });
-    notieren('info', `Auftrag ${typ} fertig (${Date.now() - seit} ms)`);
+    notieren('info', `Auftrag ${typ} fertig ${Date.now() - seit}ms`, 'auftrag');
   } catch (e) {
-    notieren('FEHLER', `Auftrag ${typ}: ${fehlerText(e)}`);
+    notieren('FEHLER', `Auftrag ${typ}: ${fehlerText(e)}`, 'auftrag');
     await api('/api/bruecke/antwort', { id, fehler: e.message, status: e.status }).catch(() => {});
   }
 }

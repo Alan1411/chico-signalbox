@@ -1,7 +1,6 @@
 // Log der App: <basisordner>/logs/app.log (höchstens 2 × 5 MB). Der ganze Ablauf: Start mit Systeminfos, geöffnete Seiten, Anfragen
 // mit Dauer, Verbindung, Updates, Fehler, Abstürze, Ende. Nie Anfrage-Parameter, Inhalte oder Tokens. Die ausgelieferte App hat keine Konsole: ohne dieses Log ist ein Absturz spurlos.
 use crate::app::sperre;
-use std::collections::HashMap;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -10,8 +9,11 @@ use std::time::{Duration, Instant};
 
 const MAX: u64 = 5 * 1024 * 1024;
 static LETZTE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
-/// Zuletzt geholte Wege: dieselbe geglückte Abfrage steht nur alle 10 Minuten im Log (die App fragt vieles im Takt ab)
-static GEHOLT: Mutex<Option<HashMap<String, Instant>>> = Mutex::new(None);
+static NUMMER: AtomicU32 = AtomicU32::new(0);
+thread_local! {
+    /// Nummer und Statuscode der laufenden Anfrage dieses Threads (Anfragen blockieren, es gibt je Thread immer nur eine)
+    static ANFRAGE: std::cell::Cell<(u32, u16)> = const { std::cell::Cell::new((0, 0)) };
+}
 
 fn ordner() -> PathBuf { crate::bruecke::basisordner().join("logs") }
 
@@ -38,9 +40,20 @@ fn saeubern(text: &str) -> String {
     aus
 }
 
+/// Eine Zeile mit der Stelle im Programm, von der sie kommt (Datei:Zeile)
+#[track_caller]
 pub fn notieren(stufe: &str, text: &str) {
+    let ort = std::panic::Location::caller();
+    let datei = ort.file().rsplit(['/', '\\']).next().unwrap_or("?").trim_end_matches(".rs");
+    zeile(stufe, &format!("{datei}:{}", ort.line()), text);
+}
+
+/// Zeit, Stufe, Programm[Prozess], Teil, Text – wie server/fehlerlog.js
+pub fn zeile(stufe: &str, teil: &str, text: &str) {
     if cfg!(test) { return; } // Tests schreiben nicht in das echte Log
     let sauber: String = saeubern(text).chars().take(8000).collect::<String>().replace('\n', "\n    ");
+    let sauber: String = sauber.chars().filter(|c| *c == '\n' || !c.is_control()).collect();
+    let stufe = match stufe { "debug" => "DEBUG", "info" => "INFO", "warn" => "WARN", "FEHLER" => "ERROR", "ABSTURZ" => "FATAL", s => s };
     {
         // dieselbe Meldung (z. B. „Server nicht erreichbar“) höchstens einmal pro Minute
         let mut l = sperre(&LETZTE);
@@ -51,7 +64,7 @@ pub fn notieren(stufe: &str, text: &str) {
     let _ = std::fs::create_dir_all(ordner());
     if std::fs::metadata(&datei).is_ok_and(|m| m.len() > MAX) { let _ = std::fs::rename(&datei, ordner().join("app.alt.log")); }
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(datei) {
-        let _ = writeln!(f, "{} {stufe:<7} {sauber}", chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%.3f%:z"));
+        let _ = writeln!(f, "{} {stufe:<5} app[{}] {teil:<15} {sauber}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f %:z"), std::process::id());
     }
 }
 
@@ -61,38 +74,39 @@ fn weg(pfad: &str) -> &str {
     if w.starts_with("/anhaenge/") { "/anhaenge/…" } else { w }
 }
 
-/// Eine Anfrage an den Server: Methode, Weg, Ergebnis, Dauer.
-pub fn anfrage(methode: &str, pfad: &str, seit: Instant, fehler: Option<String>) {
-    let (w, ms) = (weg(pfad), seit.elapsed().as_millis());
-    if let Some(e) = fehler { return notieren("warn", &format!("{methode} {w}: {} ({ms} ms)", e.replace(pfad, "…"))); }
-    if methode == "GET" && ms < 2000 && !neu_geholt(w) { return; }
-    notieren("info", &format!("{methode} {w} ok ({ms} ms)"));
+/// Neue Nummer für eine Anfrage. Sie geht als x-request-id mit, im Log des Servers steht dieselbe.
+pub fn neue_nummer() -> String {
+    let n = NUMMER.fetch_add(1, Ordering::Relaxed) + 1;
+    ANFRAGE.set((n, 0));
+    nummer(n)
 }
-fn neu_geholt(w: &str) -> bool {
-    let mut g = sperre(&GEHOLT);
-    let g = g.get_or_insert_default();
-    if g.get(w).is_some_and(|z| z.elapsed() < Duration::from_secs(600)) { return false; }
-    g.insert(w.to_string(), Instant::now());
-    true
+fn nummer(n: u32) -> String { format!("a{:x}-{n}", std::process::id()) }
+pub fn status(code: u16) { ANFRAGE.set((ANFRAGE.get().0, code)); }
+
+/// Eine Anfrage an den Server: Nummer, Methode, Weg, Status, Dauer.
+pub fn anfrage(methode: &str, pfad: &str, seit: Instant, fehler: Option<String>) {
+    let (n, code) = ANFRAGE.get();
+    let kopf = format!("#{} {methode} {}", nummer(n), weg(pfad));
+    let ms = seit.elapsed().as_millis();
+    match fehler {
+        Some(e) => zeile("warn", "http", &format!("{kopf} {} {ms}ms | {}", if code > 0 { code.to_string() } else { "keine Antwort".into() }, e.replace(pfad, "…"))),
+        None => zeile("info", "http", &format!("{kopf} 200 {ms}ms")),
+    }
 }
 
-/// Eine Seite geht auf: danach stehen ihre Abfragen wieder im Log.
-pub fn seite(name: &str) {
-    *sperre(&GEHOLT) = None;
-    notieren("info", &format!("Seite: {name}"));
-}
+pub fn seite(name: &str) { zeile("info", "ui", &format!("Seite: {name}")); }
 
 /// Womit die App läuft. Fehler hängen oft an Windows-Version, Grafikkarte oder Skalierung.
 pub fn system(cc: &eframe::CreationContext<'_>, design: &str, sprache: &str, angemeldet: bool) {
     if let Some(g) = &cc.wgpu_render_state {
         let i = g.adapter.get_info();
-        notieren("info", &format!("Grafik: {} ({:?}, {:?}, Treiber {} {})", i.name, i.backend, i.device_type, i.driver, i.driver_info));
+        zeile("info", "grafik", &format!(" {} ({:?}, {:?}, Treiber {} {})", i.name, i.backend, i.device_type, i.driver, i.driver_info));
     }
     let bridge = crate::bruecke::installiert();
-    notieren("info", &format!("Design {design}, Sprache {sprache}, angemeldet: {}, PC-Brücke installiert: {}", ja(angemeldet), ja(bridge)));
+    zeile("info", "system", &format!("Design {design}, Sprache {sprache}, angemeldet: {}, PC-Brücke installiert: {}", ja(angemeldet), ja(bridge)));
     std::thread::spawn(|| {
         let (programm, argumente): (&str, &[&str]) = if cfg!(windows) { ("cmd.exe", &["/c", "ver"]) } else if cfg!(target_os = "macos") { ("sw_vers", &["-productVersion"]) } else { ("uname", &["-sr"]) };
-        if let Ok(a) = crate::bruecke::befehl(std::path::Path::new(programm), argumente).output() { notieren("info", &format!("System: {}", String::from_utf8_lossy(&a.stdout).trim())); }
+        if let Ok(a) = crate::bruecke::befehl(std::path::Path::new(programm), argumente).output() { zeile("info", "system", &format!("{}", String::from_utf8_lossy(&a.stdout).trim())); }
     });
 }
 pub fn ja(b: bool) -> &'static str { if b { "ja" } else { "nein" } }
@@ -104,7 +118,7 @@ impl log::Log for Bibliotheken {
     fn log(&self, r: &log::Record) {
         static ANZAHL: AtomicU32 = AtomicU32::new(0);
         if self.enabled(r.metadata()) && ANZAHL.fetch_add(1, Ordering::Relaxed) < 200 {
-            notieren(if r.level() == log::Level::Error { "FEHLER" } else { "warn" }, &format!("{}: {}", r.target(), r.args()));
+            zeile(if r.level() == log::Level::Error { "FEHLER" } else { "warn" }, r.target(), &r.args().to_string());
         }
     }
     fn flush(&self) {}
@@ -113,6 +127,7 @@ impl log::Log for Bibliotheken {
 /// Gleich am Anfang von main: Startzeile und Abstürze (auch in Hintergrund-Threads) mitschreiben.
 pub fn starten() {
     notieren("info", &format!("Start: App {}, {} {}", crate::update::VERSION, std::env::consts::OS, std::env::consts::ARCH));
+    if let Ok(exe) = std::env::current_exe() { zeile("info", "system", &format!("Programm {}, {} Kerne", exe.display(), std::thread::available_parallelism().map_or(0, |n| n.get()))); }
     if log::set_logger(&Bibliotheken).is_ok() { log::set_max_level(log::LevelFilter::Warn); }
     let vorher = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -186,13 +201,12 @@ pub fn zeigen(datei: &std::path::Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{neu_geholt, saeubern, weg};
+    use super::{saeubern, weg};
 
     #[test]
-    fn anfragen_ohne_parameter_und_dateinamen_und_nicht_im_takt() {
+    fn anfragen_ohne_parameter_und_dateinamen() {
         assert_eq!(weg("/api/dateien?pfad=Privat/Brief.pdf"), "/api/dateien");
         assert_eq!(weg("/anhaenge/datei-1-Zeugnis.pdf"), "/anhaenge/…");
-        assert!(neu_geholt("/api/test") && !neu_geholt("/api/test") && neu_geholt("/api/anders"));
     }
 
     #[test]

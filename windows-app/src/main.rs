@@ -150,6 +150,8 @@ struct App {
     gestartet: bool,
     /// Die Windows-Titelleiste ist ausgeblendet (`fenster.rs`), dann zeichnet die App Fensterknöpfe und Rand selbst
     fenster_bereit: bool,
+    /// fürs Log: zuletzt notierte Breite, Höhe, Vordergrund
+    fenster_zuletzt: (i32, i32, bool),
     #[cfg(target_os = "macos")]
     menue: Option<menueleiste::Menueleiste>,
     eigene_titelleiste: bool,
@@ -243,6 +245,7 @@ impl App {
             angemeldet: token.is_some(),
             gestartet: false,
             fenster_bereit: false,
+            fenster_zuletzt: (0, 0, true),
             #[cfg(target_os = "macos")]
             menue: menueleiste::bauen(&cc.egui_ctx),
             eigene_titelleiste: false,
@@ -267,13 +270,18 @@ impl App {
         std::thread::spawn(move || { let mut gemeldet = String::new(); loop {
             // beim ersten Start ist die Adresse noch leer: nach der Anmeldung steht sie in server.txt
             let basis = if basis.is_empty() { speicher::server_lesen() } else { basis.clone() };
-            if let Ok(Some(m)) = update::pruefen(&basis) {
+            let gefunden = update::pruefen(&basis);
+            match &gefunden {
+                Ok(Some(m)) => fehlerlog::zeile("info", "update", &format!("Version {} ist da", m.version)),
+                Ok(None) => fehlerlog::zeile("debug", "update", "geprüft: aktuell"),
+                Err(e) => fehlerlog::zeile("warn", "update", &format!("Prüfung fehlgeschlagen: {e}")),
+            }
+            if let Ok(Some(m)) = gefunden {
                 #[cfg(debug_assertions)]
                 if std::env::var("KZ_APP_AUTOUPDATE").is_ok() { dev::protokoll("Update gefunden, installiere"); let e = update::installieren(&m); dev::protokoll(&format!("Update fehlgeschlagen: {e:?}")); } // nur zum Testen des Update-Wegs
                 // jede Version einmal: Symbol in der Taskleiste blinkt, falls die App gerade nicht vorne ist
                 if gemeldet != m.version {
                     gemeldet = m.version.clone();
-                    fehlerlog::notieren("info", &format!("Update gefunden: {}", m.version));
                     c.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
                 }
                 let mut stand = sperre(&upd);
@@ -313,6 +321,7 @@ impl App {
                         "aenderung" => {
                             let j: Value = serde_json::from_str(daten).unwrap_or(Value::Null);
                             let datei = j.get("datei").and_then(Value::as_str).unwrap_or("");
+                            fehlerlog::zeile("debug", "live", &format!("{datei}.json geändert"));
                             if datei.is_empty() { return; }
                             if datei == "meldungen" {
                                 let vorher = sperre(&g1).meldungen.last().map(|m| m.id.clone());
@@ -331,14 +340,14 @@ impl App {
                         "tokens" => if sperre(&g1).tokens.is_some() { tokens_laden(&a1, &g1, &laedt, &c1) },
                         "bruecke" => sperre(&g1).bruecke = serde_json::from_str(daten).ok(),
                         "update" => { let _ = wecker.send(()); }
-                        "abgemeldet" => { fehlerlog::notieren("warn", "Der Server kennt diese Anmeldung nicht mehr"); abg.store(true, Ordering::Relaxed) }
+                        "abgemeldet" => { fehlerlog::zeile("warn", "live", "Der Server kennt diese Anmeldung nicht mehr"); abg.store(true, Ordering::Relaxed) }
                         _ => {}
                     }
                     c1.request_repaint();
                 },
                 move |getrennt| {
                     let war_offline = std::mem::replace(&mut sperre(&g2).offline, getrennt);
-                    if war_offline != getrennt { fehlerlog::notieren(if getrennt { "warn" } else { "info" }, if getrennt { "Verbindung zum Server getrennt" } else { "Wieder mit dem Server verbunden" }); }
+                    if war_offline != getrennt { fehlerlog::zeile(if getrennt { "warn" } else { "info" }, "live", if getrennt { "Verbindung zum Server getrennt" } else { "Wieder mit dem Server verbunden" }); }
                     if war_offline && !getrennt {
                         let _ = lade_alles(&api, &g2);
                         let _ = wecker_neu.send(()); // während der Trennung kann ein Update gekommen sein
@@ -599,6 +608,20 @@ impl App {
     }
 }
 
+impl App {
+    /// Was mit dem Fenster passiert: Größe, Vordergrund, hängende Bilder
+    fn fenster_protokoll(&mut self, ctx: &egui::Context, frame: &eframe::Frame) {
+        let (groesse, skala, fokus) = ctx.input(|i| (i.content_rect().size(), i.pixels_per_point(), i.viewport().focused.unwrap_or(true)));
+        let jetzt = (groesse.x as i32, groesse.y as i32, fokus);
+        if (jetzt.0, jetzt.1) != (self.fenster_zuletzt.0, self.fenster_zuletzt.1) && !ctx.input(|i| i.pointer.any_down()) {
+            fehlerlog::zeile("debug", "fenster", &format!("{}x{} Punkte, Skalierung {:.0} %", jetzt.0, jetzt.1, skala * 100.0));
+            (self.fenster_zuletzt.0, self.fenster_zuletzt.1) = (jetzt.0, jetzt.1);
+        }
+        if fokus != self.fenster_zuletzt.2 { fehlerlog::zeile("debug", "fenster", if fokus { "im Vordergrund" } else { "im Hintergrund" }); self.fenster_zuletzt.2 = fokus; }
+        if let Some(s) = frame.info().cpu_usage.filter(|s| *s > 0.25) { fehlerlog::zeile("warn", "ui", &format!("langsames Bild: {:.0}ms auf Seite {}", s * 1000.0, SEITEN[self.seite - 1].0)); }
+    }
+}
+
 impl eframe::App for App {
     // fehlt die Zeile im Log, ist die App abgestürzt oder wurde hart beendet
     fn on_exit(&mut self) { fehlerlog::notieren("info", "Ende: App geschlossen"); }
@@ -616,6 +639,7 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.fenster_protokoll(&ctx, frame);
         if !self.fenster_bereit {
             // Einmal im ersten Bild (dann gibt es das Fenster): die Windows-Titelleiste ausblenden, die App zeichnet ihre eigene
             self.fenster_bereit = true;

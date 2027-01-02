@@ -35,6 +35,7 @@ fn zeitlimit(ws: &mut Ws, d: Duration) {
 }
 
 fn verbinden(api: &Api, ziel: &str, b: u32, h: u32, dpi: u32) -> Result<Ws, String> {
+    crate::fehlerlog::zeile("info", "http", "WebSocket /api/rdp/tunnel");
     let mut anfrage = adresse(&api.basis, ziel, b, h, dpi).into_client_request().map_err(|e| e.to_string())?;
     let kopf = anfrage.headers_mut();
     if let Some(t) = api.token() { kopf.insert("Authorization", format!("Bearer {t}").parse().map_err(|_| "Token ungültig".to_string())?); }
