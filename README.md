@@ -234,6 +234,15 @@ Structure, data formats and rules for AI agents are in [CLAUDE.md](CLAUDE.md) (G
 ## Troubleshooting
 
 <details>
+<summary><b>Something does not work, where are the logs?</b></summary>
+
+Signalbox always records errors and crashes, on your own machines only. Windows, Linux and macOS app: **Settings → Error logs → Save logs** puts one file with the app, PC bridge and server logs in your downloads. Web: **Settings → Error logs**. On Windows you can also type `signalbox logs` in any terminal, the file opens by itself (Linux: `chico-signalbox logs`). On the server: `signalbox logs`.
+
+Passwords, tokens and email addresses are removed. File names can appear, so take a quick look before you attach the file to an [issue](https://github.com/Alan1411/chico-signalbox/issues).
+
+</details>
+
+<details>
 <summary><b>The token page stays empty</b></summary>
 
 With your own server the numbers come from the PC bridge. Check that it is running (Windows app → Settings), wait a minute and press "Reload". The log is in `%LOCALAPPDATA%\ChicoSignalbox\bruecke\cache\bruecke.log`.

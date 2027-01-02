@@ -95,6 +95,23 @@ fn designs_einfuegen(ui: &mut Ui, k: &Kontext, z: &mut Zustand, aktuell: &str) {
     }
 }
 
+fn fehler_logs(ui: &mut Ui, k: &Kontext) {
+    theme::karte(ui, "Fehler-Logs", |_| {}, |ui| {
+        ui.label(theme::klein(t("Die App schreibt Fehler und Abstürze immer mit. Der Knopf speichert alles als eine Datei in den Downloads: App, PC-Brücke und Server. Passwörter und Tokens werden entfernt, Dateinamen können vorkommen: kurz durchsehen, bevor du sie weitergibst.")));
+        ui.add_space(4.0);
+        if theme::knopf(ui, "Logs speichern").clicked() {
+            let (api, toasts) = (k.api.clone(), k.toasts.clone());
+            crate::app::hintergrund(&k.ctx, move || {
+                let ziel = super::logs_ziel();
+                match crate::fehlerlog::sammeln(&api, &ziel) {
+                    Ok(()) => { toasts.zeige(t(&format!("Gespeichert: {}", ziel.display()))); crate::fehlerlog::zeigen(&ziel); }
+                    Err(e) => toasts.fehler(e),
+                }
+            });
+        }
+    });
+}
+
 fn deinstallieren(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
     theme::karte(ui, "Deinstallieren", |_| {}, |ui| {
         ui.label(theme::klein(t("Entfernt App, Einstellungen, Anmeldung und PC-Brücke von diesem Rechner. Deine Daten auf dem Server bleiben.")));
@@ -139,6 +156,8 @@ pub fn zeige(ui: &mut Ui, k: &mut Kontext, z: &mut Zustand) {
         ui.add_space(4.0);
         if theme::knopf(ui, "Abmelden").clicked() { k.abgemeldet.store(true, Ordering::Relaxed); }
     });
+    ui.add_space(10.0);
+    fehler_logs(ui, k);
     ui.add_space(10.0);
 
     tresor::gate(ui, k, "Zugang", "Hier legst du API-Schlüssel an und meldest Geräte ab.", |ui, k| zugang(ui, k, z));

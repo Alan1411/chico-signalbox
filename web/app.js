@@ -71,11 +71,20 @@ export const KUERZEL = [
 
 // Render-Fehler einer Seite auf der Seite zeigen statt weißer Fläche
 function Fehlergrenze({ children, k }) {
-  const [fehler, zuruecksetzen] = useErrorBoundary((e) => console.error(e));
+  const [fehler, zuruecksetzen] = useErrorBoundary((e) => { console.error(e); fehlerMelden(e); });
   useEffect(() => { if (fehler) zuruecksetzen(); }, [k]);
   return fehler ? html`<${Fehler} text=${`Diese Ansicht hatte einen Fehler: ${fehler.message}`} />` : children;
 }
-addEventListener('unhandledrejection', (e) => console.error('Unbehandelt:', e.reason));
+addEventListener('unhandledrejection', (e) => { console.error('Unbehandelt:', e.reason); fehlerMelden(e.reason); });
+addEventListener('error', (e) => { if (e.message) fehlerMelden(e.error || `${e.message} (${e.filename}:${e.lineno})`); });
+
+// Fehler der Oberfläche ins Fehler-Log des Servers (server/fehlerlog.js), höchstens zehn je Seitenaufruf; nur der Name der Seite, keine Inhalte
+let gemeldet = 0;
+function fehlerMelden(e) {
+  if (VORSCHAU || ++gemeldet > 10) return;
+  const text = e?.stack ? `${e.message}\n${e.stack}` : String(e);
+  fetch('/api/fehlerlog', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 4000), seite: location.hash.split('/')[1] || 'uebersicht' }) }).catch(() => {});
+}
 
 // Tafeluhr im Kopfband (HH:MM, aktualisiert sich selbst)
 const uhrzeit = () => new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });

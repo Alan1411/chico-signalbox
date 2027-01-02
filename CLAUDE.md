@@ -366,3 +366,8 @@ Tests: `node --test`, insbesondere `tests/rdp.test.js` (falscher guacd + echter 
 
 ## Update-Check (seit 22.12.2026)
 - `scripts/update-check.js` meldet alle 2 Tage verfügbare Updates aufs Handy, installiert nichts. Server: `update-check.timer` (apt, Node, rclone). PC: Windows-Aufgabe „Signalbox Update-Check“ (winget), Kopie des Skripts im Brücken-Ordner. Docker-Images und Spiele-Server-Inhalte werden nicht geprüft.
+
+## Fehler-Logs (seit 02.01.2027)
+- Immer an, kein Schalter. Server und PC-Brücke: `cache/logs/server.log` bzw. `bruecke.log` (`server/fehlerlog.js`; mit `KZ_DATA` in `data/logs/`, in keiner Sicherung). Windows-, Linux- und Mac-App: `logs/app.log` im Ordner der App (`%LOCALAPPDATA%\ChicoSignalbox`, sonst `~/.local/share/ChicoSignalbox`; `windows-app/src/fehlerlog.rs`). Je Datei höchstens 2 × 2 MB, dann wird `<name>.alt.log` überschrieben.
+- Drin stehen: alles von der Konsole, Abstürze mit Aufrufstapel, fehlgeschlagene Anfragen (Methode, Weg, Status, Grund), Fehler der Web-Oberfläche (`POST /api/fehlerlog`), Fehlermeldungen der App. **Nie** Anfrage-Parameter, Inhalte, Terminal-Eingaben oder Zugangsdaten; `saeubern` entfernt Tokens, Passwörter, Mailadressen und den Benutzerordner. Wer etwas Neues mitschreibt, hält sich daran.
+- Abrufen: Web und App → Einstellungen → Fehler-Logs (eine Textdatei), auf dem Server `signalbox logs`. Am Windows-PC öffnet `signalbox logs` in jedem Terminal die gesammelte Datei (die App legt dafür `signalbox.cmd` in `%LOCALAPPDATA%\Microsoft\WindowsApps` an, `signalbox` allein startet sie); unter Linux `chico-signalbox logs`. `GET /api/fehlerlog` nur entsperrt, nie mit API-Schlüssel. Nichts wird von selbst verschickt. Tests: `tests/fehlerlog.test.js`, `cargo test fehlerlog`.

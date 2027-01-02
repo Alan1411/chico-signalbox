@@ -93,6 +93,13 @@ fn oeffnen(url: &str) {
     let _ = std::process::Command::new(programm).args(erste).arg(url).spawn();
 }
 
+/// Wohin die gesammelten Fehler-Logs kommen: freier Name in den Downloads
+pub fn logs_ziel() -> std::path::PathBuf {
+    eingang::freier_pfad(dateien::downloads(), &format!("signalbox-logs-{}.txt", chrono::Local::now().format("%Y-%m-%d")))
+}
+/// Selbst geschriebene Textdatei im Standardprogramm öffnen (nie etwas, das von außen kommt)
+pub fn datei_zeigen(datei: &std::path::Path) { oeffnen(&datei.display().to_string()); }
+
 /// Adresse im Standard-Browser öffnen (nur Adressen, die die App selbst baut)
 pub fn im_browser(url: &str) {
     if url.starts_with("https://") || url.starts_with("http://") {

@@ -30,10 +30,13 @@ import './converter.js';
 import './entsperren.js';
 import { einrichtungsHinweis } from './einrichtung.js';
 import './app-update.js';
+import './fehlerlog-routen.js';
+import { logStarten, notieren, fehlerText } from './fehlerlog.js';
 import { terminalWs } from './terminal.js';
 import { monitorStarten } from './laeufe.js';
 import { briefingStarten } from './briefing.js';
 
+logStarten('server'); // cache/logs/server.log
 if (!process.env.KZ_KEIN_SCAN) monitorStarten();
 // Wächter nur im Internet-Betrieb; die Windows-Benachrichtigung geht über die PC-Brücke (PC aus → nur Handy)
 if (HOST && modulAn('waechter')) waechterStarten({ windowsMeldung: (titel, text) => amPc('windowsMeldung', { titel, text }).catch((e) => console.error('Windows-Meldung:', e.message)) });
@@ -163,6 +166,9 @@ const server = http.createServer(async (req, res) => {
   if (!HOSTS.test(req.headers.host || '')) { res.writeHead(403); return res.end('Nur lokal erreichbar'); }
   let url, p;
   try { url = new URL(req.url, `http://${req.headers.host}`); p = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
+  // Fehler-Log: jede fehlgeschlagene Anfrage mit Weg, aber ohne Parameter und Inhalt
+  let fehler = null;
+  res.on('finish', () => { if (fehler || res.statusCode >= 500) notieren(res.statusCode >= 500 || fehler?.constructor !== Error ? 'FEHLER' : 'warn', `${req.method} ${p} → ${res.statusCode}${fehler ? `: ${fehlerText(fehler)}` : ''}`); });
   try {
     if (modulGesperrt(p)) return json(res, 404, { fehler: 'Dieses Modul ist ausgeschaltet (config.json, setup.js)' });
     // Der Zwischenablage-Wächter am eigenen PC hat keine Anmeldung: lokal darf er ohne (ein Browser schickt immer einen Origin mit)
@@ -227,6 +233,8 @@ const server = http.createServer(async (req, res) => {
     res.kzFehlt = p !== '/';
     statisch(res, path.join(ROOT, 'web'), 'index.html');
   } catch (e) {
+    fehler = e;
+    if (res.writableFinished || res.destroyed) notieren('FEHLER', `${req.method} ${p} (abgebrochen): ${fehlerText(e)}`);
     if (!res.headersSent) json(res, e.status || 400, { fehler: e.message });
   }
 });

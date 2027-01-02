@@ -12,6 +12,7 @@ mod diagramm;
 mod dev;
 mod design_datei;
 mod effekte;
+mod fehlerlog;
 mod deinstallieren;
 #[cfg(target_os = "macos")]
 mod menueleiste;
@@ -1013,6 +1014,10 @@ fn glas_faehig() -> eframe::WgpuConfiguration {
 }
 
 fn main() -> eframe::Result {
+    fehlerlog::starten();
+    if std::env::args().nth(1).as_deref() == Some("logs") { fehlerlog::befehl_logs(); return Ok(()); }
+    #[cfg(all(windows, not(debug_assertions)))]
+    fehlerlog::befehl_anlegen();
     let optionen = eframe::NativeOptions {
         // Der Windows-Rahmen bleibt (Rand, Einrasten, Maximieren), seine Titelleiste blendet `fenster.rs` aus; die App zeichnet ihre eigene (`App::titelleiste`)
         viewport: egui::ViewportBuilder::default().with_title("Chico Signalbox").with_inner_size([1344.0, 821.0]).with_min_inner_size([884.0, 561.0]).with_icon(std::sync::Arc::new(fenster_icon())).with_transparent(true)
@@ -1023,7 +1028,8 @@ fn main() -> eframe::Result {
     };
     #[cfg(debug_assertions)]
     let optionen = eframe::NativeOptions { viewport: dev::fenster(optionen.viewport), ..optionen };
-    eframe::run_native("Chico Signalbox", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc)))))
+    // z. B. keine passende Grafikkarte: sonst ginge die App einfach nicht auf, ohne jede Spur
+    eframe::run_native("Chico Signalbox", optionen, Box::new(|cc| Ok(Box::new(App::neu(cc))))).inspect_err(|e| fehlerlog::notieren("ABSTURZ", &format!("Fenster: {e}")))
 }
 
 #[cfg(test)]

@@ -234,6 +234,15 @@ Budowa, formaty danych i zasady dla agentów AI są w [CLAUDE.md](CLAUDE.md) (po
 ## Rozwiązywanie problemów
 
 <details>
+<summary><b>Coś nie działa, gdzie są logi?</b></summary>
+
+Signalbox zawsze zapisuje błędy i awarie, tylko na twoich komputerach. Aplikacja na Windows, Linux i macOS: **Ustawienia → Logi błędów → Zapisz logi** zapisuje w Pobranych jeden plik z logami aplikacji, mostka PC i serwera. W przeglądarce: **Ustawienia → Logi błędów**. W Windows możesz też wpisać `signalbox logs` w dowolnym terminalu, plik otworzy się sam (Linux: `chico-signalbox logs`). Na serwerze: `signalbox logs`.
+
+Hasła, tokeny i adresy e-mail są usuwane. Mogą pojawić się nazwy plików: przejrzyj plik, zanim dołączysz go do [zgłoszenia](https://github.com/Alan1411/chico-signalbox/issues).
+
+</details>
+
+<details>
 <summary><b>Strona tokenów jest pusta</b></summary>
 
 Przy własnym serwerze liczby pochodzą z mostka PC. Sprawdź, czy działa (aplikacja Windows → Ustawienia), poczekaj minutę i wczytaj ponownie. Log: `%LOCALAPPDATA%\ChicoSignalbox\bruecke\cache\bruecke.log`.

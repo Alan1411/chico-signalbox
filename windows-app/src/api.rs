@@ -91,11 +91,14 @@ impl Api {
     }
     fn auswerten(&self, r: Result<ureq::Response, ureq::Error>, pfad: &str) -> Result<Value, Fehler> {
         let login_route = pfad.starts_with("/api/login") || pfad.starts_with("/api/entsperren");
-        match r {
+        let ergebnis = match r {
             Ok(a) => a.into_json().map_err(|e| Fehler::Text(crate::sprache::t(&format!("Antwort nicht lesbar: {e}")))),
             Err(ureq::Error::Status(code, a)) => Err(fehler_aus(code, a, login_route)),
             Err(e) => Err(Fehler::Text(crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
-        }
+        };
+        // ohne Parameter: darin stehen Datei- und Ordnernamen
+        if let Err(Fehler::Text(e)) = &ergebnis { crate::fehlerlog::notieren("warn", &format!("{}: {}", pfad.split('?').next().unwrap_or(pfad), e.replace(pfad, "…"))); }
+        ergebnis
     }
     pub fn get(&self, pfad: &str) -> Result<Value, Fehler> {
         self.auswerten(self.mit_token(self.agent.get(&self.url(pfad))).call(), pfad)

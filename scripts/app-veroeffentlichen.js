@@ -108,7 +108,7 @@ if (GITHUB) {
   const g = (...args) => lauf('git', ['-C', zweig, '-c', 'core.autocrlf=false', '-c', 'user.name=Chico Signalbox', '-c', 'user.email=update@invalid', ...args]);
   g('init', '-q'); g('add', '-A'); g('commit', '-qm', `App ${version}`); g('push', '-qf', repo, 'HEAD:refs/heads/app-update');
   fs.rmSync(zweig, { recursive: true, force: true });
-  if (!process.env.KZ_UPDATE_REPO) lauf('gh', ['release', 'create', `v${version}`, '--repo', 'Alan1411/chico-signalbox', path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `v${version}`, '--notes', hinweis], { cwd: ROOT });
+  if (!process.env.KZ_UPDATE_REPO) lauf('gh', ['release', 'create', `v${version}`, '--repo', 'Alan1411/chico-signalbox', path.join(stufe, datei), path.join(stufe, 'latest.json'), '--title', `Chico Signalbox ${version}`, '--notes', hinweis], { cwd: ROOT });
   console.log(`Veröffentlicht: Version ${version}. Auf dem Server: signalbox update`);
   process.exit(0);
 }

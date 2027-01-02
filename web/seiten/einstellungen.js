@@ -52,7 +52,8 @@ export function Einstellungen() {
     </div>
     ${an('tokens') && html`<${Preise} e=${e} />`}
     <${Tresor} titel="Chat auf der Login-Seite" hinweis="PIN setzen und Nachrichten verwalten."><${GaesteChat} /></${Tresor}>
-    <${Tresor} titel="Sicherungen" hinweis="Sicherungen enthalten alle deine Daten und lassen sich zurückspielen."><${Sicherung} /></${Tresor}>`;
+    <${Tresor} titel="Sicherungen" hinweis="Sicherungen enthalten alle deine Daten und lassen sich zurückspielen."><${Sicherung} /></${Tresor}>
+    <${Tresor} titel="Fehler-Logs" hinweis="Für die Fehlersuche: was auf dem Server schiefging."><${FehlerLogs} /></${Tresor}>`;
 }
 
 const ART = { browser: 'Browser', app: 'App', schluessel: 'API-Schlüssel' };
@@ -281,6 +282,14 @@ function Preise({ e }) {
     </tbody></table></div>
     <button class="knopf klein" style="margin-top:10px" onClick=${neu}><${Icon} n="plus" /> Modell hinzufügen</button>
     <div class="muted klein" style="margin-top:8px">Codex (ChatGPT Plus) und Antigravity laufen über Abos – ohne Eintrag zeigt die Tokens-Seite „kein Preis“.</div>
+  </${Abschnitt}>`;
+}
+
+// Fehler-Logs (server/fehlerlog.js) als eine Textdatei, zum Anhängen an eine Fehlermeldung
+function FehlerLogs() {
+  return html`<${Abschnitt} titel="Fehler-Logs">
+    <div class="muted klein" style="margin-bottom:12px">Signalbox schreibt Fehler und Abstürze immer mit. Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei weitergibst.</div>
+    <a class="knopf" href="/api/fehlerlog" download><${Icon} n="download" /> Logs herunterladen</a>
   </${Abschnitt}>`;
 }
 

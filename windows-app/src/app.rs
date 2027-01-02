@@ -29,7 +29,9 @@ impl Toasts {
         sperre(&self.0).push(Toast { text: text.into(), fehler: false, seit: Instant::now() });
     }
     pub fn fehler(&self, text: impl Into<String>) {
-        sperre(&self.0).push(Toast { text: text.into(), fehler: true, seit: Instant::now() });
+        let text = text.into();
+        crate::fehlerlog::notieren("FEHLER", &text);
+        sperre(&self.0).push(Toast { text, fehler: true, seit: Instant::now() });
     }
 }
 

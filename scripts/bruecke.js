@@ -22,6 +22,8 @@ const { pcPaket } = await import('../server/tokens/index.js');
 const { siehtGeheimAus } = await import('../server/aktionen.js');
 const { sichern, ZIEL } = await import('./drive-sicherung.js');
 const { modulAn } = await import('../server/konfig.js');
+const { logStarten, notieren, fehlerText } = await import('../server/fehlerlog.js');
+logStarten('bruecke'); // cache/logs/bruecke.log
 
 const SERVER = (process.env.KZ_SERVER || '').replace(/\/+$/, '');
 const SCHLUESSEL = process.env.KZ_SCHLUESSEL || '';
@@ -54,6 +56,7 @@ async function auftrag({ id, typ, daten }) {
     if (!f) throw new Error(`Unbekannter Auftrag: ${typ}`);
     await api('/api/bruecke/antwort', { id, ergebnis: await f(daten || {}) });
   } catch (e) {
+    notieren('FEHLER', `Auftrag ${typ}: ${fehlerText(e)}`);
     await api('/api/bruecke/antwort', { id, fehler: e.message, status: e.status }).catch(() => {});
   }
 }
@@ -208,7 +211,7 @@ async function laeufeSchleife() {
       vorher = paket.laeufe;
       await api('/api/bruecke/laeufe', { ...paket, geraet: GERAET });
       status.laeufe = paket.stand;
-    } catch { log('Lauf-Monitor: Scan oder Upload fehlgeschlagen'); }
+    } catch (e) { log(`Lauf-Monitor: Scan oder Upload fehlgeschlagen: ${e.message}`); }
     await schlaf(15000);
   }
 }

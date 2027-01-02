@@ -35,6 +35,9 @@ foreach ($ordner in 'Desktop', 'Programs', 'Startup') {
 
 Weg (Join-Path $basis 'chico-signalbox.exe')
 Weg (Join-Path $basis 'bruecke')
+Weg (Join-Path $basis 'logs')
+$befehl = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\signalbox.cmd'
+if ((Test-Path $befehl) -and (Get-Content $befehl -Raw) -match 'chico-signalbox') { Weg $befehl }
 Weg $roaming
 if (Test-Path (Join-Path $basis 'server')) {
     'This PC also runs a Signalbox server with your projects. / Auf diesem PC liegt auch ein Server mit deinen Projekten.'

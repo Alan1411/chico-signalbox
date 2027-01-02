@@ -42,7 +42,7 @@ fn anhang_url(pfad: &str) -> String {
     format!("/{}", pfad.split('/').map(kodieren).collect::<Vec<_>>().join("/"))
 }
 /// Ein Dateiname, der sicher in einem Ordner landet (keine Laufwerks- oder Ordnerangaben) und nichts überschreibt
-fn freier_pfad(ordner: PathBuf, name: &str) -> PathBuf {
+pub(super) fn freier_pfad(ordner: PathBuf, name: &str) -> PathBuf {
     let sauber: String = name.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
     let sauber = if sauber.trim_matches(|c| c == '.' || c == ' ').is_empty() { "anhang".to_string() } else { sauber };
     let p = ordner.join(&sauber);

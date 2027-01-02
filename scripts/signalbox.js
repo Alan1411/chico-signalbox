@@ -10,6 +10,7 @@ import { KONFIG } from '../server/konfig.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIENST = 'chico-signalbox';
+const LOGS = process.env.KZ_DATA ? path.join(process.env.KZ_DATA, 'logs') : path.join(ROOT, 'cache', 'logs'); // wie server/fehlerlog.js
 const T = (de, en) => (KONFIG.sprache === 'de' ? de : en);
 
 // Damit man überall `signalbox update` tippen kann
@@ -150,6 +151,7 @@ async function restart() {
 }
 
 function logs() {
+  console.log(T(`Alle Logs, auch von früher: ${LOGS}\n`, `All logs, including older ones: ${LOGS}\n`));
   if (dienst('is-active')) return spawnSync('journalctl', ['--user', '-u', DIENST, '-n', '50', '--no-pager'], { stdio: 'inherit' });
   try { console.log(fs.readFileSync(path.join(ROOT, 'server.log'), 'utf8').split('\n').slice(-50).join('\n')); }
   catch { console.log(T('Noch keine Meldungen (server.log fehlt).', 'No messages yet (server.log is missing).')); }
