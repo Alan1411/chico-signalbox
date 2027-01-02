@@ -1,0 +1,9 @@
+{
+  "version": "0.3.47",
+  "datei": "chico-signalbox-0.3.47.exe",
+  "sha256": "196b1139eb1a8d39d4bdd51a3d74d0e99913461216331bfc8b98f4c2e1b6f893",
+  "signatur": "AXoIJ9N0s1qhoOUYzSDkmhfbt359xJk66ape3+vbyoPsOFQoA2cF0tRWeBVuAMGW41E9YcdHVSC/QOUTCSuYDw==",
+  "groesse": 27213312,
+  "datum": "2027-01-02T03:41:50.434Z",
+  "hinweis": "Detailed logs: every request, page, connection and update, one line each. Open them with: signalbox logs"
+}
