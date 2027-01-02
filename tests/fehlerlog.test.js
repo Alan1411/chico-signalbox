@@ -38,7 +38,8 @@ test('Absturz und Konsole stehen im Log, Wiederholungen nur einmal, volle Datei 
   assert.match(log, /4× wiederholt/);
   assert.match(log, /\n {4}FALSCH/);
   assert.match(log, /ABSTURZ TypeError: kaputt\n {4} +at /);
-  fs.appendFileSync(datei, 'x'.repeat(2.1 * 1024 * 1024));
+  assert.match(log, /Ende: test \(Code 1\)/);
+  fs.appendFileSync(datei, 'x'.repeat(5.1 * 1024 * 1024));
   lauf(ordner, '');
   assert.ok(fs.statSync(datei).size < 1000);
   assert.ok(fs.existsSync(path.join(ordner, 'logs', 'test.alt.log')));
@@ -57,6 +58,12 @@ test('Server: fehlgeschlagene Anfragen ohne Parameter, Browser-Fehler, Abruf nur
   const ruf = (pfad, token, body) => fetch(`http://127.0.0.1:${port}${pfad}`, { method: body ? 'POST' : 'GET', headers: { ...(token && { authorization: `Bearer ${token}` }), 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
 
   assert.equal((await ruf('/api/aktion?geheim=parameter', 'browser', { typ: 'gibtesnicht', daten: { text: 'privater Inhalt' } })).status, 400);
+  assert.equal((await ruf('/api/aktion', 'browser', { typ: 'aufgabe.neu', daten: { text: 'privater Inhalt' } })).status, 400);
+  assert.equal((await ruf('/api/aktion', 'browser', { typ: 'projekt.neu', daten: { name: 'privater Inhalt' } })).status, 200);
+  assert.equal((await ruf('/api/kz', 'schluessel', { argv: ['verlauf', 'privater Inhalt'] })).status, 200);
+  for (let i = 0; i < 3; i++) await ruf('/api/alles', 'browser');
+  await ruf('/api/alles', 'schluessel');
+  await ruf('/api/geheimerscan', null);
   assert.equal((await ruf('/api/fehlerlog', null, { text: 'x' })).status, 401);
   assert.equal((await ruf('/api/fehlerlog', 'browser', { text: 'TypeError: weg', seite: 'tokens' })).status, 200);
   assert.equal((await ruf('/api/fehlerlog', 'browser')).status, 403, 'erst entsperren');
@@ -67,7 +74,12 @@ test('Server: fehlgeschlagene Anfragen ohne Parameter, Browser-Fehler, Abruf nur
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-disposition'), /attachment; filename="signalbox-logs-/);
   const text = await r.text();
-  assert.match(text, /POST \/api\/aktion → 400: /);
+  assert.match(text, /POST \/api\/aktion \(gibtesnicht\) → 400: /);
   assert.match(text, /BROWSER tokens: TypeError: weg/);
+  assert.match(text, /Betrieb: Internet, Module: /);
+  assert.match(text, /POST \/api\/aktion \(projekt\.neu\) → 200 \(\d+ ms, Browser\)/);
+  assert.match(text, /POST \/api\/kz \(kz verlauf\) → 200 \(\d+ ms, API-Schlüssel\)/);
+  assert.equal(text.match(/GET \/api\/alles/g).length, 1, 'im Takt Geholtes nur ab und zu');
+  assert.doesNotMatch(text, /geheimerscan/);
   assert.doesNotMatch(text, /parameter|privater Inhalt|log-passwort/);
 });

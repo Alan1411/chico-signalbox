@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone)]
 pub enum Fehler {
@@ -53,6 +53,12 @@ fn fehler_aus(code: u16, antwort: ureq::Response, login_route: bool) -> Fehler {
     Fehler::Text(j.get("fehler").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("HTTP {code}")))
 }
 
+/// Ins Log (ohne Parameter: darin stehen Datei- und Ordnernamen), das Ergebnis geht unverändert weiter.
+fn protokolliert<T>(methode: &str, pfad: &str, seit: Instant, ergebnis: Result<T, Fehler>) -> Result<T, Fehler> {
+    crate::fehlerlog::anfrage(methode, pfad, seit, ergebnis.as_ref().err().map(|e| e.to_string()));
+    ergebnis
+}
+
 /// Zählt beim Lesen mit, wie viel schon gesendet ist.
 struct Zaehlend<R, F> {
     innen: R,
@@ -89,25 +95,26 @@ impl Api {
             None => r,
         }
     }
-    fn auswerten(&self, r: Result<ureq::Response, ureq::Error>, pfad: &str) -> Result<Value, Fehler> {
+    fn auswerten(&self, methode: &str, seit: Instant, r: Result<ureq::Response, ureq::Error>, pfad: &str) -> Result<Value, Fehler> {
         let login_route = pfad.starts_with("/api/login") || pfad.starts_with("/api/entsperren");
         let ergebnis = match r {
             Ok(a) => a.into_json().map_err(|e| Fehler::Text(crate::sprache::t(&format!("Antwort nicht lesbar: {e}")))),
             Err(ureq::Error::Status(code, a)) => Err(fehler_aus(code, a, login_route)),
             Err(e) => Err(Fehler::Text(crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
         };
-        // ohne Parameter: darin stehen Datei- und Ordnernamen
-        if let Err(Fehler::Text(e)) = &ergebnis { crate::fehlerlog::notieren("warn", &format!("{}: {}", pfad.split('?').next().unwrap_or(pfad), e.replace(pfad, "…"))); }
-        ergebnis
+        protokolliert(methode, pfad, seit, ergebnis)
     }
     pub fn get(&self, pfad: &str) -> Result<Value, Fehler> {
-        self.auswerten(self.mit_token(self.agent.get(&self.url(pfad))).call(), pfad)
+        self.auswerten("GET", Instant::now(), self.mit_token(self.agent.get(&self.url(pfad))).call(), pfad)
     }
     pub fn post(&self, pfad: &str, body: &Value) -> Result<Value, Fehler> {
-        self.auswerten(self.mit_token(self.agent.post(&self.url(pfad))).send_json(body.clone()), pfad)
+        self.auswerten("POST", Instant::now(), self.mit_token(self.agent.post(&self.url(pfad))).send_json(body.clone()), pfad)
     }
     /// Eine Datei vom Server in eine lokale Datei laden (streamt, nichts landet im Arbeitsspeicher). Gibt die Größe zurück.
     pub fn herunterladen(&self, pfad: &str, ziel: &std::path::Path) -> Result<u64, Fehler> {
+        protokolliert("GET", pfad, Instant::now(), self.laden(pfad, ziel))
+    }
+    fn laden(&self, pfad: &str, ziel: &std::path::Path) -> Result<u64, Fehler> {
         let antwort = match self.mit_token(self.agent.get(&self.url(pfad))).call() {
             Ok(a) => a,
             Err(ureq::Error::Status(code, a)) => return Err(fehler_aus(code, a, false)),
@@ -121,20 +128,22 @@ impl Api {
     pub fn hochladen(&self, pfad: &str, datei: &std::path::Path) -> Result<Value, Fehler> {
         let f = std::fs::File::open(datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht lesbar: {e}"))))?;
         let laenge = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let seit = Instant::now();
         let r = self.mit_token(self.agent.post(&self.url(pfad))).set("content-type", "application/octet-stream").set("content-length", &laenge.to_string()).send(f);
-        self.auswerten(r, pfad)
+        self.auswerten("POST", seit, r, pfad)
     }
 
     /// Converter: Datei hinschicken und warten, bis der Server fertig ist (kann Minuten dauern).
     fn umwandeln_senden(&self, pfad: &str, datei: &std::path::Path) -> Result<ureq::Response, Fehler> {
         let f = std::fs::File::open(datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht lesbar: {e}"))))?;
         let laenge = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let seit = Instant::now();
         let r = self.mit_token(agent(Some(Duration::from_secs(660))).post(&self.url(pfad))).set("content-type", "application/octet-stream").set("content-length", &laenge.to_string()).send(f);
-        match r {
+        protokolliert("POST", pfad, seit, match r {
             Ok(a) => Ok(a),
             Err(ureq::Error::Status(code, a)) => Err(fehler_aus(code, a, false)),
             Err(e) => Err(Fehler::Text(crate::sprache::t(&format!("Server nicht erreichbar: {e}")))),
-        }
+        })
     }
     pub fn umwandeln_json(&self, pfad: &str, datei: &std::path::Path) -> Result<Value, Fehler> {
         self.umwandeln_senden(pfad, datei)?.into_json().map_err(|e| Fehler::Text(crate::sprache::t(&format!("Antwort nicht lesbar: {e}"))))
@@ -151,8 +160,9 @@ impl Api {
         let f = std::fs::File::open(datei).map_err(|e| Fehler::Text(crate::sprache::t(&format!("Datei nicht lesbar: {e}"))))?;
         let alles = f.metadata().map(|m| m.len()).unwrap_or(0);
         let leser = Zaehlend { innen: f, fertig: 0, alles, bei: fortschritt };
+        let seit = Instant::now();
         let r = self.mit_token(agent(Some(Duration::from_secs(3600))).post(&self.url(pfad))).set("x-gast", gast).set("content-type", "application/octet-stream").set("content-length", &alles.to_string()).send(leser);
-        self.auswerten(r, pfad)
+        self.auswerten("POST", seit, r, pfad)
     }
 
     /// Gäste-Chat auf dem Anmeldebildschirm (Api ohne App-Token). Fehler: (Statuscode, Text), 0 = nicht erreichbar.
@@ -180,6 +190,7 @@ impl Api {
 
     /// Eine Änderung am Datenbestand (wie die Web-App: POST /api/aktion). Gibt das Ergebnis des Servers zurück.
     pub fn aktion(&self, typ: &str, daten: Value) -> Result<Value, Fehler> {
+        crate::fehlerlog::notieren("info", &format!("Aktion: {typ}"));
         let j = self.post("/api/aktion", &json!({ "typ": typ, "daten": daten, "wer": "ich" }))?;
         Ok(j.get("ergebnis").cloned().unwrap_or(Value::Null))
     }

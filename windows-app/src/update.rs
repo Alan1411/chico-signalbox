@@ -153,7 +153,7 @@ pub fn installieren(m: &Manifest) -> Result<(), String> {
         let buendel = buendel()?;
         einsetzen(&bytes, &buendel)?;
         std::process::Command::new("open").arg("-n").arg(&buendel).spawn().map_err(|e| format!("Neue Version startet nicht: {e}"))?;
-        std::process::exit(0);
+        crate::fehlerlog::notieren("info", "Ende: Neustart mit der neuen Version"); std::process::exit(0);
     }
 
     #[allow(unreachable_code)]
@@ -167,7 +167,7 @@ pub fn installieren(m: &Manifest) -> Result<(), String> {
         return Err(format!("Konnte die neue Version nicht einsetzen: {e}"));
     }
     std::process::Command::new(&exe).spawn().map_err(|e| format!("Neue Version startet nicht: {e}"))?;
-    std::process::exit(0);
+    crate::fehlerlog::notieren("info", "Ende: Neustart mit der neuen Version"); std::process::exit(0);
 }
 
 #[cfg(test)]

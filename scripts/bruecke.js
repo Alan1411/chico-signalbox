@@ -51,10 +51,12 @@ async function api(pfad, body) {
 // --- 1. Aufträge vom VPS (Server-Sent Events) ---
 async function auftrag({ id, typ, daten }) {
   log(`Auftrag: ${typ}`);
+  const seit = Date.now();
   try {
     const f = PC_FUNKTIONEN[typ];
     if (!f) throw new Error(`Unbekannter Auftrag: ${typ}`);
     await api('/api/bruecke/antwort', { id, ergebnis: await f(daten || {}) });
+    notieren('info', `Auftrag ${typ} fertig (${Date.now() - seit} ms)`);
   } catch (e) {
     notieren('FEHLER', `Auftrag ${typ}: ${fehlerText(e)}`);
     await api('/api/bruecke/antwort', { id, fehler: e.message, status: e.status }).catch(() => {});

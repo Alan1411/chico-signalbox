@@ -236,7 +236,7 @@ Aufbau, Datenformate und Regeln für KI-Agenten stehen in [CLAUDE.md](CLAUDE.md)
 <details>
 <summary><b>Etwas geht nicht, wo sind die Logs?</b></summary>
 
-Signalbox schreibt Fehler und Abstürze immer mit, nur auf deinen eigenen Rechnern. Windows-, Linux- und Mac-App: **Einstellungen → Fehler-Logs → Logs speichern** legt eine Datei mit den Logs von App, PC-Brücke und Server in die Downloads. Web: **Einstellungen → Fehler-Logs**. Unter Windows geht auch `signalbox logs` in jedem Terminal, die Datei öffnet sich von selbst (Linux: `chico-signalbox logs`). Auf dem Server: `signalbox logs`.
+Signalbox schreibt ab der Installation immer mit, was passiert (geöffnete Seiten, Anfragen mit Dauer, Verbindungen, Updates, Fehler, Abstürze), nur auf deinen eigenen Rechnern. Windows-, Linux- und Mac-App: **Einstellungen → Fehler-Logs → Logs speichern** legt eine Datei mit den Logs von App, PC-Brücke und Server in die Downloads. Web: **Einstellungen → Fehler-Logs**. Unter Windows geht auch `signalbox logs` in jedem Terminal, die Datei öffnet sich von selbst (Linux: `chico-signalbox logs`). Auf dem Server: `signalbox logs`.
 
 Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei an ein [Issue](https://github.com/Alan1411/chico-signalbox/issues) hängst.
 

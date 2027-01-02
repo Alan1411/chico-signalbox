@@ -1,12 +1,13 @@
 [package]
 name = "chico-signalbox"
-version = "0.3.45"
+version = "0.3.46"
 edition = "2024"
 
 [dependencies]
 base64 = "0.23.1"
 chrono = "0.4.45"
 ed25519-dalek = "3.0.0"
+log = "0.4" # Warnungen von Fenster und Grafikkarte ins eigene Log
 # "clipboard" ist wichtig: ohne dieses Feature kopiert und fügt die App nur untereinander ein (Strg+V, „Link kopieren“ usw. erreichen Windows nie)
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "wgpu", "clipboard"] }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }

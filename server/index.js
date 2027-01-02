@@ -1,5 +1,5 @@
 // Kleiner HTTP-Server: liefert die Web-Oberfläche, die JSON-Daten und Live-Updates (SSE).
-import { modulAn, modulGesperrt, fuerOberflaeche } from './konfig.js'; // zuerst: setzt KZ_HOST/KZ_PORT aus config.json
+import { modulAn, modulGesperrt, fuerOberflaeche, MODULE } from './konfig.js'; // zuerst: setzt KZ_HOST/KZ_PORT aus config.json
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,12 +31,15 @@ import './entsperren.js';
 import { einrichtungsHinweis } from './einrichtung.js';
 import './app-update.js';
 import './fehlerlog-routen.js';
-import { logStarten, notieren, fehlerText } from './fehlerlog.js';
+import { logStarten, notieren, fehlerText, selten } from './fehlerlog.js';
 import { terminalWs } from './terminal.js';
 import { monitorStarten } from './laeufe.js';
 import { briefingStarten } from './briefing.js';
 
 logStarten('server'); // cache/logs/server.log
+notieren('info', `Betrieb: ${HOST ? 'Internet' : LOGIN ? 'lokal mit Login' : 'lokal'}, Module: ${Object.keys(MODULE).filter((m) => modulAn(m)).join(', ')}`);
+// Beenden mitschreiben, dann normal weiter beenden
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { notieren('info', `Ende: server (${signal})`); process.kill(process.pid, signal); });
 if (!process.env.KZ_KEIN_SCAN) monitorStarten();
 // Wächter nur im Internet-Betrieb; die Windows-Benachrichtigung geht über die PC-Brücke (PC aus → nur Handy)
 if (HOST && modulAn('waechter')) waechterStarten({ windowsMeldung: (titel, text) => amPc('windowsMeldung', { titel, text }).catch((e) => console.error('Windows-Meldung:', e.message)) });
@@ -68,6 +71,7 @@ const MIME = {
 };
 
 export function json(res, status, daten) {
+  if (status >= 400) res.kzGrund = daten?.fehler; // fürs Log
   res.writeHead(status, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
   res.end(JSON.stringify(daten));
 }
@@ -141,7 +145,7 @@ function beobachten() {
 setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000);
 bus.addEventListener('tokens', () => senden('tokens', {}));
 bus.addEventListener('update', () => senden('update', {}));
-bus.addEventListener('bruecke', () => senden('bruecke', brueckeStatus()));
+bus.addEventListener('bruecke', () => { const b = brueckeStatus(); notieren('info', `PC-Brücke ${b.verbunden ? 'verbunden' : 'getrennt'} (Rechner: ${b.rechner})`); senden('bruecke', b); });
 
 // DNS-Rebinding abwehren: nur localhost/127.0.0.1 und (im Internet-Betrieb) KZ_HOST
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -158,6 +162,28 @@ const SICHERHEIT = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+// Ohne Anmeldung erreichbar (dazu /api/app/ und /api/gaeste/)
+const OHNE_LOGIN = ['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'];
+
+// Log: jede angemeldete Anfrage mit Weg, Ergebnis und Dauer, nie mit Parametern oder Inhalt. Fremde ohne Anmeldung nur bei Serverfehlern
+// und an den Anmelde-Wegen, sonst könnte jeder Scanner das Log vollschreiben.
+const KZ_BEREICHE = ['monitor', 'briefing', 'frist', 'bewerbung', 'projekt', 'tokencheck', 'aufgabe', 'eingang', 'verlauf', 'melden', 'anhang', 'ablage'];
+function protokollieren(req, res, p, fehler, seit) {
+  const status = res.statusCode;
+  const ms = Date.now() - seit;
+  const art = req.sitzung?.art;
+  const weg = p.startsWith('/anhaenge/') ? '/anhaenge/…' : p; // dort steht der Dateiname im Weg
+  const zeile = `${req.method} ${weg}${res.kzWas ? ` (${res.kzWas})` : ''} → ${status}`;
+  const hinten = ` (${ms} ms${art ? `, ${{ app: 'App', browser: 'Browser', schluessel: 'API-Schlüssel' }[art] || art}` : ''})`;
+  if (fehler || status >= 500) return notieren(status >= 500 || fehler?.constructor !== Error ? 'FEHLER' : 'warn', `${zeile}${fehler ? `: ${fehlerText(fehler)}` : ''}${hinten}`);
+  if (!p.startsWith('/api/') || p === '/api/events' || p === '/api/fehlerlog' && req.method === 'POST') return;
+  if (LOGIN && !art && !(OHNE_LOGIN.includes(p) && selten(zeile, 60000))) return;
+  if (status >= 400) { if (selten(zeile, 60000)) notieren('warn', `${zeile}${res.kzGrund && p !== '/api/kz' ? `: ${res.kzGrund}` : ''}${hinten}`); return; }
+  if (art === 'schluessel' && !res.kzWas) return; // PC-Brücke im Takt
+  if (req.method === 'GET' && ms < 2000 && !selten(zeile + art, 600000)) return;
+  notieren('info', zeile + hinten);
+}
+
 const server = http.createServer(async (req, res) => {
   const uhr = setTimeout(() => { if (!req.complete) req.destroy(); }, 5 * 60 * 1000).unref();
   req.langeErlaubt = () => clearTimeout(uhr);
@@ -166,15 +192,15 @@ const server = http.createServer(async (req, res) => {
   if (!HOSTS.test(req.headers.host || '')) { res.writeHead(403); return res.end('Nur lokal erreichbar'); }
   let url, p;
   try { url = new URL(req.url, `http://${req.headers.host}`); p = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
-  // Fehler-Log: jede fehlgeschlagene Anfrage mit Weg, aber ohne Parameter und Inhalt
   let fehler = null;
-  res.on('finish', () => { if (fehler || res.statusCode >= 500) notieren(res.statusCode >= 500 || fehler?.constructor !== Error ? 'FEHLER' : 'warn', `${req.method} ${p} → ${res.statusCode}${fehler ? `: ${fehlerText(fehler)}` : ''}`); });
+  const seit = Date.now();
+  res.on('finish', () => protokollieren(req, res, p, fehler, seit));
   try {
     if (modulGesperrt(p)) return json(res, 404, { fehler: 'Dieses Modul ist ausgeschaltet (config.json, setup.js)' });
     // Der Zwischenablage-Wächter am eigenen PC hat keine Anmeldung: lokal darf er ohne (ein Browser schickt immer einen Origin mit)
     const waechterAmPc = !OEFFENTLICH && p === '/api/zwischenablage' && !req.headers.origin;
     // Mit Anmeldung (Internet oder config.json modus lokal) braucht alles mit Daten eine Sitzung (Cookie oder Bearer-Token)
-    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !['/api/login', '/api/login/art', '/api/einrichtung', '/api/einrichtung/status', '/api/einrichtung/2fa', '/api/zugang/einloesen', '/api/login/qr/start', '/api/login/qr/status', '/api/spotify/callback'].includes(p) && !p.startsWith('/api/app/') && !p.startsWith('/api/gaeste/')) {
+    if (LOGIN && !waechterAmPc && (p.startsWith('/api/') || p.startsWith('/anhaenge/')) && !OHNE_LOGIN.includes(p) && !p.startsWith('/api/app/') && !p.startsWith('/api/gaeste/')) {
       req.sitzung = anmeldung(req);
       if (!req.sitzung) return json(res, 401, { fehler: 'Nicht angemeldet', login: true });
     }
@@ -187,7 +213,9 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
         res.write('retry: 2000\n\n');
         clients.add(res);
-        req.on('close', () => clients.delete(res));
+        const wer = req.sitzung?.art === 'app' ? 'App' : 'Browser';
+        notieren('info', `${wer} verbunden (offen: ${clients.size})`);
+        req.on('close', () => { clients.delete(res); notieren('info', `${wer} getrennt (offen: ${clients.size})`); });
         return;
       }
       if (p === '/api/alles' && req.method === 'GET') {
@@ -200,12 +228,14 @@ const server = http.createServer(async (req, res) => {
       if (m && DATEIEN.includes(m[1])) return json(res, 200, lesen(m[1]));
       if (p === '/api/aktion' && req.method === 'POST') {
         const { typ, daten, wer } = await body(req);
+        if (/^[\w.]{1,40}$/.test(typ)) res.kzWas = typ;
         return json(res, 200, { ok: true, ergebnis: ausfuehren(typ, daten, wer || 'ich') });
       }
       // kz.js im Netz-Modus: derselbe Befehl läuft hier mit den Server-Daten
       if (p === '/api/kz' && req.method === 'POST') {
         const { argv, wer } = await body(req);
         if (!Array.isArray(argv)) return json(res, 400, { fehler: 'argv fehlt' });
+        res.kzWas = KZ_BEREICHE.includes(argv[0]) ? `kz ${argv[0]}` : 'kz'; // nur der Befehl, nie seine Texte
         const aus = [];
         try { kz(argv.map(String), (t) => aus.push(t), wer); } catch (e) { return json(res, 400, { fehler: e.message }); }
         return json(res, 200, { ausgabe: aus.join('\n') });

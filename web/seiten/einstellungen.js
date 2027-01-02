@@ -53,7 +53,7 @@ export function Einstellungen() {
     ${an('tokens') && html`<${Preise} e=${e} />`}
     <${Tresor} titel="Chat auf der Login-Seite" hinweis="PIN setzen und Nachrichten verwalten."><${GaesteChat} /></${Tresor}>
     <${Tresor} titel="Sicherungen" hinweis="Sicherungen enthalten alle deine Daten und lassen sich zurückspielen."><${Sicherung} /></${Tresor}>
-    <${Tresor} titel="Fehler-Logs" hinweis="Für die Fehlersuche: was auf dem Server schiefging."><${FehlerLogs} /></${Tresor}>`;
+    <${Tresor} titel="Fehler-Logs" hinweis="Für die Fehlersuche: was auf dem Server passiert ist."><${FehlerLogs} /></${Tresor}>`;
 }
 
 const ART = { browser: 'Browser', app: 'App', schluessel: 'API-Schlüssel' };
@@ -288,7 +288,7 @@ function Preise({ e }) {
 // Fehler-Logs (server/fehlerlog.js) als eine Textdatei, zum Anhängen an eine Fehlermeldung
 function FehlerLogs() {
   return html`<${Abschnitt} titel="Fehler-Logs">
-    <div class="muted klein" style="margin-bottom:12px">Signalbox schreibt Fehler und Abstürze immer mit. Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei weitergibst.</div>
+    <div class="muted klein" style="margin-bottom:12px">Signalbox schreibt immer mit, was passiert: Anfragen, Verbindungen, Fehler und Abstürze, nie Inhalte. Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei weitergibst.</div>
     <a class="knopf" href="/api/fehlerlog" download><${Icon} n="download" /> Logs herunterladen</a>
   </${Abschnitt}>`;
 }

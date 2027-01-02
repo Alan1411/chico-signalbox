@@ -203,6 +203,7 @@ impl App {
         let token = speicher::token_lesen();
         #[cfg(debug_assertions)]
         let (server, token) = (std::env::var("KZ_APP_SERVER").unwrap_or(server), std::env::var("KZ_APP_TOKEN").ok().or(token));
+        fehlerlog::system(cc, &design.look, &design.sprache, token.is_some());
         let (wecker, geweckt) = std::sync::mpsc::channel::<()>();
         // installiert, aber nicht aktiv (PC neu gestartet, Autostart aus): Brücke bzw. lokalen Server still starten
         bruecke::wecken();
@@ -272,6 +273,7 @@ impl App {
                 // jede Version einmal: Symbol in der Taskleiste blinkt, falls die App gerade nicht vorne ist
                 if gemeldet != m.version {
                     gemeldet = m.version.clone();
+                    fehlerlog::notieren("info", &format!("Update gefunden: {}", m.version));
                     c.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
                 }
                 let mut stand = sperre(&upd);
@@ -329,13 +331,14 @@ impl App {
                         "tokens" => if sperre(&g1).tokens.is_some() { tokens_laden(&a1, &g1, &laedt, &c1) },
                         "bruecke" => sperre(&g1).bruecke = serde_json::from_str(daten).ok(),
                         "update" => { let _ = wecker.send(()); }
-                        "abgemeldet" => abg.store(true, Ordering::Relaxed),
+                        "abgemeldet" => { fehlerlog::notieren("warn", "Der Server kennt diese Anmeldung nicht mehr"); abg.store(true, Ordering::Relaxed) }
                         _ => {}
                     }
                     c1.request_repaint();
                 },
                 move |getrennt| {
                     let war_offline = std::mem::replace(&mut sperre(&g2).offline, getrennt);
+                    if war_offline != getrennt { fehlerlog::notieren(if getrennt { "warn" } else { "info" }, if getrennt { "Verbindung zum Server getrennt" } else { "Wieder mit dem Server verbunden" }); }
                     if war_offline && !getrennt {
                         let _ = lade_alles(&api, &g2);
                         let _ = wecker_neu.send(()); // während der Trennung kann ein Update gekommen sein
@@ -349,6 +352,7 @@ impl App {
     }
 
     fn abmelden(&mut self) {
+        fehlerlog::notieren("info", "Abgemeldet");
         let api = self.api.clone();
         std::thread::spawn(move || { let _ = api.post("/api/logout", &serde_json::json!({})); api.token_setzen(None); });
         speicher::token_loeschen();
@@ -368,6 +372,7 @@ impl App {
                     speicher::token_speichern(&token);
                     self.api.token_setzen(Some(token));
                     self.angemeldet = true;
+                    fehlerlog::notieren("info", "Angemeldet");
                     self.anmeldung.passwort.clear();
                     self.anmeldung.code.clear();
                     self.look_wahl = None; // gespeichert: eine spätere Anmeldung überschreibt nichts
@@ -413,6 +418,7 @@ impl App {
                     if (klick || enter) && !laeuft && !self.anmeldung.passwort.is_empty() && !self.anmeldung.server.trim().is_empty() {
                         self.anmeldung.laeuft.store(true, Ordering::Relaxed);
                         if !self.gestartet {
+            fehlerlog::seite(SEITEN[self.seite - 1].0);
                             self.api = Api::neu(&self.anmeldung.server, None);
                         }
                         let (api, pw, code, slot, c) = (self.api.clone(), self.anmeldung.passwort.clone(), self.anmeldung.code.trim().to_string(), self.anmeldung.ergebnis.clone(), ctx.clone());
@@ -594,6 +600,9 @@ impl App {
 }
 
 impl eframe::App for App {
+    // fehlt die Zeile im Log, ist die App abgestürzt oder wurde hart beendet
+    fn on_exit(&mut self) { fehlerlog::notieren("info", "Ende: App geschlossen"); }
+
     fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
         if self.durchsicht_angewandt == 0 { visuals.panel_fill.to_normalized_gamma_f32() } else { [0.0; 4] }
     }
@@ -833,10 +842,12 @@ impl eframe::App for App {
         // Navigation (aus Klicks und Kürzeln dieses Bildes, oder von einem Hintergrund-Thread angefordert)
         if let Some(z) = sperre(&self.navi).take() { self.ziel = Some(z); }
         if let Some(z) = self.ziel.take() {
+            let vorher = (self.seite, self.projekt.clone());
             match z {
                 Ziel::Seite(n) => { self.seite = n.clamp(1, SEITEN.len()); self.projekt = None; }
                 Ziel::Projekt(id) => { self.seite = 2; self.projekt = Some(id); }
             }
+            if vorher != (self.seite, self.projekt.clone()) { fehlerlog::seite(if self.projekt.is_some() { "Projekt" } else { SEITEN[self.seite - 1].0 }); }
             if let Some(g) = gruppe_von(self.seite).filter(|g| !self.gruppen_offen.contains(g)) { self.gruppen_offen.push(g); }
             self.leiste_folgt = ctx.input(|i| i.time) + 0.4;
             if nav == "links" || nav == "rechts" { ctx.request_repaint(); }
@@ -983,6 +994,7 @@ impl App {
             anderes => { *sperre(&self.update) = anderes; return; }
         };
         *sperre(&self.update) = UpdateInfo::Laedt(manifest.version.clone());
+        fehlerlog::notieren("info", &format!("Update {} wird geladen", manifest.version));
         let (upd, toasts) = (self.update.clone(), self.toasts.clone());
         hintergrund(ctx, move || {
             // bei Erfolg startet sich die neue Version selbst und diese hier beendet sich

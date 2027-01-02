@@ -1,5 +1,6 @@
-// Fehler-Logs: Server und PC-Brücke schreiben alles von der Konsole zusätzlich in cache/logs/<name>.log, auch Abstürze.
-// Überlebt Neustarts (cache/server.log und cache/bruecke.log beginnen bei jedem Start neu). Höchstens 2 × 2 MB je Datei.
+// Logs: Server und PC-Brücke schreiben den ganzen Ablauf in cache/logs/<name>.log: Start, Anfragen mit Dauer, Verbindungen,
+// alles von der Konsole, Fehler, Abstürze, Ende.
+// Überlebt Neustarts (cache/server.log und cache/bruecke.log beginnen bei jedem Start neu). Höchstens 2 × 5 MB je Datei.
 // Geheimnisse und der Benutzerordner werden vor dem Schreiben entfernt, Anfrage-Parameter und Inhalte nie mitgeschrieben.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +9,7 @@ import { format } from 'node:util';
 import { ROOT, DATA } from './store.js';
 
 export const ORDNER = process.env.KZ_DATA ? path.join(DATA, 'logs') : path.join(ROOT, 'cache', 'logs');
-const MAX = 2 * 1024 * 1024;
+const MAX = 5 * 1024 * 1024;
 const HEIM = new RegExp(os.homedir().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\\|\//g, '(?:\\\\{1,2}|/)'), 'gi');
 
 /** Geheimnisse raus: Bearer-Token, Passwort-Angaben, Zugangsdaten in Adressen, geheime Links, lange Zufallszeichenfolgen, Mailadressen. */
@@ -40,6 +41,16 @@ export function notieren(stufe, text) {
   } catch { /* Platte voll oder gesperrt: das Loggen darf nie etwas kaputt machen */ }
 }
 
+// Was im Takt kommt, steht nur ab und zu im Log
+const gesehen = new Map();
+export function selten(schluessel, ms) {
+  const jetzt = Date.now();
+  if (jetzt - (gesehen.get(schluessel) ?? -Infinity) < ms) return false;
+  if (gesehen.size > 1000) gesehen.clear();
+  gesehen.set(schluessel, jetzt);
+  return true;
+}
+
 /** Fehler mit Aufrufstapel, wenn es ein Programmfehler ist; eine erwartete Meldung (new Error('…')) bleibt eine Zeile. */
 export const fehlerText = (e) => (e?.constructor === Error || !e?.stack ? String(e?.message ?? e) : e.stack);
 
@@ -51,6 +62,7 @@ export function logStarten(name) {
     console[art] = (...a) => { original(...a); notieren(stufe, format(...a)); };
   }
   process.on('uncaughtExceptionMonitor', (e) => notieren('ABSTURZ', e?.stack || e)); // der Absturz selbst läuft normal weiter
+  process.on('exit', (code) => notieren('info', `Ende: ${name}${code ? ` (Code ${code})` : ''}`)); // fehlt die Zeile: hart beendet
   notieren('info', `Start: ${name}, Version ${version()}, Node ${process.versions.node}, ${process.platform} ${os.release()} ${process.arch}`);
 }
 

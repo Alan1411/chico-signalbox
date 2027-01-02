@@ -1,13 +1,17 @@
-// Fehler-Log der App: <basisordner>/logs/app.log (höchstens 2 × 2 MB). Abstürze, Fehlermeldungen und fehlgeschlagene Anfragen,
-// nie Anfrage-Parameter, Inhalte oder Tokens. Die ausgelieferte App hat keine Konsole: ohne dieses Log ist ein Absturz spurlos.
+// Log der App: <basisordner>/logs/app.log (höchstens 2 × 5 MB). Der ganze Ablauf: Start mit Systeminfos, geöffnete Seiten, Anfragen
+// mit Dauer, Verbindung, Updates, Fehler, Abstürze, Ende. Nie Anfrage-Parameter, Inhalte oder Tokens. Die ausgelieferte App hat keine Konsole: ohne dieses Log ist ein Absturz spurlos.
 use crate::app::sperre;
+use std::collections::HashMap;
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-const MAX: u64 = 2 * 1024 * 1024;
+const MAX: u64 = 5 * 1024 * 1024;
 static LETZTE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+/// Zuletzt geholte Wege: dieselbe geglückte Abfrage steht nur alle 10 Minuten im Log (die App fragt vieles im Takt ab)
+static GEHOLT: Mutex<Option<HashMap<String, Instant>>> = Mutex::new(None);
 
 fn ordner() -> PathBuf { crate::bruecke::basisordner().join("logs") }
 
@@ -51,9 +55,65 @@ pub fn notieren(stufe: &str, text: &str) {
     }
 }
 
+/// Der Weg einer Anfrage ohne Parameter und ohne Dateinamen (Anhänge tragen ihn im Weg)
+fn weg(pfad: &str) -> &str {
+    let w = pfad.split('?').next().unwrap_or(pfad);
+    if w.starts_with("/anhaenge/") { "/anhaenge/…" } else { w }
+}
+
+/// Eine Anfrage an den Server: Methode, Weg, Ergebnis, Dauer.
+pub fn anfrage(methode: &str, pfad: &str, seit: Instant, fehler: Option<String>) {
+    let (w, ms) = (weg(pfad), seit.elapsed().as_millis());
+    if let Some(e) = fehler { return notieren("warn", &format!("{methode} {w}: {} ({ms} ms)", e.replace(pfad, "…"))); }
+    if methode == "GET" && ms < 2000 && !neu_geholt(w) { return; }
+    notieren("info", &format!("{methode} {w} ok ({ms} ms)"));
+}
+fn neu_geholt(w: &str) -> bool {
+    let mut g = sperre(&GEHOLT);
+    let g = g.get_or_insert_default();
+    if g.get(w).is_some_and(|z| z.elapsed() < Duration::from_secs(600)) { return false; }
+    g.insert(w.to_string(), Instant::now());
+    true
+}
+
+/// Eine Seite geht auf: danach stehen ihre Abfragen wieder im Log.
+pub fn seite(name: &str) {
+    *sperre(&GEHOLT) = None;
+    notieren("info", &format!("Seite: {name}"));
+}
+
+/// Womit die App läuft. Fehler hängen oft an Windows-Version, Grafikkarte oder Skalierung.
+pub fn system(cc: &eframe::CreationContext<'_>, design: &str, sprache: &str, angemeldet: bool) {
+    if let Some(g) = &cc.wgpu_render_state {
+        let i = g.adapter.get_info();
+        notieren("info", &format!("Grafik: {} ({:?}, {:?}, Treiber {} {})", i.name, i.backend, i.device_type, i.driver, i.driver_info));
+    }
+    let bridge = crate::bruecke::installiert();
+    notieren("info", &format!("Design {design}, Sprache {sprache}, angemeldet: {}, PC-Brücke installiert: {}", ja(angemeldet), ja(bridge)));
+    std::thread::spawn(|| {
+        let (programm, argumente): (&str, &[&str]) = if cfg!(windows) { ("cmd.exe", &["/c", "ver"]) } else if cfg!(target_os = "macos") { ("sw_vers", &["-productVersion"]) } else { ("uname", &["-sr"]) };
+        if let Ok(a) = crate::bruecke::befehl(std::path::Path::new(programm), argumente).output() { notieren("info", &format!("System: {}", String::from_utf8_lossy(&a.stdout).trim())); }
+    });
+}
+pub fn ja(b: bool) -> &'static str { if b { "ja" } else { "nein" } }
+
+/// Warnungen und Fehler der Bibliotheken (Fenster, Grafikkarte). Höchstens 200 je Lauf, damit sie nichts verdrängen.
+struct Bibliotheken;
+impl log::Log for Bibliotheken {
+    fn enabled(&self, m: &log::Metadata) -> bool { m.level() <= log::Level::Warn }
+    fn log(&self, r: &log::Record) {
+        static ANZAHL: AtomicU32 = AtomicU32::new(0);
+        if self.enabled(r.metadata()) && ANZAHL.fetch_add(1, Ordering::Relaxed) < 200 {
+            notieren(if r.level() == log::Level::Error { "FEHLER" } else { "warn" }, &format!("{}: {}", r.target(), r.args()));
+        }
+    }
+    fn flush(&self) {}
+}
+
 /// Gleich am Anfang von main: Startzeile und Abstürze (auch in Hintergrund-Threads) mitschreiben.
 pub fn starten() {
     notieren("info", &format!("Start: App {}, {} {}", crate::update::VERSION, std::env::consts::OS, std::env::consts::ARCH));
+    if log::set_logger(&Bibliotheken).is_ok() { log::set_max_level(log::LevelFilter::Warn); }
     let vorher = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         notieren("ABSTURZ", &format!("{info}\n{}", std::backtrace::Backtrace::force_capture()));
@@ -126,7 +186,14 @@ pub fn zeigen(datei: &std::path::Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::saeubern;
+    use super::{neu_geholt, saeubern, weg};
+
+    #[test]
+    fn anfragen_ohne_parameter_und_dateinamen_und_nicht_im_takt() {
+        assert_eq!(weg("/api/dateien?pfad=Privat/Brief.pdf"), "/api/dateien");
+        assert_eq!(weg("/anhaenge/datei-1-Zeugnis.pdf"), "/anhaenge/…");
+        assert!(neu_geholt("/api/test") && !neu_geholt("/api/test") && neu_geholt("/api/anders"));
+    }
 
     #[test]
     fn datei_entsteht_auch_ohne_server() {

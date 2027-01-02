@@ -236,7 +236,7 @@ Structure, data formats and rules for AI agents are in [CLAUDE.md](CLAUDE.md) (G
 <details>
 <summary><b>Something does not work, where are the logs?</b></summary>
 
-Signalbox always records errors and crashes, on your own machines only. Windows, Linux and macOS app: **Settings → Error logs → Save logs** puts one file with the app, PC bridge and server logs in your downloads. Web: **Settings → Error logs**. On Windows you can also type `signalbox logs` in any terminal, the file opens by itself (Linux: `chico-signalbox logs`). On the server: `signalbox logs`.
+From the first start, Signalbox records what happens (opened pages, requests with timing, connections, updates, errors, crashes), on your own machines only. Windows, Linux and macOS app: **Settings → Error logs → Save logs** puts one file with the app, PC bridge and server logs in your downloads. Web: **Settings → Error logs**. On Windows you can also type `signalbox logs` in any terminal, the file opens by itself (Linux: `chico-signalbox logs`). On the server: `signalbox logs`.
 
 Passwords, tokens and email addresses are removed. File names can appear, so take a quick look before you attach the file to an [issue](https://github.com/Alan1411/chico-signalbox/issues).
 

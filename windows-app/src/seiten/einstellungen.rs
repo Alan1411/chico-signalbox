@@ -97,7 +97,7 @@ fn designs_einfuegen(ui: &mut Ui, k: &Kontext, z: &mut Zustand, aktuell: &str) {
 
 fn fehler_logs(ui: &mut Ui, k: &Kontext) {
     theme::karte(ui, "Fehler-Logs", |_| {}, |ui| {
-        ui.label(theme::klein(t("Die App schreibt Fehler und Abstürze immer mit. Der Knopf speichert alles als eine Datei in den Downloads: App, PC-Brücke und Server. Passwörter und Tokens werden entfernt, Dateinamen können vorkommen: kurz durchsehen, bevor du sie weitergibst.")));
+        ui.label(theme::klein(t("Die App schreibt immer mit, was passiert: geöffnete Seiten, Anfragen, Verbindung, Updates, Fehler und Abstürze, nie Inhalte. Der Knopf speichert alles als eine Datei in den Downloads: App, PC-Brücke und Server. Passwörter und Tokens werden entfernt, Dateinamen können vorkommen: kurz durchsehen, bevor du sie weitergibst.")));
         ui.add_space(4.0);
         if theme::knopf(ui, "Logs speichern").clicked() {
             let (api, toasts) = (k.api.clone(), k.toasts.clone());

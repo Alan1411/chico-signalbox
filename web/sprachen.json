@@ -3,13 +3,13 @@
   "Error logs",
   "Logi błędów"
  ],
- "Für die Fehlersuche: was auf dem Server schiefging.": [
-  "For troubleshooting: what went wrong on the server.",
-  "Do szukania błędów: co poszło nie tak na serwerze."
+ "Für die Fehlersuche: was auf dem Server passiert ist.": [
+  "For troubleshooting: what happened on the server.",
+  "Do szukania błędów: co działo się na serwerze."
  ],
- "Signalbox schreibt Fehler und Abstürze immer mit. Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei weitergibst.": [
-  "Signalbox always records errors and crashes. Passwords, tokens and email addresses are removed. File names can appear: take a quick look before you share the file.",
-  "Signalbox zawsze zapisuje błędy i awarie. Hasła, tokeny i adresy e-mail są usuwane. Mogą pojawić się nazwy plików: przejrzyj plik, zanim go przekażesz."
+ "Signalbox schreibt immer mit, was passiert: Anfragen, Verbindungen, Fehler und Abstürze, nie Inhalte. Passwörter, Tokens und Mailadressen werden entfernt. Dateinamen können vorkommen: kurz durchsehen, bevor du die Datei weitergibst.": [
+  "Signalbox always records what happens: requests, connections, errors and crashes, never contents. Passwords, tokens and email addresses are removed. File names can appear: take a quick look before you share the file.",
+  "Signalbox zawsze zapisuje, co się dzieje: żądania, połączenia, błędy i awarie, nigdy treści. Hasła, tokeny i adresy e-mail są usuwane. Mogą pojawić się nazwy plików: przejrzyj plik, zanim go przekażesz."
  ],
  "Logs herunterladen": [
   "Download logs",

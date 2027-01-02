@@ -21,7 +21,7 @@ pub fn ist_lokal(adresse: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "[::1]")
 }
 
-fn installiert() -> bool {
+pub fn installiert() -> bool {
     basisordner().join("bruecke/.env").exists()
 }
 
@@ -43,7 +43,8 @@ fn autostart_datei() -> PathBuf {
 
 fn wecken_jetzt() {
     let basis = basisordner();
-    let Ok(node) = node_besorgen(&basis, NODE_QUELLE) else { return };
+    let node = match node_besorgen(&basis, NODE_QUELLE) { Ok(n) => n, Err(e) => return crate::fehlerlog::notieren("FEHLER", &format!("PC-Brücke nicht gestartet: {e}")) };
+    crate::fehlerlog::notieren("info", "PC-Brücke wird gestartet, falls sie nicht läuft");
     if !cfg!(windows) {
         let _ = befehl(&node, &["scripts/bruecke-einrichten.js", "--wecken"]).current_dir(basis.join("bruecke")).status();
         return;

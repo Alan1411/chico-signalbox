@@ -89,7 +89,8 @@ pub fn server_wecken(adresse: &str) {
     let adresse = adresse.trim_end_matches('/').to_string();
     std::thread::spawn(move || {
         if einrichtung_status(&adresse).is_some() { return; }
-        let Ok(node) = node_besorgen(&crate::bruecke::basisordner(), NODE_QUELLE) else { return };
+        let node = match node_besorgen(&crate::bruecke::basisordner(), NODE_QUELLE) { Ok(n) => n, Err(e) => return crate::fehlerlog::notieren("FEHLER", &format!("Lokaler Server nicht gestartet: {e}")) };
+        crate::fehlerlog::notieren("info", "Lokaler Server wird gestartet");
         let Ok(datei) = std::fs::File::create(ordner.join("cache/server.log")) else { return };
         let Ok(fehler) = datei.try_clone() else { return };
         let mut server = befehl(&node, &[]);
